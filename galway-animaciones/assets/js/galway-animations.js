@@ -173,7 +173,7 @@
 			document.querySelectorAll('.gw-global-menu .gw-gm-card-title').forEach(function (el, idx) {
 				var attrVal = el.getAttribute('data-label-' + keyLang);
 				var dictVal = cardDict[idx] ? cardDict[idx][keyLang] : '';
-				var nextHtml = dictVal || attrVal;
+				var nextHtml = attrVal || dictVal;
 				if (nextHtml) {
 					el.innerHTML = nextHtml;
 				}
@@ -454,6 +454,44 @@
 		}
 
 		var navLinks = overlay.querySelectorAll('.gw-gm-link');
+		var previewPanels = overlay.querySelectorAll('.gw-gm-cards[data-gw-preview]');
+		var menuStage = overlay.querySelector('.gw-gm-stage');
+		var previewWrap = overlay.querySelector('.gw-gm-preview-wrap');
+		var previewHideTimer = null;
+
+		function clearPreview() {
+			overlay.classList.remove('is-preview-open', 'journeys-active');
+			previewPanels.forEach(function (panel) {
+				panel.classList.remove('is-active');
+			});
+			navLinks.forEach(function (lnk) {
+				lnk.classList.remove('is-previewed');
+			});
+		}
+
+		function showPreview(navKey) {
+			if (previewHideTimer) {
+				clearTimeout(previewHideTimer);
+				previewHideTimer = null;
+			}
+			var foundPanel = false;
+			previewPanels.forEach(function (panel) {
+				var isMatch = panel.getAttribute('data-gw-preview') === navKey;
+				panel.classList.toggle('is-active', isMatch);
+				if (isMatch) foundPanel = true;
+			});
+			navLinks.forEach(function (lnk) {
+				lnk.classList.toggle('is-previewed', lnk.getAttribute('data-gw-nav') === navKey);
+			});
+			overlay.classList.toggle('is-preview-open', foundPanel);
+			overlay.classList.toggle('journeys-active', foundPanel);
+		}
+
+		function scheduleClearPreview() {
+			if (previewHideTimer) clearTimeout(previewHideTimer);
+			previewHideTimer = setTimeout(clearPreview, 140);
+		}
+
 		navLinks.forEach(function (link) {
 			var navKey = link.getAttribute('data-gw-nav') || '';
 			link.classList.toggle('is-active', !!activeKey && navKey === activeKey);
@@ -462,12 +500,31 @@
 					e.preventDefault();
 				});
 			}
+			link.addEventListener('mouseenter', function () {
+				showPreview(navKey);
+			});
+			link.addEventListener('focus', function () {
+				showPreview(navKey);
+			});
 		});
+
+		if (previewWrap) {
+			previewWrap.addEventListener('mouseenter', function () {
+				if (previewHideTimer) {
+					clearTimeout(previewHideTimer);
+					previewHideTimer = null;
+				}
+			});
+		}
+
+		if (menuStage) {
+			menuStage.addEventListener('mouseleave', scheduleClearPreview);
+		}
 
 		function openMenu(e) {
 			if (e) e.preventDefault();
+			clearPreview();
 			overlay.classList.add('is-open');
-			overlay.classList.add('journeys-active');
 			overlay.setAttribute('aria-hidden', 'false');
 			document.body.classList.add('gw-menu-open');
 			if (lenis) lenis.stop();
@@ -476,7 +533,7 @@
 		function closeMenu(e) {
 			if (e) e.preventDefault();
 			overlay.classList.remove('is-open');
-			overlay.classList.remove('journeys-active');
+			clearPreview();
 			overlay.setAttribute('aria-hidden', 'true');
 			document.body.classList.remove('gw-menu-open');
 			if (lenis) lenis.start();
@@ -507,18 +564,6 @@
 				closeMenu();
 			}
 		});
-
-		if (journeysTrigger) {
-			journeysTrigger.addEventListener('mouseenter', function () {
-				overlay.classList.add('journeys-active');
-			});
-			journeysTrigger.addEventListener('click', function (e) {
-				if (!overlay.classList.contains('journeys-active')) {
-					e.preventDefault();
-					overlay.classList.add('journeys-active');
-				}
-			});
-		}
 	}
 
 	/**

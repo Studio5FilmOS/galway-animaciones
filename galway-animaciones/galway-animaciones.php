@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.16.1
+ * Version: 2.17.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.16.1' );
+define( 'GALWAY_ANIM_VERSION', '2.17.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -498,6 +498,7 @@ function galway_anim_render_global_chrome() {
 	$home_url        = 'https://www.galway.com.ec/home-2/';
 	$journeys_url    = 'https://www.galway.com.ec/journeys/';
 	$islands_url     = 'https://www.galway.com.ec/the-islands/';
+	$plan_url        = 'https://www.galway.com.ec/plan-your-trip/';
 	$about_url       = 'https://www.galway.com.ec/about-us/';
 	$header_logo_url = GALWAY_ANIM_URL . 'assets/img/gw-iso-blanco.png';
 	$logo_url        = 'https://www.galway.com.ec/wp-content/uploads/2026/11/gw-logo-blanco.png';
@@ -510,11 +511,50 @@ function galway_anim_render_global_chrome() {
 		array( 'key' => 'mainland-ecuador', 'label_en' => 'MAINLAND ECUADOR', 'label_es' => 'ECUADOR CONTINENTAL', 'url' => '#', 'class' => '' ),
 		array( 'key' => 'about-us', 'label_en' => 'ABOUT US', 'label_es' => 'NOSOTROS', 'url' => $about_url, 'class' => '' ),
 	);
+
+	$menu_previews = array(
+		'home' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/explorer.webp', 'en' => 'EXPLORE', 'es' => 'EXPLORA', 'url' => $home_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/discover.webp', 'en' => 'DISCOVER', 'es' => 'DESCUBRE', 'url' => $home_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/learn.webp', 'en' => 'LEARN', 'es' => 'APRENDE', 'url' => $home_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/lobo-nadando.webp', 'en' => 'PLAN YOUR TRIP', 'es' => 'PLANEA TU VIAJE', 'url' => $plan_url ),
+		),
+		'journeys' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-on-board.webp', 'en' => 'ON-BOARD', 'es' => 'A BORDO', 'url' => $journeys_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-island-hopping.webp', 'en' => 'ISLAND<br>HOPPING', 'es' => 'ISLAND<br>HOPPING', 'url' => $journeys_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp', 'en' => 'DIVING', 'es' => 'BUCEO', 'url' => $journeys_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp', 'en' => 'EDUCATION', 'es' => 'EDUCACIÓN', 'url' => $journeys_url ),
+		),
+		'the-islands' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-hero.webp', 'en' => 'ARCHIPELAGO', 'es' => 'ARCHIPIÉLAGO', 'url' => $islands_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-ocean-floor.webp', 'en' => 'OCEAN DEPTHS', 'es' => 'FONDO MARINO', 'url' => $islands_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-volcano-magma.webp', 'en' => 'VOLCANIC FIRE', 'es' => 'FUEGO VOLCÁNICO', 'url' => $islands_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-emerged.webp', 'en' => 'ISLAND MAP', 'es' => 'MAPA INTERACTIVO', 'url' => $islands_url ),
+		),
+		'community' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp', 'en' => 'CONSERVATION', 'es' => 'CONSERVACIÓN', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2021/05/sea_lions_1620914444-scaled.jpeg', 'en' => 'WILDLIFE', 'es' => 'FAUNA LOCAL', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2021/05/islands_1620871597.jpeg', 'en' => 'LOCAL IMPACT', 'es' => 'IMPACTO LOCAL', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2021/05/galapagos_1620871486-scaled.jpeg', 'en' => 'STEWARDSHIP', 'es' => 'CUSTODIA', 'url' => '#' ),
+		),
+		'mainland-ecuador' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/traveler-experiences.webp', 'en' => 'HIGHLANDS', 'es' => 'ANDES', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2021/05/galapagos_1620871346-scaled-e1620872903546.jpeg', 'en' => 'CLOUD FOREST', 'es' => 'BOSQUE NUBLADO', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2021/05/galapagos_1620871417-scaled.jpeg', 'en' => 'COAST &amp; SEA', 'es' => 'COSTA Y MAR', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/journey-sunset-cta.webp', 'en' => 'EXPEDITIONS', 'es' => 'EXPEDICIONES', 'url' => '#' ),
+		),
+		'about-us' => array(
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/roberta-cristina-scaled.png', 'en' => 'OUR TEAM', 'es' => 'NUESTRO EQUIPO', 'url' => $about_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/about-us-fondo.webp', 'en' => 'SINCE 2006', 'es' => 'DESDE 2006', 'url' => $about_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/iguana-home.webp', 'en' => 'PHILOSOPHY', 'es' => 'FILOSOFÍA', 'url' => $about_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/traveler-experiences.webp', 'en' => 'REVIEWS', 'es' => 'RESEÑAS', 'url' => $about_url ),
+		),
+	);
 	?>
 	<header class="gw-global-header" role="banner">
 		<a class="gw-gh-brand" href="<?php echo esc_url( $home_url ); ?>">
 			<img src="<?php echo esc_url( $header_logo_url ); ?>" alt="Galapagos Your Own Way" class="gw-gh-logo">
-			<span class="gw-gh-since notranslate" translate="no">GALWAY SINCE 2006</span>
+			<span class="gw-gh-since notranslate" translate="no">GALÁPAGOS YOUR OWN WAY SINCE 2006</span>
 		</a>
 		<div class="gw-gh-right">
 			<div class="gw-gh-lang notranslate" translate="no" role="group" aria-label="Idioma">
@@ -533,25 +573,20 @@ function galway_anim_render_global_chrome() {
 	</header>
 
 	<div class="gw-global-menu notranslate" translate="no" aria-hidden="true">
-		<div class="gw-gm-cards">
-			<a class="gw-gm-card" href="<?php echo esc_url( $journeys_url ); ?>">
-				<img src="https://www.galway.com.ec/wp-content/uploads/2026/11/card-on-board.webp" alt="On-Board Cruises">
-				<span class="gw-gm-card-title notranslate" translate="no" data-label-en="ON-BOARD" data-label-es="A BORDO">ON-BOARD</span>
-			</a>
-			<a class="gw-gm-card" href="<?php echo esc_url( $journeys_url ); ?>">
-				<img src="https://www.galway.com.ec/wp-content/uploads/2026/11/card-island-hopping.webp" alt="Island Hopping">
-				<span class="gw-gm-card-title notranslate" translate="no" data-label-en="ISLAND<br>HOPPING" data-label-es="ISLAND<br>HOPPING">ISLAND<br>HOPPING</span>
-			</a>
-			<a class="gw-gm-card" href="<?php echo esc_url( $journeys_url ); ?>">
-				<img src="https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp" alt="Diving">
-				<span class="gw-gm-card-title notranslate" translate="no" data-label-en="DIVING" data-label-es="BUCEO">DIVING</span>
-			</a>
-			<a class="gw-gm-card" href="<?php echo esc_url( $journeys_url ); ?>">
-				<img src="https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp" alt="Education">
-				<span class="gw-gm-card-title notranslate" translate="no" data-label-en="EDUCATION" data-label-es="EDUCACIÓN">EDUCATION</span>
-			</a>
-		</div>
-		<nav class="gw-gm-nav" aria-label="Menú principal">
+		<div class="gw-gm-stage">
+			<div class="gw-gm-preview-wrap" aria-hidden="true">
+				<?php foreach ( $menu_previews as $preview_key => $cards ) : ?>
+					<div class="gw-gm-cards" data-gw-preview="<?php echo esc_attr( $preview_key ); ?>">
+						<?php foreach ( $cards as $card ) : ?>
+							<a class="gw-gm-card" href="<?php echo esc_url( $card['url'] ); ?>">
+								<img src="<?php echo esc_url( $card['img'] ); ?>" alt="<?php echo esc_attr( wp_strip_all_tags( $card['en'] ) ); ?>" loading="lazy">
+								<span class="gw-gm-card-title notranslate" translate="no" data-label-en="<?php echo esc_attr( $card['en'] ); ?>" data-label-es="<?php echo esc_attr( $card['es'] ); ?>"><?php echo wp_kses( $card['en'], array( 'br' => array() ) ); ?></span>
+							</a>
+						<?php endforeach; ?>
+					</div>
+				<?php endforeach; ?>
+			</div>
+			<nav class="gw-gm-nav" aria-label="Menú principal">
 			<button type="button" class="gw-gm-close gw-menu-close" aria-label="Cerrar menú">
 				<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
 					<line x1="3" y1="3" x2="17" y2="17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
@@ -570,6 +605,7 @@ function galway_anim_render_global_chrome() {
 				<a class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" translate="no" href="<?php echo esc_url( $item['url'] ); ?>" data-gw-nav="<?php echo esc_attr( $item['key'] ); ?>" data-label-en="<?php echo esc_attr( $item['label_en'] ); ?>" data-label-es="<?php echo esc_attr( $item['label_es'] ); ?>"><?php echo esc_html( $item['label_en'] ); ?></a>
 			<?php endforeach; ?>
 		</nav>
+		</div>
 	</div>
 
 	<div class="gw-global-footer-bar" role="contentinfo">
