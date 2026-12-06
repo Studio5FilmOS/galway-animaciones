@@ -1821,6 +1821,25 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-i
 .gw-map-island {
 	outline: none;
 	cursor: pointer;
+	transform-box: fill-box;
+	transform-origin: center;
+	transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
+	will-change: transform;
+}
+
+.gw-map-island:hover,
+.gw-map-island:focus-visible {
+	transform: scale(1.075);
+	filter: drop-shadow(0 0 10px rgba(255, 209, 102, 0.36));
+}
+
+.gw-map-island.is-selected {
+	transform: scale(1.06);
+}
+
+.gw-map-island.is-selected:hover,
+.gw-map-island.is-selected:focus-visible {
+	transform: scale(1.09);
 }
 
 .gw-map-island:hover .gw-island-shape,
