@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg class="gw-galapagos-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 1365" role="img" aria-label="Interactive map of the Galápagos Islands">
+  <defs>
+    <radialGradient id="gw-island-amber" cx="45%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#ffd166" stop-opacity="0.96"/>
+      <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#d97706" stop-opacity="0.82"/>
+    </radialGradient>
+    <filter id="gw-island-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feFlood flood-color="#f59e0b" flood-opacity="0.7"/>
+      <feComposite in2="blur" operator="in" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <g class="gw-map-island" data-island="darwin" tabindex="0" role="button" aria-label="Select DARWIN island">
+    <path class="gw-island-hit" d="M196,51l-4,1-3,3h-5l-1,1v3l-2,3v4l-5,5,1,4,4,4,1,12,2,2h2l2,3,7-1,1-3,3-3h9l2-2v-2l2-3v-3l3-4v-2l-3-4,1-3-2-3-1-5-4-3h-5l-5-4Z"/>
+    <path class="gw-island-shape" d="M196,51l-4,1-3,3h-5l-1,1v3l-2,3v4l-5,5,1,4,4,4,1,12,2,2h2l2,3,7-1,1-3,3-3h9l2-2v-2l2-3v-3l3-4v-2l-3-4,1-3-2-3-1-5-4-3h-5l-5-4Z"/>
+    <path class="gw-island-hit" d="M167,80h-2l-4,4v5l4,4,5-2v-4l2-2-1-2-4-3Z"/>
+    <path class="gw-island-shape" d="M167,80h-2l-4,4v5l4,4,5-2v-4l2-2-1-2-4-3Z"/>
+    <path class="gw-island-hit" d="M152,141l-9-3-8,4-4,5v2l3,4v2l6,4h5l3-3,5-1,1-1v-6l-1-1v-4l-1-2Z"/>
+    <path class="gw-island-shape" d="M152,141l-9-3-8,4-4,5v2l3,4v2l6,4h5l3-3,5-1,1-1v-6l-1-1v-4l-1-2Z"/>
+    <path class="gw-island-hit" d="M216,175h-5l-9,6v2l-2,2v4l4,4,4,2h3l3-2h5l2-2-1-5,2-4-1-2-2-1-1-3-2-1Z"/>
+    <path class="gw-island-shape" d="M216,175h-5l-9,6v2l-2,2v4l4,4,4,2h3l3-2h5l2-2-1-5,2-4-1-2-2-1-1-3-2-1Z"/>
+    <text class="gw-island-label" x="232" y="82" text-anchor="start">DARWIN</text>
+  </g>
+  <g class="gw-map-island" data-island="wolf" tabindex="0" role="button" aria-label="Select WOLF island">
+    <path class="gw-island-hit" d="M272,257l-5,2-5,4-2,3v2l-9,8v2h2l2,2,1,4-6,8,2,5,6,2,5-1,3,2,1,3,3,3,4-2,5-5,5,1,4-2,3-6v-8l-5-4-4-8,2-3-1-5-4-4-4-1-3-2Z"/>
+    <path class="gw-island-shape" d="M272,257l-5,2-5,4-2,3v2l-9,8v2h2l2,2,1,4-6,8,2,5,6,2,5-1,3,2,1,3,3,3,4-2,5-5,5,1,4-2,3-6v-8l-5-4-4-8,2-3-1-5-4-4-4-1-3-2Z"/>
+    <text class="gw-island-label" x="306" y="276" text-anchor="start">WOLF</text>
+  </g>
+  <g class="gw-map-island" data-island="pinta" tabindex="0" role="button" aria-label="Select PINTA island">
+    <path class="gw-island-hit" d="M829,143l-4,2-8,9v3l-2,2h-2v5l1,1v3l2,3v4l-6,9v7l2,3h8l6-5,4-1,3,1,5,6h5l4-4h4l5-3,2-2,1-6-3-5v-3l-5-5v-5l-1-2-4-3v-6l-11-7-6-1Z"/>
+    <path class="gw-island-shape" d="M829,143l-4,2-8,9v3l-2,2h-2v5l1,1v3l2,3v4l-6,9v7l2,3h8l6-5,4-1,3,1,5,6h5l4-4h4l5-3,2-2,1-6-3-5v-3l-5-5v-5l-1-2-4-3v-6l-11-7-6-1Z"/>
+    <text class="gw-island-label" x="874" y="158" text-anchor="start">PINTA</text>
+  </g>
+  <g class="gw-map-island" data-island="marchena" tabindex="0" role="button" aria-label="Select MARCHENA island">
+    <path class="gw-island-hit" d="M910,314l-1,7,4,3v2l-5,9,1,1v3l3,2,14-1,2,2,1,5,2,2h7l4-2,6-7,3,1h8l1-1,9-1,6-4,3-5v-3l-2-6-2-2h-2l-4-4-1-3-2-2v-8l-1-2-4-3-19-1-3-1-3-3h-2l-3,2v3l-9,9-2-1-5,3-4,6Z"/>
+    <path class="gw-island-shape" d="M910,314l-1,7,4,3v2l-5,9,1,1v3l3,2,14-1,2,2,1,5,2,2h7l4-2,6-7,3,1h8l1-1,9-1,6-4,3-5v-3l-2-6-2-2h-2l-4-4-1-3-2-2v-8l-1-2-4-3-19-1-3-1-3-3h-2l-3,2v3l-9,9-2-1-5,3-4,6Z"/>
+    <path class="gw-island-hit" d="M1017,350h-2l-3-2-6,3-3,3-1,4,3,3v2l5,1,8-4,2-2-1-1v-4l-2-3Z"/>
+    <path class="gw-island-shape" d="M1017,350h-2l-3-2-6,3-3,3-1,4,3,3v2l5,1,8-4,2-2-1-1v-4l-2-3Z"/>
+    <text class="gw-island-label" x="943" y="276" text-anchor="start">MARCHENA</text>
+  </g>
+  <g class="gw-map-island" data-island="genovesa" tabindex="0" role="button" aria-label="Select GENOVESA island">
+    <path class="gw-island-hit" d="M1449,281l-5-5-7-1-1-1h-4l-5,2-3,3h-4l-9,7-6,1-2,2-6,3h-2l-3,3-4,10-2,2h-2l-3,2h-3l-3,4v5l2,3-2,4,1,4,3,3,3,1,8-1,3-2,2,1h9l5,8h4l16-12,1,1h9l4-3v-4l2-6,2-1,3-4v-2l-5-8,2-5v-3l3-4v-5l-1-2Z"/>
+    <path class="gw-island-shape" d="M1449,281l-5-5-7-1-1-1h-4l-5,2-3,3h-4l-9,7-6,1-2,2-6,3h-2l-3,3-4,10-2,2h-2l-3,2h-3l-3,4v5l2,3-2,4,1,4,3,3,3,1,8-1,3-2,2,1h9l5,8h4l16-12,1,1h9l4-3v-4l2-6,2-1,3-4v-2l-5-8,2-5v-3l3-4v-5l-1-2Z"/>
+    <text class="gw-island-label" x="1470" y="284" text-anchor="start">GENOVESA</text>
+  </g>
+  <g class="gw-map-island" data-island="fernandina" tabindex="0" role="button" aria-label="Select FERNANDINA island">
+    <path class="gw-island-hit" d="M372,679v-4l-2-6-12-10-3-9,1-1v-3l-2-5-4-5-7-6v-4l2-6-3-7-2-2-8-4-7,1-1-1v-4l-3-3-5,1-2-2h-5l-4-2-2,1h-4l-4,2-13,14-6,3h-6l-3-2h-2l-6,2-5,3h-2l-4,3h-4l-2,2-4,1-3,2-13-1-1,1-7,1-1-2-3-2h-3l-1,1-6-1-2,1-3,4-5,2-2,2v6l-6,5v4l1,1v3l4,7,4,29,7,37,12,18-1,8,2,4,7,4,6,2,3-1,4,3,13-2,7,4,5-1,2,2,16,3,3,6,5,2h4l9-3,6-4,3,1h10l11-10h3l5-3,6,2h5l4-2,6-5,3-4,2-6-1-3v-8l5-8v-5l2-3v-5l4-5v-4l-1-1,1-3v-6l4-8v-5l-1-1Z"/>
+    <path class="gw-island-shape" d="M372,679v-4l-2-6-12-10-3-9,1-1v-3l-2-5-4-5-7-6v-4l2-6-3-7-2-2-8-4-7,1-1-1v-4l-3-3-5,1-2-2h-5l-4-2-2,1h-4l-4,2-13,14-6,3h-6l-3-2h-2l-6,2-5,3h-2l-4,3h-4l-2,2-4,1-3,2-13-1-1,1-7,1-1-2-3-2h-3l-1,1-6-1-2,1-3,4-5,2-2,2v6l-6,5v4l1,1v3l4,7,4,29,7,37,12,18-1,8,2,4,7,4,6,2,3-1,4,3,13-2,7,4,5-1,2,2,16,3,3,6,5,2h4l9-3,6-4,3,1h10l11-10h3l5-3,6,2h5l4-2,6-5,3-4,2-6-1-3v-8l5-8v-5l2-3v-5l4-5v-4l-1-1,1-3v-6l4-8v-5l-1-1Z"/>
+    <text class="gw-island-label" x="162" y="694" text-anchor="end">FERNANDINA</text>
+  </g>
+  <g class="gw-map-island" data-island="isabela" tabindex="0" role="button" aria-label="Select ISABELA island">
+    <path class="gw-island-hit" d="M446,378l-13,1-11,4-2,4-4,4-7,4-2,4-3,3-4,2-13-2-7,5-6,2h-3l-5-2h-4l-1-1-9,1-3,4-3,1-6,5-1,2,1,10-3,3-6,3-5,5v3l-6,6h-1l-4,5-7,1-4,3-7,2-5,3h-7l-2,1-4,4-5,9v2l3,4h2l8,4,2,2v2l-3,6v5l4,5,3,1h4l4-2,5-5,6-2,7,1,1,1,10-2,4-2,6-6,9-3h14l3,2,5,1,4,8,6,6,1,6-4,8v9l3,6-1,2v4l-1,1v7l3,6v5l-1,1-1,8-3,9-1,15,1,1,1,7,5,5,1,4,2,3-4,9v4l3,5,2,8,3,2h2l-6-17,1-3,2,1,4,8v3l1,1v3l3,9,8,7-1,3,1,8,4,3h6l3,3,3,7,2,2,4,2h7l5,5v6l-5,9-4,4-1,3,1,2v9l-1,1v3l-5,10v7l2,4v3l3,4,4,2,5,5,5,10,12,13v7l1,1-5,6-1,4-7,6-6,1-1,1-3-1-4,2-7,12-4,3v2l-3,3-2,1h-8l-3-4-3,2-6,1-5,3-13,12-2,1h-4l-1-1-4,1-1-1-8,5-5,5-4,7-5,5v5l-8,9v2l-4,7-3,3-4,2-4,5-12,11-1,6-5,9-13,11-3,10-4,8-9,10-2,6-4,5-3,15,2,6,4,7v4l-1,1,6,9,7,4h12l1-1h4l4,2,3,3,1,2v4l-2,3v3l-1,1,2,4,5,6v7l1,2,4,2,10-1,4,2h12l6,7,3,1,9-3,4-3h5l9-7h2l9,3h8l6-2,7,4,1-1h3l5,2h10l1-1h8l1-1,5,4v3l3,4,7,1,1-1,7-1,3,2,6,1,6-2,3-3v-7l-1-1,10-9,6-1,1-1h7l6-2,4-3,5,1,4-2,3-3,5-2h2l4,3,10-1,4-2,3-3v-5l1-1h7l7-6,4-7v-6l1-1,8-1,5,4h7l3,2,5-1,2-2,3,1h8l4-2,2-4v-5l4-3,4-7,6-3,14,1,4-2,4-4,1-3v-11l-1-3,8-8-1-1v-4l1-1-1-2,1-10,2-2,6-2,3-4v-5l-1-1v-4l-2-5v-7l6-3h11l3-3,1-4,3-2h2l4-4,2-4v-5l-3-5,1-3-3-3-1-4-2-2h-3l-5-4-5,1-3,2-4-6v-12l-1-2-4-4-3-1-2-2-7-1-2-2,3-4v-2l2-3-1-5-8-9-9-4,1-5-5-6,1-5-5-6-4-2h-5l-2,1-8,9-2-1h-4l-1-1h-4l-1-1-11,1-4-3,4-7v-2l-3-2h-7l-1-2,3-2,6-7,6-2,2-3,1-7-2-6,2-3-2-4,5-6v-7l-1-1v-3l-2-2v-2l7-6v-9l-1-1-1-7-4-5-4-2-1-3-3-3h-4l-2-2-2-5-7-10v-2l-6-6-2-4-8-9-3-2-12-4-5-4-1-5,4-8-2-9-2-4-3-3-3-1-4-5-6-4v-4l-3-9v-5l-2-4v-3l7-8v-12l1-1v-11l-1-1,3-5v-7l1-1-4-11,2-4v-9l-2-6-5-7,1-1-1-1,1-5-2-3-6-3h-2l-2-2v-3l-4-4-6-3-6-6-8,2-3-3v-6l-1-1,1-4-2-6-11-10-2-4v-6l2-6v-6l-9-14h-8l-2-2,1-3-1-7-1-2-4-2Z"/>
+    <path class="gw-island-shape" d="M446,378l-13,1-11,4-2,4-4,4-7,4-2,4-3,3-4,2-13-2-7,5-6,2h-3l-5-2h-4l-1-1-9,1-3,4-3,1-6,5-1,2,1,10-3,3-6,3-5,5v3l-6,6h-1l-4,5-7,1-4,3-7,2-5,3h-7l-2,1-4,4-5,9v2l3,4h2l8,4,2,2v2l-3,6v5l4,5,3,1h4l4-2,5-5,6-2,7,1,1,1,10-2,4-2,6-6,9-3h14l3,2,5,1,4,8,6,6,1,6-4,8v9l3,6-1,2v4l-1,1v7l3,6v5l-1,1-1,8-3,9-1,15,1,1,1,7,5,5,1,4,2,3-4,9v4l3,5,2,8,3,2h2l-6-17,1-3,2,1,4,8v3l1,1v3l3,9,8,7-1,3,1,8,4,3h6l3,3,3,7,2,2,4,2h7l5,5v6l-5,9-4,4-1,3,1,2v9l-1,1v3l-5,10v7l2,4v3l3,4,4,2,5,5,5,10,12,13v7l1,1-5,6-1,4-7,6-6,1-1,1-3-1-4,2-7,12-4,3v2l-3,3-2,1h-8l-3-4-3,2-6,1-5,3-13,12-2,1h-4l-1-1-4,1-1-1-8,5-5,5-4,7-5,5v5l-8,9v2l-4,7-3,3-4,2-4,5-12,11-1,6-5,9-13,11-3,10-4,8-9,10-2,6-4,5-3,15,2,6,4,7v4l-1,1,6,9,7,4h12l1-1h4l4,2,3,3,1,2v4l-2,3v3l-1,1,2,4,5,6v7l1,2,4,2,10-1,4,2h12l6,7,3,1,9-3,4-3h5l9-7h2l9,3h8l6-2,7,4,1-1h3l5,2h10l1-1h8l1-1,5,4v3l3,4,7,1,1-1,7-1,3,2,6,1,6-2,3-3v-7l-1-1,10-9,6-1,1-1h7l6-2,4-3,5,1,4-2,3-3,5-2h2l4,3,10-1,4-2,3-3v-5l1-1h7l7-6,4-7v-6l1-1,8-1,5,4h7l3,2,5-1,2-2,3,1h8l4-2,2-4v-5l4-3,4-7,6-3,14,1,4-2,4-4,1-3v-11l-1-3,8-8-1-1v-4l1-1-1-2,1-10,2-2,6-2,3-4v-5l-1-1v-4l-2-5v-7l6-3h11l3-3,1-4,3-2h2l4-4,2-4v-5l-3-5,1-3-3-3-1-4-2-2h-3l-5-4-5,1-3,2-4-6v-12l-1-2-4-4-3-1-2-2-7-1-2-2,3-4v-2l2-3-1-5-8-9-9-4,1-5-5-6,1-5-5-6-4-2h-5l-2,1-8,9-2-1h-4l-1-1h-4l-1-1-11,1-4-3,4-7v-2l-3-2h-7l-1-2,3-2,6-7,6-2,2-3,1-7-2-6,2-3-2-4,5-6v-7l-1-1v-3l-2-2v-2l7-6v-9l-1-1-1-7-4-5-4-2-1-3-3-3h-4l-2-2-2-5-7-10v-2l-6-6-2-4-8-9-3-2-12-4-5-4-1-5,4-8-2-9-2-4-3-3-3-1-4-5-6-4v-4l-3-9v-5l-2-4v-3l7-8v-12l1-1v-11l-1-1,3-5v-7l1-1-4-11,2-4v-9l-2-6-5-7,1-1-1-1,1-5-2-3-6-3h-2l-2-2v-3l-4-4-6-3-6-6-8,2-3-3v-6l-1-1,1-4-2-6-11-10-2-4v-6l2-6v-6l-9-14h-8l-2-2,1-3-1-7-1-2-4-2Z"/>
+    <path class="gw-island-hit" d="M515,1105l-6,2-3,3-4,2v7l1,3,7,4,8-1,4-2,4-10-3-4-8-4Z"/>
+    <path class="gw-island-shape" d="M515,1105l-6,2-3,3-4,2v7l1,3,7,4,8-1,4-2,4-10-3-4-8-4Z"/>
+    <path class="gw-island-hit" d="M553,1078l-3-1-4,2-2,2v4l3,2,3-2h2l2-2-1-5Z"/>
+    <path class="gw-island-shape" d="M553,1078l-3-1-4,2-2,2v4l3,2,3-2h2l2-2-1-5Z"/>
+    <path class="gw-island-hit" d="M579,1067h-6l-10,6-1,9,2,5,8,2,3-2h5l1-1v-5l2-2v-4l-2-3v-3l-2-2Z"/>
+    <path class="gw-island-shape" d="M579,1067h-6l-10,6-1,9,2,5,8,2,3-2h5l1-1v-5l2-2v-4l-2-3v-3l-2-2Z"/>
+    <text class="gw-island-label" x="470" y="895" text-anchor="middle">ISABELA</text>
+  </g>
+  <g class="gw-map-island" data-island="santiago" tabindex="0" role="button" aria-label="Select SANTIAGO island">
+    <path class="gw-island-hit" d="M704,532l1,3-3,3-1,6-4,3v4l6,5-1,7-2,1v6l-2,2h-9l-4,8-4,4v3l-7,6v4l-2,3,1,5,8,3,7-1,6,4,2,5,5,7-2,3v5l2,2,2,6-2,4,2,3,2,1h9l9-7h13l3,2h7l4,3,5,1,7,6h3l1,1,1-1h3l3,2h4l5-3h5l5-6h4l1-1,6,1,1,1,11,1,9,3,7,5,9,3h4l1,1h2l2-2h7l6-3v-4l3-6v-4l-2-2v-5l1-1v-4l1-2,6-6,10-4,4-3,2-3v-3l-10-8v-3l1-1-1-3,2-2v-2l-3-3-4-1-3-3v-2l-2-2v-3l3-7v-4l-1-3-4-4h-7l-2,3-3,2-3-5-7-4h-4l-1-1h-6l-1,1-4-3-2-6-6-5-8-1-3,2-4,1-3-3-3-1-5-4h-5l-1-1-12,1-1-1h-3l-3-1-6-6-9-3h-3l-1-1h-4l-1-1h-7l-7,6-7-1-4-2-5,2-10,8Z"/>
+    <path class="gw-island-shape" d="M704,532l1,3-3,3-1,6-4,3v4l6,5-1,7-2,1v6l-2,2h-9l-4,8-4,4v3l-7,6v4l-2,3,1,5,8,3,7-1,6,4,2,5,5,7-2,3v5l2,2,2,6-2,4,2,3,2,1h9l9-7h13l3,2h7l4,3,5,1,7,6h3l1,1,1-1h3l3,2h4l5-3h5l5-6h4l1-1,6,1,1,1,11,1,9,3,7,5,9,3h4l1,1h2l2-2h7l6-3v-4l3-6v-4l-2-2v-5l1-1v-4l1-2,6-6,10-4,4-3,2-3v-3l-10-8v-3l1-1-1-3,2-2v-2l-3-3-4-1-3-3v-2l-2-2v-3l3-7v-4l-1-3-4-4h-7l-2,3-3,2-3-5-7-4h-4l-1-1h-6l-1,1-4-3-2-6-6-5-8-1-3,2-4,1-3-3-3-1-5-4h-5l-1-1-12,1-1-1h-3l-3-1-6-6-9-3h-3l-1-1h-4l-1-1h-7l-7,6-7-1-4-2-5,2-10,8Z"/>
+    <path class="gw-island-hit" d="M905,488l-7,4-1,3v6l4,5,2,1h6l6-5,1-6-4-6-4-2h-3Z"/>
+    <path class="gw-island-shape" d="M905,488l-7,4-1,3v6l4,5,2,1h6l6-5,1-6-4-6-4-2h-3Z"/>
+    <text class="gw-island-label" x="768" y="502" text-anchor="start">SANTIAGO</text>
+  </g>
+  <g class="gw-map-island" data-island="bartolome" tabindex="0" role="button" aria-label="Select BARTOLOMÉ island">
+    <path class="gw-island-hit" d="M1003,550l-8,5v2l-3,3v3l-5,5-1,2,1,1v3l-1,1,1,1v5l4,6,8,5h3l1-1h7l2,1,2-1,2-3h2l3-2,3,1,3-3h2l1-2-1-8,1-1-3-4v-3l1-1-2-2-2,1h-6l-3-2h-2l-4-4v-5l-2-2-4-1Z"/>
+    <path class="gw-island-shape" d="M1003,550l-8,5v2l-3,3v3l-5,5-1,2,1,1v3l-1,1,1,1v5l4,6,8,5h3l1-1h7l2,1,2-1,2-3h2l3-2,3,1,3-3h2l1-2-1-8,1-1-3-4v-3l1-1-2-2-2,1h-6l-3-2h-2l-4-4v-5l-2-2-4-1Z"/>
+    <path class="gw-island-hit" d="M977,577h-4l-2,2-3,1v6l-2,2v2l1,2,3,2h4l7-4v-3l-3-4v-5l-1-1Z"/>
+    <path class="gw-island-shape" d="M977,577h-4l-2,2-3,1v6l-2,2v2l1,2,3,2h4l7-4v-3l-3-4v-5l-1-1Z"/>
+    <text class="gw-island-label" x="1030" y="540" text-anchor="start">BARTOLOMÉ</text>
+  </g>
+  <g class="gw-map-island" data-island="north-seymour" tabindex="0" role="button" aria-label="Select NORTH SEYMOUR island">
+    <path class="gw-island-hit" d="M1209,601v8l1,3,6,3,10-1,3-2,3-7v-4l-3-3-6-3-7,1-3,3-4,2Z"/>
+    <path class="gw-island-shape" d="M1209,601v8l1,3,6,3,10-1,3-2,3-7v-4l-3-3-6-3-7,1-3,3-4,2Z"/>
+    <text class="gw-island-label" x="1250" y="610" text-anchor="start">NORTH SEYMOUR</text>
+  </g>
+  <g class="gw-map-island" data-island="baltra" tabindex="0" role="button" aria-label="Select BALTRA island">
+    <path class="gw-island-hit" d="M1198,666l-4,3-1,2,1,4-4,5v4l2,2v2l-2,3,3,4v4l3,3h6l4,2,7,1,7-5,6-2,3-4-6-9,1-8-5-3-2-6-9-3-10,1Z"/>
+    <path class="gw-island-shape" d="M1198,666l-4,3-1,2,1,4-4,5v4l2,2v2l-2,3,3,4v4l3,3h6l4,2,7,1,7-5,6-2,3-4-6-9,1-8-5-3-2-6-9-3-10,1Z"/>
+    <path class="gw-island-hit" d="M1173,679h-3l-6,4v4l-2,2v2l6,7h2l3-2v-1l5-4v-4l-3-3v-4l-2-1Z"/>
+    <path class="gw-island-shape" d="M1173,679h-3l-6,4v4l-2,2v2l6,7h2l3-2v-1l5-4v-4l-3-3v-4l-2-1Z"/>
+    <text class="gw-island-label" x="1248" y="692" text-anchor="start">BALTRA</text>
+  </g>
+  <g class="gw-map-island" data-island="rabida" tabindex="0" role="button" aria-label="Select RÁBIDA island">
+    <path class="gw-island-hit" d="M769,672l-7,1-2,2-7,3-1,2v3l4,5v2l3,2h2l3,3,3-2h3l4-2,1-3,2-2v-7l-1-2-7-5Z"/>
+    <path class="gw-island-shape" d="M769,672l-7,1-2,2-7,3-1,2v3l4,5v2l3,2h2l3,3,3-2h3l4-2,1-3,2-2v-7l-1-2-7-5Z"/>
+    <text class="gw-island-label" x="794" y="725" text-anchor="start">RÁBIDA</text>
+  </g>
+  <g class="gw-map-island" data-island="pinzon" tabindex="0" role="button" aria-label="Select PINZÓN island">
+    <path class="gw-island-hit" d="M834,858v3l6,6v3l3,4,2,1,12-1,2,2h9l2-2h10l2-1,3-4v-2l-2-2,5-5,1-3-3-3-1-7-2-2-4-2h-6l-4-4h-4l-2,1-2-2h-3l-4,3-2-1h-6l-1,4-4,6v2l-7,6Z"/>
+    <path class="gw-island-shape" d="M834,858v3l6,6v3l3,4,2,1,12-1,2,2h9l2-2h10l2-1,3-4v-2l-2-2,5-5,1-3-3-3-1-7-2-2-4-2h-6l-4-4h-4l-2,1-2-2h-3l-4,3-2-1h-6l-1,4-4,6v2l-7,6Z"/>
+    <text class="gw-island-label" x="858" y="912" text-anchor="middle">PINZÓN</text>
+  </g>
+  <g class="gw-map-island" data-island="santa-cruz" tabindex="0" role="button" aria-label="Select SANTA CRUZ island">
+    <path class="gw-island-hit" d="M1267,788l-1-1h-3l-3-2-8,1-3-3-1-3-7-5h-5l-2-2h-4l-1,1-5-1-3-3,1-5-8-9,1-2v-3l-1-1,3-4-1-2-7-6h-3l-1,1h-17l-3,1-3-3,1-7,2-3-3-5-1-4-4-3-9,1-2,2-3,1-2,2v6l-3,2v6l-6,6-7,1-3,3-5,2h-4l-1,1-7,1-7-3-1-2-2-1h-3l-1,1-13,1-1,1-9,1-1,1h-9l-3,1-2,2-6,1-1,1-6-1-1,1-8,1-2,2h-3l-4,7-4,3-19,6-4,3h-3l-4,3-5,2-10,8v8l-1,3-5,6-1,10-5,6,1,1-1,8-2,4-8,6-4,6,1,6,3,5-1,5-3,5v3l1,3,9,7v5l2,3-1,3,1,7-2,6,5,8,3-1,4,2,5-1,1,1h6l3,2h2l3,3,2,7,3,2h10l5-2,3,1,7,8,8,2,6,6,3,6,1,8,5,2h5l1,1,10-1,4-3h4l3-3h4l1-1,3,1,3,3,2-1h5l5-3,3,1,2,2,3-2h6l3,2h3l1-1,5,1,7-8v-2l5-8,6-4,5-1,3-2,6,3h4l4,3h4l6-6h3l6,4h5l3-3h4l3-3,4-1,2-2,2-10-3-3v-2l5-4v-5l2-2-1-3,3-3,4-1,4-5h3l8-4,2-5,8-5v-4l1-2-3-6v-2l1-1,1-11,2-4-3-5,1-1v-3l-2-2v-5l-2-3v-3l1-3,12-11,6-8-2-2,1-3-2-2v-3Z"/>
+    <path class="gw-island-shape" d="M1267,788l-1-1h-3l-3-2-8,1-3-3-1-3-7-5h-5l-2-2h-4l-1,1-5-1-3-3,1-5-8-9,1-2v-3l-1-1,3-4-1-2-7-6h-3l-1,1h-17l-3,1-3-3,1-7,2-3-3-5-1-4-4-3-9,1-2,2-3,1-2,2v6l-3,2v6l-6,6-7,1-3,3-5,2h-4l-1,1-7,1-7-3-1-2-2-1h-3l-1,1-13,1-1,1-9,1-1,1h-9l-3,1-2,2-6,1-1,1-6-1-1,1-8,1-2,2h-3l-4,7-4,3-19,6-4,3h-3l-4,3-5,2-10,8v8l-1,3-5,6-1,10-5,6,1,1-1,8-2,4-8,6-4,6,1,6,3,5-1,5-3,5v3l1,3,9,7v5l2,3-1,3,1,7-2,6,5,8,3-1,4,2,5-1,1,1h6l3,2h2l3,3,2,7,3,2h10l5-2,3,1,7,8,8,2,6,6,3,6,1,8,5,2h5l1,1,10-1,4-3h4l3-3h4l1-1,3,1,3,3,2-1h5l5-3,3,1,2,2,3-2h6l3,2h3l1-1,5,1,7-8v-2l5-8,6-4,5-1,3-2,6,3h4l4,3h4l6-6h3l6,4h5l3-3h4l3-3,4-1,2-2,2-10-3-3v-2l5-4v-5l2-2-1-3,3-3,4-1,4-5h3l8-4,2-5,8-5v-4l1-2-3-6v-2l1-1,1-11,2-4-3-5,1-1v-3l-2-2v-5l-2-3v-3l1-3,12-11,6-8-2-2,1-3-2-2v-3Z"/>
+    <text class="gw-island-label" x="1116" y="845" text-anchor="middle">SANTA CRUZ</text>
+  </g>
+  <g class="gw-map-island" data-island="santa-fe" tabindex="0" role="button" aria-label="Select SANTA FE island">
+    <path class="gw-island-hit" d="M1393,952l-1-2-7-6,1-1-1-3-3-1-3-3v-3l-2-3-5-3h-7l-7-5h-5l-7,3-18-1-6,5h-5l-6,5-9,3-4,3-1,2v4l-7,6v5l3,3,7,1,6,4,25-2,7,3h3l12-5,6,1,4,2,20-1,2-2,4-1,3-3,1-5Z"/>
+    <path class="gw-island-shape" d="M1393,952l-1-2-7-6,1-1-1-3-3-1-3-3v-3l-2-3-5-3h-7l-7-5h-5l-7,3-18-1-6,5h-5l-6,5-9,3-4,3-1,2v4l-7,6v5l3,3,7,1,6,4,25-2,7,3h3l12-5,6,1,4,2,20-1,2-2,4-1,3-3,1-5Z"/>
+    <text class="gw-island-label" x="1345" y="1002" text-anchor="middle">SANTA FE</text>
+  </g>
+  <g class="gw-map-island" data-island="san-cristobal" tabindex="0" role="button" aria-label="Select SAN CRISTÓBAL island">
+    <path class="gw-island-hit" d="M1943,800l1-1v-6l-1-1,1-5-2-3-3-1-2-2-9-4h-3l-9,5-2,2-1,3-3,3-4,1-1,4-4,3h-2l-9-7h-6l-1-1-4,2-14-1-6,3h-7l-4-3h-2l-4,2h-3l-12,4-3,2-5,6-5,3-11,10h-4l-12,11-8,5-7,8-4,8-6,6h-1l-5,9-1,5-7,6-5,1-4,5h-7l-4-3-5,1-2-2h-10l-1-1h-5l-2-1-20,9-14,15-4,2-1-1h-4l-7,6-9,4-4,4-6,3-3,4-8,7-2,6-8,10,1,9-4,6v3l-8,8h-3l-8,6h-4l-4,3-6,10-3,3-1,4,5,8-1,6,8,8,16,6,5-1,5-3h3l5-3h2l1,2h6l2,3-1,5,15,15,10,2,1,1h8l8-3h10l1,1,17-1,5-2,6-6,7-4,7-6h4l1,1h11l1,1,5-1,7,3h6l5-2h8l7-4,3-4,1-5,9-5,7-7,2-6,2-2h3l1-2,3-1,2-2v-3l3-2,6-7,1-5,3-5v-3l5-3,6-2,4-6v-3l7-6,59-62,5-9v-2l2-3v-5l14-13,2-6,5-9,2-7,5-4,4-5v-3l1-1v-8l1-1-4-6Z"/>
+    <path class="gw-island-shape" d="M1943,800l1-1v-6l-1-1,1-5-2-3-3-1-2-2-9-4h-3l-9,5-2,2-1,3-3,3-4,1-1,4-4,3h-2l-9-7h-6l-1-1-4,2-14-1-6,3h-7l-4-3h-2l-4,2h-3l-12,4-3,2-5,6-5,3-11,10h-4l-12,11-8,5-7,8-4,8-6,6h-1l-5,9-1,5-7,6-5,1-4,5h-7l-4-3-5,1-2-2h-10l-1-1h-5l-2-1-20,9-14,15-4,2-1-1h-4l-7,6-9,4-4,4-6,3-3,4-8,7-2,6-8,10,1,9-4,6v3l-8,8h-3l-8,6h-4l-4,3-6,10-3,3-1,4,5,8-1,6,8,8,16,6,5-1,5-3h3l5-3h2l1,2h6l2,3-1,5,15,15,10,2,1,1h8l8-3h10l1,1,17-1,5-2,6-6,7-4,7-6h4l1,1h11l1,1,5-1,7,3h6l5-2h8l7-4,3-4,1-5,9-5,7-7,2-6,2-2h3l1-2,3-1,2-2v-3l3-2,6-7,1-5,3-5v-3l5-3,6-2,4-6v-3l7-6,59-62,5-9v-2l2-3v-5l14-13,2-6,5-9,2-7,5-4,4-5v-3l1-1v-8l1-1-4-6Z"/>
+    <text class="gw-island-label" x="1808" y="922" text-anchor="middle">SAN CRISTÓBAL</text>
+  </g>
+  <g class="gw-map-island" data-island="floreana" tabindex="0" role="button" aria-label="Select FLOREANA island">
+    <path class="gw-island-hit" d="M979,1167l1-2-3-3h-2l-2-2-5-1-5-3h-4l-1,1-5-1-3-3-1-4-5-5-5-1-2,2h-4l-2,1-2,3v2l-3,3h-7l-1,1h-3l-1-1v-4l-2-4-5-1-3,1-3,3v2l-8,6v3l-4,4v5l1,1-1,7-8,6v10l1,1-1,3-4,6-6,5-4,7-2,6,1,2,7,6-1,12,2,3,4,2,5-1,2,2,4,1,4,4,3-1,2,1h5l2-1,4,3,1,3,4,5h3l1,1,4-1,4-3,8,1,7-7h3l1,1,9-1,2-2,1-4,2-3v-4l2-2,4-1,3-3,24-55-13-12Z"/>
+    <path class="gw-island-shape" d="M979,1167l1-2-3-3h-2l-2-2-5-1-5-3h-4l-1,1-5-1-3-3-1-4-5-5-5-1-2,2h-4l-2,1-2,3v2l-3,3h-7l-1,1h-3l-1-1v-4l-2-4-5-1-3,1-3,3v2l-8,6v3l-4,4v5l1,1-1,7-8,6v10l1,1-1,3-4,6-6,5-4,7-2,6,1,2,7,6-1,12,2,3,4,2,5-1,2,2,4,1,4,4,3-1,2,1h5l2-1,4,3,1,3,4,5h3l1,1,4-1,4-3,8,1,7-7h3l1,1,9-1,2-2,1-4,2-3v-4l2-2,4-1,3-3,24-55-13-12Z"/>
+    <path class="gw-island-hit" d="M844,1239h-4l-5,2-3,5v3l4,5,3,2h3l7-3,1-10-1-2-5-2Z"/>
+    <path class="gw-island-shape" d="M844,1239h-4l-5,2-3,5v3l4,5,3,2h3l7-3,1-10-1-2-5-2Z"/>
+    <path class="gw-island-hit" d="M974,1122h-5l-4,2-4,4v2l4,6,6,2,5-3v-2l3-3v-2l-5-6Z"/>
+    <path class="gw-island-shape" d="M974,1122h-5l-4,2-4,4v2l4,6,6,2,5-3v-2l3-3v-2l-5-6Z"/>
+    <path class="gw-island-hit" d="M1010,1146l-4,1-4,5v6l6,5h2l3-2,3-8v-3l-3-3-3-1Z"/>
+    <path class="gw-island-shape" d="M1010,1146l-4,1-4,5v6l6,5h2l3-2,3-8v-3l-3-3-3-1Z"/>
+    <text class="gw-island-label" x="1004" y="1214" text-anchor="start">FLOREANA</text>
+  </g>
+  <g class="gw-map-island" data-island="espanola" tabindex="0" role="button" aria-label="Select ESPAÑOLA island">
+    <path class="gw-island-hit" d="M1355,1244v6l7,6v3l4,5,7,3h9l8,4,10,2,11,10h9l3-2h4l3,2,4,1,3,3,9,1,1,1h5l3-3v-2l2-2,3,2,7,1,3-4,5-1,3-3,1-3-1-5-2-3v-3l4-5v-6l-7-6,1-8-11-10h-2l-3-2h-4l-2,1-9-6-14-2-12-7h-8l-6,6h-4l-4-2-7,6h-4l-4-2h-3l-2,2-8,4,1,3v6l-3,3-7,2-3,4Z"/>
+    <path class="gw-island-shape" d="M1355,1244v6l7,6v3l4,5,7,3h9l8,4,10,2,11,10h9l3-2h4l3,2,4,1,3,3,9,1,1,1h5l3-3v-2l2-2,3,2,7,1,3-4,5-1,3-3,1-3-1-5-2-3v-3l4-5v-6l-7-6,1-8-11-10h-2l-3-2h-4l-2,1-9-6-14-2-12-7h-8l-6,6h-4l-4-2-7,6h-4l-4-2h-3l-2,2-8,4,1,3v6l-3,3-7,2-3,4Z"/>
+    <path class="gw-island-hit" d="M1445,1196l-1,3,4,7h4l2,2,9-1,3-3,1-3-2-5-3-3-10-1-7,4Z"/>
+    <path class="gw-island-shape" d="M1445,1196l-1,3,4,7h4l2,2,9-1,3-3,1-3-2-5-3-3-10-1-7,4Z"/>
+    <text class="gw-island-label" x="1496" y="1244" text-anchor="start">ESPAÑOLA</text>
+  </g>
+</svg>

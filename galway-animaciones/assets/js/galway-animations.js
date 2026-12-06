@@ -64,6 +64,9 @@
 		// 3. Envío AJAX del formulario [galway_trip_quiz]
 		initTripQuiz();
 
+		// 3b. Mapa SVG interactivo + tarjetas de islas (página THE ISLANDS)
+		initIslandsMap();
+
 		if (reducedMotion || typeof gsap === 'undefined') {
 			return;
 		}
@@ -949,6 +952,38 @@
 
 			allScenes.forEach(function (scene) {
 				if (pillarsWrap && scene === pillarsWrap) return;
+				if (scene.classList.contains('gw-volcano-scene') || scene.classList.contains('g-3273024')) {
+					var mLayers = Array.prototype.slice.call(scene.querySelectorAll('.gw-volcano-layer, .g-83b3b9d'));
+					var mSteps = Array.prototype.slice.call(scene.querySelectorAll('.gw-volcano-step, .g-9aa2a44'));
+					if (mLayers.length >= 2) {
+						var stickyBg = document.createElement('div');
+						stickyBg.className = 'gw-volcano-sticky-bg';
+						var stepsFlow = document.createElement('div');
+						stepsFlow.className = 'gw-volcano-steps-flow';
+						scene.insertBefore(stickyBg, scene.firstChild);
+						scene.appendChild(stepsFlow);
+						mLayers.forEach(function (l) { stickyBg.appendChild(l); });
+						mSteps.forEach(function (s) { stepsFlow.appendChild(s); });
+						gsap.set(mLayers[1], { opacity: 0 });
+						if (mLayers[2]) gsap.set(mLayers[2], { opacity: 0 });
+						var mVolTl = gsap.timeline({
+							scrollTrigger: {
+								trigger: scene,
+								start: 'top top',
+								end: 'bottom bottom',
+								scrub: 0.6
+							}
+						});
+						mVolTl.to({}, { duration: 0.2 }, 0);
+						mVolTl.to(mLayers[1], { opacity: 1, duration: 0.25, ease: 'none' }, 0.2);
+						mVolTl.to({}, { duration: 0.15 }, 0.45);
+						if (mLayers[2]) {
+							mVolTl.to(mLayers[2], { opacity: 1, duration: 0.25, ease: 'none' }, 0.6);
+						}
+						mVolTl.to({}, { duration: 0.15 }, 0.85);
+					}
+					return;
+				}
 				var isJourneyOrRevealed = !!(
 					scene.querySelector('.gw-journey-band, .g-94d1e9f') ||
 					scene.querySelector('[data-id="6d8a8986"]') ||
@@ -995,6 +1030,158 @@
 			curtains.push(footerEl);
 		}
 		state.scenes = curtains;
+
+		// Caso D: Página THE ISLANDS (Hero 4 frases + Evolución Volcánica + Mapa SVG + Footer)
+		var islandsHero = document.querySelector('.gw-islands-hero, .g-4f5ca03');
+		var volcanoScene = document.querySelector('.gw-volcano-scene, .g-3273024');
+		if (islandsHero && volcanoScene) {
+			var heroImg = islandsHero.querySelector('.gw-islands-hero-img, .g-a173e0d');
+			var heroPhrases = Array.prototype.slice.call(islandsHero.querySelectorAll('.gw-islands-hero-phrases > *, .g-43438ca > *'));
+			var heroDotsWrap = islandsHero.querySelector('.gw-islands-dots, .g-f19a2dd');
+			var heroStepDots = [];
+			if (heroDotsWrap) {
+				if (!heroDotsWrap.children.length) {
+					for (var dIdx = 0; dIdx < Math.max(1, heroPhrases.length); dIdx++) {
+						var sDot = document.createElement('span');
+						sDot.className = 'gw-islands-step-dot' + (dIdx === 0 ? ' is-active' : '');
+						heroDotsWrap.appendChild(sDot);
+						heroStepDots.push(sDot);
+					}
+				} else {
+					heroStepDots = Array.prototype.slice.call(heroDotsWrap.children);
+				}
+			}
+
+			var volcanoLayers = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-layer, .g-83b3b9d'));
+			var volcanoSteps = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-step, .g-9aa2a44'));
+
+			heroPhrases.forEach(function (el, idx) {
+				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 28 });
+			});
+			if (heroImg) gsap.set(heroImg, { scale: 1 });
+
+			volcanoLayers.forEach(function (el, idx) {
+				gsap.set(el, {
+					opacity: idx === 0 ? 1 : 0,
+					scale: idx === 0 ? 1.04 : (idx === 1 ? 1.04 : 1.03),
+					y: idx === 2 ? 18 : 0
+				});
+			});
+			volcanoSteps.forEach(function (el, idx) {
+				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 32 });
+			});
+			if (footerEl) {
+				resetSceneReveal(footerEl);
+			}
+
+			state.desktopOffsets = [0.01, 0.36, 0.82, 1.0];
+			var lastIslandsSceneIdx = 0;
+
+			var isTl = gsap.timeline({
+				scrollTrigger: {
+					trigger: stage,
+					start: 'top top',
+					end: '+=640%',
+					pin: true,
+					pinSpacing: true,
+					scrub: 0.9,
+					anticipatePin: 1
+				}
+			});
+
+			function setHeroStepDot(activeStep) {
+				heroStepDots.forEach(function (d, i) {
+					d.classList.toggle('is-active', i === activeStep);
+				});
+			}
+
+			isTl.eventCallback('onUpdate', function () {
+				var tp = isTl.progress();
+
+				var hStep = 0;
+				if (tp < 0.05) hStep = 0;
+				else if (tp < 0.125) hStep = 1;
+				else if (tp < 0.20) hStep = 2;
+				else hStep = 3;
+				setHeroStepDot(Math.min(hStep, Math.max(0, heroStepDots.length - 1)));
+
+				volcanoScene.classList.toggle('is-magma-active', tp >= 0.42 && tp <= 0.68);
+
+				if (footerEl && tp <= 0.88 && footerEl.dataset.gwNeedsReset === '1') {
+					footerEl.dataset.gwNeedsReset = '0';
+					resetSceneReveal(footerEl);
+				}
+
+				var activeScIdx = 0;
+				if (tp < 0.30) activeScIdx = 0;
+				else if (tp < 0.72) activeScIdx = 1;
+				else if (tp < 0.93) activeScIdx = 2;
+				else activeScIdx = 3;
+
+				if (activeScIdx !== lastIslandsSceneIdx) {
+					lastIslandsSceneIdx = activeScIdx;
+					if (activeScIdx === 3 && footerEl) {
+						footerEl.dataset.gwNeedsReset = '1';
+						playSceneReveal(footerEl);
+					}
+				}
+
+				if (state.setDotCallback) {
+					state.setDotCallback(activeScIdx);
+				}
+			});
+
+			state.masterTrigger = isTl.scrollTrigger;
+
+			if (heroImg) {
+				isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.30 }, 0);
+			}
+			isTl.to({}, { duration: 0.03 }, 0);
+			if (heroPhrases[0] && heroPhrases[1]) {
+				isTl.to(heroPhrases[0], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.03);
+				isTl.to(heroPhrases[1], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.045);
+			}
+			if (heroPhrases[1] && heroPhrases[2]) {
+				isTl.to(heroPhrases[1], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.105);
+				isTl.to(heroPhrases[2], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.12);
+			}
+			if (heroPhrases[2] && heroPhrases[3]) {
+				isTl.to(heroPhrases[2], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.18);
+				isTl.to(heroPhrases[3], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.195);
+			}
+
+			if (curtains[1]) {
+				isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.26);
+			}
+			if (volcanoLayers[0]) {
+				isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.34);
+			}
+			if (volcanoSteps[0] && volcanoSteps[1]) {
+				isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.39);
+				if (volcanoLayers[1]) {
+					isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.40);
+				}
+				isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.435);
+			}
+			if (volcanoSteps[1] && volcanoSteps[2]) {
+				isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.54);
+				if (volcanoLayers[2]) {
+					isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.55);
+				}
+				isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.585);
+			}
+
+			if (curtains[2]) {
+				isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.68);
+			}
+			isTl.to({}, { duration: 0.12 }, 0.76);
+			if (curtains[3]) {
+				isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.88);
+			}
+			isTl.to({}, { duration: 0.04 }, 0.96);
+
+			return state;
+		}
 
 		// Caso C: Página multi-escena genérica (ej. Journeys con tarjetas 2 en 2 + Footer)
 		if (!pillarsWrap) {
@@ -1544,6 +1731,132 @@
 			labelEl.textContent = isPlaying ? 'SOUND ON' : 'SOUND OFF';
 			syncAudioTracks();
 		});
+	}
+
+	/**
+	 * Hidrata el mapa SVG interactivo de Galápagos y conecta las 18 tarjetas editables en Elementor.
+	 */
+	function initIslandsMap() {
+		var mapScene = document.querySelector('.gw-islands-map-scene, .g-3eb7b65');
+		var mapSlot = mapScene ? mapScene.querySelector('.gw-islands-map-slot, .g-63817ea') : null;
+		var cardsPanel = mapScene ? mapScene.querySelector('.gw-island-cards-panel, .g-e833a08') : null;
+		if (!mapScene || !mapSlot || !cardsPanel) {
+			return;
+		}
+
+		function slugifyIsland(str) {
+			return String(str || '')
+				.toLowerCase()
+				.normalize('NFD')
+				.replace(/[\u0300-\u036f]/g, '')
+				.replace(/[^a-z0-9]+/g, '-')
+				.replace(/^-|-$/g, '');
+		}
+
+		var cardMap = {};
+		var cardList = Array.prototype.slice.call(cardsPanel.querySelectorAll('.gw-island-card, .g-5905f80'));
+		cardList.forEach(function (card) {
+			var slug = '';
+			card.classList.forEach(function (cls) {
+				if (cls.indexOf('island-card-') === 0) {
+					slug = cls.replace('island-card-', '');
+				}
+			});
+			if (!slug) {
+				var heading = card.querySelector('h1, h2, h3, h4, h5, h6');
+				if (heading) {
+					slug = slugifyIsland(heading.textContent);
+				}
+			}
+			if (slug) {
+				card.dataset.gwIsland = slug;
+				cardMap[slug] = card;
+			}
+		});
+
+		var closeBtn = cardsPanel.querySelector('.gw-island-card-close');
+		if (!closeBtn) {
+			closeBtn = document.createElement('button');
+			closeBtn.type = 'button';
+			closeBtn.className = 'gw-island-card-close notranslate';
+			closeBtn.setAttribute('translate', 'no');
+			closeBtn.setAttribute('aria-label', 'Close island card');
+			closeBtn.innerHTML = '&times;';
+			cardsPanel.insertBefore(closeBtn, cardsPanel.firstChild);
+		}
+
+		var selectedSlug = '';
+
+		function clearSelection() {
+			selectedSlug = '';
+			mapScene.classList.remove('has-selected-island');
+			mapSlot.querySelectorAll('.gw-map-island.is-selected').forEach(function (g) {
+				g.classList.remove('is-selected');
+			});
+			cardList.forEach(function (c) {
+				c.classList.remove('is-active');
+			});
+		}
+
+		function selectIsland(slug) {
+			if (!slug) return;
+			if (selectedSlug === slug) {
+				clearSelection();
+				return;
+			}
+			selectedSlug = slug;
+			mapScene.classList.add('has-selected-island');
+			mapSlot.querySelectorAll('.gw-map-island').forEach(function (g) {
+				g.classList.toggle('is-selected', g.getAttribute('data-island') === slug);
+			});
+			cardList.forEach(function (c) {
+				c.classList.toggle('is-active', c.dataset.gwIsland === slug);
+			});
+		}
+
+		closeBtn.addEventListener('click', function (e) {
+			e.preventDefault();
+			e.stopPropagation();
+			clearSelection();
+		});
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && selectedSlug) {
+				clearSelection();
+			}
+		});
+
+		function bindSvgHandlers() {
+			var groups = mapSlot.querySelectorAll('.gw-map-island[data-island]');
+			groups.forEach(function (grp) {
+				var slug = grp.getAttribute('data-island');
+				grp.addEventListener('click', function (e) {
+					e.stopPropagation();
+					selectIsland(slug);
+				});
+				grp.addEventListener('keydown', function (e) {
+					if (e.key === 'Enter' || e.key === ' ') {
+						e.preventDefault();
+						selectIsland(slug);
+					}
+				});
+			});
+		}
+
+		function injectSvg(markup) {
+			if (!markup || markup.indexOf('<svg') === -1) return;
+			mapSlot.innerHTML = markup;
+			bindSvgHandlers();
+		}
+
+		if (typeof galwayAnimConfig !== 'undefined' && galwayAnimConfig.islandsMapSvg) {
+			injectSvg(galwayAnimConfig.islandsMapSvg);
+		} else if (typeof galwayAnimConfig !== 'undefined' && galwayAnimConfig.islandsSvgUrl) {
+			fetch(galwayAnimConfig.islandsSvgUrl)
+				.then(function (r) { return r.text(); })
+				.then(injectSvg)
+				.catch(function () {});
+		}
 	}
 
 	/**

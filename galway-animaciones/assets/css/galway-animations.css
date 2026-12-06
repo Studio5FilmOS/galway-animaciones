@@ -1458,7 +1458,500 @@ body.has-gw-fixed-footer .gw-sound-btn {
 	}
 }
 
-/* 12. Accesibilidad: respetar preferencia de movimiento reducido */
+/* 12. Página THE ISLANDS: Hero 4 frases, Evolución Volcánica y Mapa SVG Interactivo */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-4f5ca03 {
+	position: relative;
+	width: 100%;
+	min-height: 100vh;
+	overflow: hidden;
+	background: #031d36;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero::after,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-4f5ca03::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1;
+	background: linear-gradient(
+		180deg,
+		rgba(3, 24, 46, 0.28) 0%,
+		rgba(3, 24, 46, 0.08) 42%,
+		rgba(2, 18, 34, 0.72) 100%
+	);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-img,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-a173e0d,
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-img img,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-a173e0d img {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover !important;
+	z-index: 0;
+	will-change: transform;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-phrases,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-43438ca {
+	position: absolute !important;
+	left: 5vw;
+	bottom: 92px;
+	width: min(820px, 84vw);
+	min-height: 180px;
+	padding: 0 !important;
+	z-index: 2;
+	pointer-events: none;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-phrases > *,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-43438ca > * {
+	position: absolute !important;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	margin: 0 !important;
+	text-shadow: 0 4px 24px rgba(2, 16, 32, 0.55);
+	will-change: transform, opacity;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-dots,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-f19a2dd {
+	position: absolute !important;
+	right: 54px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: auto !important;
+	z-index: 4;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 26px;
+	padding: 12px 0 !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-dots::before,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-f19a2dd::before {
+	content: "";
+	position: absolute;
+	top: 14px;
+	bottom: 14px;
+	left: 50%;
+	width: 1px;
+	transform: translateX(-50%);
+	background: rgba(255, 255, 255, 0.32);
+	z-index: 0;
+}
+
+.gw-islands-step-dot {
+	position: relative;
+	z-index: 1;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	border: 1.5px solid rgba(255, 255, 255, 0.72);
+	background: rgba(3, 29, 54, 0.85);
+	transition: transform 0.35s ease, background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.gw-islands-step-dot.is-active {
+	background: #f5a623;
+	border-color: #ffd166;
+	transform: scale(1.35);
+	box-shadow: 0 0 12px rgba(245, 166, 35, 0.85);
+}
+
+/* Evolución Volcánica (Secciones 2 -> 4 scrollytelling por capas) */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 {
+	position: relative;
+	width: 100%;
+	min-height: 100vh;
+	overflow: hidden;
+	background: #02182b;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene::before,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	background: linear-gradient(
+		90deg,
+		rgba(2, 20, 38, 0.72) 0%,
+		rgba(2, 20, 38, 0.38) 46%,
+		rgba(2, 20, 38, 0.08) 100%
+	);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene::after,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	pointer-events: none;
+	opacity: 0;
+	background: radial-gradient(circle at 66% 86%, rgba(255, 120, 30, 0.24) 0%, rgba(255, 80, 10, 0.08) 32%, transparent 62%);
+	transition: opacity 0.8s ease;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene.is-magma-active::after,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024.is-magma-active::after {
+	opacity: 1;
+	animation: gwMagmaPulse 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes gwMagmaPulse {
+	0% { opacity: 0.45; transform: scale(0.98); }
+	100% { opacity: 0.95; transform: scale(1.04); }
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-layer,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-83b3b9d,
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-layer img,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-83b3b9d img {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover !important;
+	pointer-events: none;
+	will-change: opacity, transform;
+}
+
+@media (min-width: 1025px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-step,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-9aa2a44 {
+		position: absolute !important;
+		left: 6vw;
+		top: 50%;
+		transform: translateY(-50%);
+		width: min(560px, 44vw);
+		padding: 0 !important;
+		z-index: 3;
+		pointer-events: none;
+		will-change: transform, opacity;
+	}
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 {
+		min-height: 270vh;
+		overflow: clip;
+		display: block;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-sticky-bg {
+		position: sticky;
+		top: 0;
+		width: 100%;
+		height: 100vh;
+		overflow: hidden;
+		z-index: 0;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-steps-flow {
+		position: relative;
+		z-index: 3;
+		margin-top: -100vh;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-step,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-9aa2a44 {
+		min-height: 90vh;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 96px 24px !important;
+		max-width: 540px;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-dots,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-f19a2dd {
+		right: 18px;
+		gap: 18px;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-phrases,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-43438ca {
+		position: relative !important;
+		left: auto;
+		bottom: auto;
+		width: 100%;
+		min-height: 0;
+		padding: 120px 24px 72px !important;
+		margin-top: auto;
+		gap: 1.5rem;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-phrases > *,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-43438ca > * {
+		position: relative !important;
+		left: auto;
+		bottom: auto;
+	}
+}
+
+/* Mapa Interactivo SVG + Panel deslizable de 18 islas */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65 {
+	position: relative;
+	width: 100%;
+	min-height: 100vh;
+	overflow: hidden;
+	background: #032642;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 82px 4vw 66px !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-map-bg-img,
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-map-bg-img img {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover !important;
+	pointer-events: none;
+	z-index: 0;
+}
+
+.gw-map-hint {
+	position: relative;
+	z-index: 3;
+	text-align: center;
+	font-family: 'Avenir', sans-serif;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, 0.68);
+	margin-bottom: 10px;
+	transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.gw-islands-map-scene.has-selected-island .gw-map-hint,
+.g-3eb7b65.has-selected-island .gw-map-hint {
+	opacity: 0.45;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-stage,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-be1b336 {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	max-width: 1460px;
+	margin: 0 auto;
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center;
+	justify-content: center;
+	gap: 0;
+	transition: gap 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene.has-selected-island .gw-islands-map-stage,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-island .g-be1b336 {
+	gap: 36px;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-slot,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-63817ea {
+	position: relative;
+	flex: 0 1 1040px;
+	width: 100%;
+	max-width: 1040px;
+	padding: 0 !important;
+	transition: flex-basis 0.65s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene.has-selected-island .gw-islands-map-slot,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-island .g-63817ea {
+	flex: 1 1 58%;
+	max-width: 58%;
+}
+
+.gw-galapagos-svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: calc(100vh - 180px);
+	overflow: visible;
+}
+
+.gw-island-hit {
+	fill: rgba(255, 255, 255, 0.01);
+	stroke: transparent;
+	stroke-width: 24px;
+	cursor: pointer;
+}
+
+.gw-island-shape {
+	fill: rgba(255, 255, 255, 0.03);
+	stroke: rgba(255, 255, 255, 0.94);
+	stroke-width: 2.8px;
+	stroke-linejoin: round;
+	cursor: pointer;
+	transition: fill 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease, filter 0.3s ease;
+}
+
+.gw-island-label {
+	fill: rgba(255, 255, 255, 0.92);
+	font-family: 'Avenir', sans-serif;
+	font-size: 25px;
+	font-weight: 500;
+	letter-spacing: 0.14em;
+	cursor: pointer;
+	user-select: none;
+	transition: fill 0.3s ease;
+}
+
+.gw-map-island {
+	outline: none;
+	cursor: pointer;
+}
+
+.gw-map-island:hover .gw-island-shape,
+.gw-map-island:focus-visible .gw-island-shape {
+	fill: rgba(245, 166, 35, 0.32);
+	stroke: #ffd166;
+	stroke-width: 3.6px;
+}
+
+.gw-map-island:hover .gw-island-label,
+.gw-map-island:focus-visible .gw-island-label {
+	fill: #ffd166;
+}
+
+.gw-map-island.is-selected .gw-island-shape {
+	fill: url(#gw-island-amber);
+	stroke: #ffe08a;
+	stroke-width: 4.2px;
+	filter: url(#gw-island-glow);
+}
+
+.gw-map-island.is-selected .gw-island-label {
+	fill: #ffffff;
+	font-weight: 700;
+}
+
+/* Panel derecho de tarjetas editables */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-island-cards-panel,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-e833a08 {
+	position: relative;
+	flex: 0 0 0px;
+	width: 0;
+	max-width: 0;
+	opacity: 0;
+	overflow: hidden;
+	pointer-events: none;
+	padding: 0 !important;
+	transform: translateX(36px);
+	transition: flex-basis 0.6s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene.has-selected-island .gw-island-cards-panel,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-island .g-e833a08 {
+	flex: 0 0 420px;
+	width: 420px;
+	max-width: 420px;
+	opacity: 1;
+	overflow: visible;
+	pointer-events: auto;
+	transform: translateX(0);
+}
+
+.gw-island-card-close {
+	position: absolute;
+	top: 14px;
+	right: 14px;
+	z-index: 8;
+	width: 32px;
+	height: 32px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.24);
+	background: rgba(3, 24, 46, 0.65);
+	color: #ffffff;
+	font-size: 18px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.25s ease, transform 0.25s ease;
+}
+
+.gw-island-card-close:hover {
+	background: rgba(245, 166, 35, 0.85);
+	transform: scale(1.08);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-island-card,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-5905f80 {
+	display: none !important;
+	background: linear-gradient(155deg, rgba(11, 56, 94, 0.92) 0%, rgba(4, 28, 52, 0.95) 100%) !important;
+	backdrop-filter: blur(22px) saturate(140%);
+	-webkit-backdrop-filter: blur(22px) saturate(140%);
+	border: 1px solid rgba(255, 255, 255, 0.18) !important;
+	border-radius: 18px !important;
+	box-shadow: 0 28px 60px rgba(1, 12, 26, 0.52);
+	padding: 22px !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-island-card.is-active,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-5905f80.is-active {
+	display: flex !important;
+	animation: gwIslandCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gwIslandCardIn {
+	from { opacity: 0; transform: translateY(14px) scale(0.98); }
+	to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gw-island-card img,
+.g-5905f80 img {
+	width: 100% !important;
+	height: 220px !important;
+	object-fit: cover !important;
+	border-radius: 12px !important;
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-stage,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-be1b336 {
+		flex-direction: column !important;
+		gap: 20px !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene.has-selected-island .gw-islands-map-slot,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-island .g-63817ea {
+		flex: 0 0 auto;
+		max-width: 100%;
+		width: 100%;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene.has-selected-island .gw-island-cards-panel,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65.has-selected-island .g-e833a08 {
+		flex: 0 0 auto;
+		width: 100%;
+		max-width: 520px;
+	}
+}
+
+/* 13. Accesibilidad: respetar preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
 	.gw-ocean-scene::before,
 	.gw-ken-burns::before {

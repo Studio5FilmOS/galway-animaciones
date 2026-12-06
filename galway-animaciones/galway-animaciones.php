@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.15.0
+ * Version: 2.16.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.15.0' );
+define( 'GALWAY_ANIM_VERSION', '2.16.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -87,6 +87,13 @@ function galway_anim_enqueue_assets() {
 		true
 	);
 
+	$islands_svg_path = plugin_dir_path( __FILE__ ) . 'assets/img/galapagos-islands-map.svg';
+	$islands_map_svg  = '';
+	$req_uri          = isset( $_SERVER['REQUEST_URI'] ) ? strtolower( (string) wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+	if ( false !== strpos( $req_uri, 'islands' ) && file_exists( $islands_svg_path ) ) {
+		$islands_map_svg = (string) file_get_contents( $islands_svg_path );
+	}
+
 	wp_localize_script(
 		'galway-animations-js',
 		'galwayAnimConfig',
@@ -96,6 +103,8 @@ function galway_anim_enqueue_assets() {
 			'audioSuperficie' => esc_url( get_option( 'galway_audio_superficie', '' ) ),
 			'audioSubmarino'  => esc_url( get_option( 'galway_audio_submarino', '' ) ),
 			'audioVolume'     => max( 0, min( 1, intval( get_option( 'galway_audio_volume', 45 ) ) / 100 ) ),
+			'islandsSvgUrl'   => esc_url( GALWAY_ANIM_URL . 'assets/img/galapagos-islands-map.svg?ver=' . GALWAY_ANIM_VERSION ),
+			'islandsMapSvg'   => $islands_map_svg,
 		)
 	);
 }
@@ -488,6 +497,7 @@ function galway_anim_render_global_chrome() {
 
 	$home_url        = 'https://www.galway.com.ec/home-2/';
 	$journeys_url    = 'https://www.galway.com.ec/journeys/';
+	$islands_url     = 'https://www.galway.com.ec/the-islands/';
 	$about_url       = 'https://www.galway.com.ec/about-us/';
 	$header_logo_url = GALWAY_ANIM_URL . 'assets/img/gw-iso-blanco.png';
 	$logo_url        = 'https://www.galway.com.ec/wp-content/uploads/2026/11/gw-logo-blanco.png';
@@ -495,7 +505,7 @@ function galway_anim_render_global_chrome() {
 	$nav_items = array(
 		array( 'key' => 'home', 'label_en' => 'HOME', 'label_es' => 'INICIO', 'url' => $home_url, 'class' => '' ),
 		array( 'key' => 'journeys', 'label_en' => 'JOURNEYS', 'label_es' => 'VIAJES', 'url' => $journeys_url, 'class' => 'gw-journeys-trigger' ),
-		array( 'key' => 'the-islands', 'label_en' => 'THE ISLANDS', 'label_es' => 'LAS ISLAS', 'url' => '#', 'class' => '' ),
+		array( 'key' => 'the-islands', 'label_en' => 'THE ISLANDS', 'label_es' => 'LAS ISLAS', 'url' => $islands_url, 'class' => '' ),
 		array( 'key' => 'community', 'label_en' => 'COMMUNITY', 'label_es' => 'COMUNIDAD', 'url' => '#', 'class' => '' ),
 		array( 'key' => 'mainland-ecuador', 'label_en' => 'MAINLAND ECUADOR', 'label_es' => 'ECUADOR CONTINENTAL', 'url' => '#', 'class' => '' ),
 		array( 'key' => 'about-us', 'label_en' => 'ABOUT US', 'label_es' => 'NOSOTROS', 'url' => $about_url, 'class' => '' ),
