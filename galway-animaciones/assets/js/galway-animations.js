@@ -67,6 +67,9 @@
 		// 3b. Mapa SVG interactivo + tarjetas de islas (página THE ISLANDS)
 		initIslandsMap();
 
+		// 3c. Video unificado en loop al pasar el mouse sobre las 3 columnas (MAINLAND ECUADOR)
+		initMainlandMediaHover();
+
 		if (reducedMotion || typeof gsap === 'undefined') {
 			return;
 		}
@@ -587,6 +590,79 @@
 			};
 		}
 
+		function pauseMainlandVideo(slide) {
+			if (!slide) return;
+			var mediaWrap = slide.querySelector('.gw-mainland-media, .g-1fda889');
+			if (mediaWrap) {
+				mediaWrap.classList.remove('is-video-active');
+			}
+			slide.querySelectorAll('.gw-mainland-video video, .g-185fdd9 video, video').forEach(function (v) {
+				if (!v.paused) v.pause();
+			});
+		}
+
+		function resetMainlandSlide(slide) {
+			if (!slide) return;
+			pauseMainlandVideo(slide);
+			var infoItems = slide.querySelectorAll('.gw-mainland-info > *, .g-6d6b08d > *');
+			var strips = slide.querySelectorAll('.gw-mainland-strip, .g-c22df71');
+			if (infoItems.length) {
+				gsap.killTweensOf(infoItems);
+				gsap.set(infoItems, { x: -34, opacity: 0 });
+			}
+			if (strips.length) {
+				gsap.killTweensOf(strips);
+				strips.forEach(function (st, idx) {
+					gsap.set(st, { y: idx % 2 === 0 ? 54 : -54, scale: 1.07, opacity: 0 });
+				});
+			}
+		}
+
+		function playMainlandSlideReveal(slide) {
+			if (!slide) return;
+			var infoItems = slide.querySelectorAll('.gw-mainland-info > *, .g-6d6b08d > *');
+			var strips = slide.querySelectorAll('.gw-mainland-strip, .g-c22df71');
+			if (infoItems.length) {
+				gsap.killTweensOf(infoItems);
+				gsap.fromTo(
+					infoItems,
+					{ x: -34, opacity: 0 },
+					{ x: 0, opacity: 1, duration: 0.68, stagger: 0.085, ease: 'power3.out', overwrite: 'auto' }
+				);
+			}
+			if (strips.length) {
+				gsap.killTweensOf(strips);
+				strips.forEach(function (st, idx) {
+					gsap.fromTo(
+						st,
+						{ y: idx % 2 === 0 ? 54 : -54, scale: 1.07, opacity: 0 },
+						{
+							y: 0,
+							scale: 1,
+							opacity: 1,
+							duration: 0.9,
+							delay: idx * 0.11,
+							ease: 'power3.out',
+							overwrite: 'auto'
+						}
+					);
+				});
+			}
+		}
+
+		function playMainlandHeroReveal(hero) {
+			if (!hero) return;
+			var items = hero.querySelectorAll('h1, p');
+			if (items.length) {
+				gsap.killTweensOf(items);
+				gsap.fromTo(
+					items,
+					{ y: 26, opacity: 0 },
+					{ y: 0, opacity: 1, duration: 0.78, stagger: 0.14, ease: 'power3.out', overwrite: 'auto' }
+				);
+			}
+		}
+
 		function resetSceneReveal(scene) {
 			if (!scene) return;
 			var j = getJourneySceneParts(scene);
@@ -1029,6 +1105,19 @@
 					}
 					return;
 				}
+				if (scene.classList.contains('gw-mainland-slide') || scene.classList.contains('g-f11a6ca')) {
+					resetMainlandSlide(scene);
+					ScrollTrigger.create({
+						trigger: scene,
+						start: 'top 80%',
+						end: 'bottom 18%',
+						onEnter: function () { playMainlandSlideReveal(scene); },
+						onEnterBack: function () { playMainlandSlideReveal(scene); },
+						onLeave: function () { resetMainlandSlide(scene); },
+						onLeaveBack: function () { resetMainlandSlide(scene); }
+					});
+					return;
+				}
 				var isJourneyOrRevealed = !!(
 					scene.querySelector('.gw-journey-band, .g-94d1e9f') ||
 					scene.querySelector('[data-id="6d8a8986"]') ||
@@ -1047,6 +1136,123 @@
 					});
 				}
 			});
+
+			return state;
+		}
+
+		// Caso E: Página MAINLAND ECUADOR (Scroll Horizontal Inmersivo + 3 Columnas -> Video Loop en Hover)
+		var mainlandSlides = allScenes.filter(function (sc) {
+			return sc.classList.contains('gw-mainland-slide') || sc.classList.contains('g-f11a6ca');
+		});
+		if (mainlandSlides.length >= 2) {
+			var hStage = document.createElement('div');
+			hStage.className = 'gw-stage gw-mainland-stage';
+			allScenes[0].parentNode.insertBefore(hStage, allScenes[0]);
+
+			var hTrack = document.createElement('div');
+			hTrack.className = 'gw-mainland-track';
+			hStage.appendChild(hTrack);
+
+			var hSlides = allScenes.slice();
+			allScenes.forEach(function (sc) {
+				hTrack.appendChild(sc);
+			});
+			if (footerEl) {
+				hTrack.appendChild(footerEl);
+				hSlides.push(footerEl);
+				resetSceneReveal(footerEl);
+			}
+
+			mainlandSlides.forEach(function (ms) {
+				resetMainlandSlide(ms);
+			});
+			playMainlandHeroReveal(hSlides[0]);
+
+			var hTotal = hSlides.length;
+			var hOffsets = [];
+			for (var hi = 0; hi < hTotal; hi++) {
+				hOffsets.push(hTotal > 1 ? hi / (hTotal - 1) : 0);
+			}
+
+			state.scenes = hSlides;
+			state.desktopOffsets = hOffsets;
+
+			var lastMainlandIdx = 0;
+			var heroBgEl = hSlides[0] ? hSlides[0].querySelector('.gw-mainland-hero-img, .g-01e83bf') : null;
+			if (heroBgEl) {
+				gsap.set(heroBgEl, { scale: 1.03, xPercent: 0 });
+			}
+
+			var hTl = gsap.timeline({
+				scrollTrigger: {
+					trigger: hStage,
+					start: 'top top',
+					end: function () {
+						return '+=' + Math.round((hTotal - 1) * window.innerWidth * 1.05);
+					},
+					pin: true,
+					pinSpacing: true,
+					scrub: 0.9,
+					anticipatePin: 1,
+					invalidateOnRefresh: true
+				}
+			});
+
+			hTl.eventCallback('onUpdate', function () {
+				var tp = hTl.progress();
+				var activeIdx = Math.min(hTotal - 1, Math.max(0, Math.round(tp * (hTotal - 1))));
+
+				hSlides.forEach(function (slideEl, idx) {
+					if (idx !== activeIdx) {
+						pauseMainlandVideo(slideEl);
+					}
+					if (Math.abs(idx - activeIdx) >= 2 && slideEl.dataset.gwNeedsReset === '1') {
+						slideEl.dataset.gwNeedsReset = '0';
+						if (slideEl.classList.contains('gw-mainland-slide') || slideEl.classList.contains('g-f11a6ca')) {
+							resetMainlandSlide(slideEl);
+						} else if (footerEl && slideEl === footerEl) {
+							resetSceneReveal(footerEl);
+						}
+					}
+				});
+
+				if (activeIdx !== lastMainlandIdx) {
+					lastMainlandIdx = activeIdx;
+					var activeSlide = hSlides[activeIdx];
+					if (activeSlide) {
+						activeSlide.dataset.gwNeedsReset = '1';
+						if (activeSlide.classList.contains('gw-mainland-slide') || activeSlide.classList.contains('g-f11a6ca')) {
+							playMainlandSlideReveal(activeSlide);
+						} else if (footerEl && activeSlide === footerEl) {
+							playSceneReveal(footerEl);
+						} else if (activeIdx === 0) {
+							playMainlandHeroReveal(activeSlide);
+						}
+					}
+				}
+
+				var depthNavEl = document.querySelector('.gw-depth-nav');
+				if (depthNavEl) {
+					depthNavEl.classList.toggle('is-on-light', !!(footerEl && activeIdx === hTotal - 1));
+				}
+
+				if (state.setDotCallback) {
+					state.setDotCallback(activeIdx);
+				}
+			});
+
+			state.masterTrigger = hTl.scrollTrigger;
+			hTl.to(hTrack, {
+				x: function () {
+					return -Math.max(0, hTrack.scrollWidth - window.innerWidth);
+				},
+				ease: 'none',
+				duration: 1
+			}, 0);
+
+			if (heroBgEl && hTotal > 1) {
+				hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: 1 / (hTotal - 1) }, 0);
+			}
 
 			return state;
 		}
@@ -1775,6 +1981,81 @@
 			btn.classList.toggle('is-playing', isPlaying);
 			labelEl.textContent = isPlaying ? 'SOUND ON' : 'SOUND OFF';
 			syncAudioTracks();
+		});
+	}
+
+	/**
+	 * Controla la transición en hover de las 3 columnas de fotos hacia 1 video único en loop (Mainland Ecuador).
+	 */
+	function initMainlandMediaHover() {
+		var mediaBlocks = document.querySelectorAll('.gw-mainland-media, .g-1fda889');
+		if (!mediaBlocks.length) {
+			return;
+		}
+
+		function deactivateBlock(blk) {
+			blk.classList.remove('is-video-active');
+			var v = blk.querySelector('video');
+			if (v && !v.paused) {
+				v.pause();
+			}
+		}
+
+		function activateBlock(blk) {
+			blk.classList.add('is-video-active');
+			var v = blk.querySelector('video');
+			if (v) {
+				v.muted = true;
+				v.loop = true;
+				v.playsInline = true;
+				var p = v.play();
+				if (p && typeof p.catch === 'function') p.catch(function () {});
+			}
+		}
+
+		mediaBlocks.forEach(function (blk) {
+			var vid = blk.querySelector('video');
+			if (vid) {
+				vid.muted = true;
+				vid.loop = true;
+				vid.playsInline = true;
+				vid.preload = 'metadata';
+				vid.removeAttribute('autoplay');
+				vid.pause();
+			}
+
+			if (!blk.querySelector('.gw-mainland-hover-badge')) {
+				var badge = document.createElement('div');
+				badge.className = 'gw-mainland-hover-badge';
+				badge.innerHTML = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" aria-hidden="true"><polygon points="1,1 10,6 1,11" fill="currentColor"/></svg><span>HOVER TO WATCH</span>';
+				blk.appendChild(badge);
+			}
+
+			blk.addEventListener('mouseenter', function () {
+				if (window.innerWidth >= 1025) {
+					activateBlock(blk);
+				}
+			});
+
+			blk.addEventListener('mouseleave', function () {
+				if (window.innerWidth >= 1025) {
+					deactivateBlock(blk);
+				}
+			});
+
+			blk.addEventListener('click', function () {
+				if (window.innerWidth < 1025) {
+					var wasActive = blk.classList.contains('is-video-active');
+					mediaBlocks.forEach(function (other) {
+						if (other !== blk) deactivateBlock(other);
+					});
+					if (wasActive) {
+						deactivateBlock(blk);
+					} else {
+						activateBlock(blk);
+					}
+				}
+			});
 		});
 	}
 

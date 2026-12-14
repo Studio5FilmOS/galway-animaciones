@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.17.2
+ * Version: 2.18.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.17.2' );
+define( 'GALWAY_ANIM_VERSION', '2.18.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -498,6 +498,7 @@ function galway_anim_render_global_chrome() {
 	$home_url        = 'https://www.galway.com.ec/home-2/';
 	$journeys_url    = 'https://www.galway.com.ec/journeys/';
 	$islands_url     = 'https://www.galway.com.ec/the-islands/';
+	$mainland_url    = 'https://www.galway.com.ec/mainland-ecuador/';
 	$plan_url        = 'https://www.galway.com.ec/plan-your-trip/';
 	$about_url       = 'https://www.galway.com.ec/about-us/';
 	$header_logo_url = GALWAY_ANIM_URL . 'assets/img/gw-iso-blanco.png';
@@ -508,7 +509,7 @@ function galway_anim_render_global_chrome() {
 		array( 'key' => 'journeys', 'label_en' => 'JOURNEYS', 'label_es' => 'VIAJES', 'url' => $journeys_url, 'class' => 'gw-journeys-trigger' ),
 		array( 'key' => 'the-islands', 'label_en' => 'THE ISLANDS', 'label_es' => 'LAS ISLAS', 'url' => $islands_url, 'class' => '' ),
 		array( 'key' => 'community', 'label_en' => 'COMMUNITY', 'label_es' => 'COMUNIDAD', 'url' => '#', 'class' => '' ),
-		array( 'key' => 'mainland-ecuador', 'label_en' => 'MAINLAND ECUADOR', 'label_es' => 'ECUADOR CONTINENTAL', 'url' => '#', 'class' => '' ),
+		array( 'key' => 'mainland-ecuador', 'label_en' => 'MAINLAND ECUADOR', 'label_es' => 'ECUADOR CONTINENTAL', 'url' => $mainland_url, 'class' => '' ),
 		array( 'key' => 'about-us', 'label_en' => 'ABOUT US', 'label_es' => 'NOSOTROS', 'url' => $about_url, 'class' => '' ),
 	);
 
@@ -532,7 +533,9 @@ function galway_anim_render_global_chrome() {
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp', 'en' => 'CONSERVATION', 'es' => 'CONSERVACIÓN', 'url' => '#' ),
 		),
 		'mainland-ecuador' => array(
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/traveler-experiences.webp', 'en' => 'ANDES &amp; BEYOND', 'es' => 'ANDES Y MÁS', 'url' => '#' ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-quito.webp', 'en' => 'QUITO', 'es' => 'QUITO', 'url' => $mainland_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-cuenca.webp', 'en' => 'CUENCA', 'es' => 'CUENCA', 'url' => $mainland_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-amazonia.webp', 'en' => 'AMAZONÍA', 'es' => 'AMAZONÍA', 'url' => $mainland_url ),
 		),
 		'about-us' => array(
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/roberta-cristina-scaled.png', 'en' => 'OUR TEAM', 'es' => 'NUESTRO EQUIPO', 'url' => $about_url ),
