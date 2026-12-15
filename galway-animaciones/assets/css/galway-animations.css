@@ -1324,31 +1324,232 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 	}
 }
 
-/* 8b. Formulario 1-paso Galway ([galway_trip_quiz]) */
+/* 8b. Formulario 3-pasos Galway ([galway_trip_quiz] - Plan Your Trip) */
+body.has-gw-fixed-footer [data-id="50944e60"] [data-id="6cc5fba3"] {
+	width: 100%;
+	max-width: 1380px;
+	margin: 0 auto;
+	align-items: center !important;
+	gap: 36px !important;
+}
+
+@media (min-width: 1025px) {
+	body.has-gw-fixed-footer [data-id="50944e60"] [data-id="12a8952f"] {
+		flex: 1 1 56% !important;
+		max-width: 690px !important;
+		width: auto !important;
+		gap: 0.7rem !important;
+	}
+
+	body.has-gw-fixed-footer [data-id="50944e60"] [data-id="7917faa7"] {
+		flex: 1 1 40% !important;
+		max-width: 520px !important;
+	}
+}
+
+.gw-quiz-wrap {
+	width: 100%;
+	box-sizing: border-box;
+	background: linear-gradient(155deg, rgba(6, 48, 82, 0.72) 0%, rgba(3, 24, 46, 0.82) 100%);
+	backdrop-filter: blur(22px) saturate(145%);
+	-webkit-backdrop-filter: blur(22px) saturate(145%);
+	border: 1px solid rgba(255, 255, 255, 0.22);
+	border-top: 2px solid rgba(212, 177, 106, 0.75);
+	border-radius: 20px;
+	padding: 20px 24px 18px;
+	box-shadow: 0 28px 64px rgba(1, 12, 26, 0.45);
+	color: #F5F3EE;
+	font-family: 'Avenir', sans-serif;
+}
+
+.gw-quiz-wrap [hidden] {
+	display: none !important;
+}
+
+.gw-quiz-intro {
+	margin-bottom: 14px;
+}
+
+.gw-quiz-tagline {
+	margin: 0 0 4px 0;
+	font-size: 1.02rem;
+	font-weight: 500;
+	color: #ffffff;
+	letter-spacing: 0.02em;
+}
+
+.gw-quiz-subcopy {
+	margin: 0;
+	font-size: 0.84rem;
+	font-weight: 300;
+	line-height: 1.48;
+	color: rgba(245, 243, 238, 0.82);
+}
+
+.gw-quiz-stepper {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 8px;
+	margin-bottom: 16px;
+	padding: 5px;
+	border-radius: 12px;
+	background: rgba(2, 18, 34, 0.46);
+	border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gw-step-tab {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 9px 10px !important;
+	border-radius: 8px !important;
+	border: 1px solid transparent !important;
+	background: transparent !important;
+	color: rgba(245, 243, 238, 0.62) !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 0.72rem !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.1em !important;
+	cursor: pointer;
+	box-shadow: none !important;
+	transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.gw-step-tab:hover {
+	color: #ffffff !important;
+	background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.gw-step-tab.is-active {
+	background: rgba(212, 177, 106, 0.18) !important;
+	border-color: rgba(212, 177, 106, 0.6) !important;
+	color: #ffffff !important;
+}
+
+.gw-step-tab.is-completed:not(.is-active) {
+	color: #d4b16a !important;
+}
+
+.gw-step-num {
+	color: #d4b16a;
+	font-weight: 700;
+}
+
 .gw-quiz-form {
 	display: flex;
 	flex-direction: column;
-	gap: 1.5rem;
+	gap: 0.85rem;
 	color: #ffffff;
 	font-family: 'Avenir', sans-serif;
 }
 
+.gw-quiz-body {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+@media (min-width: 1025px) {
+	.gw-quiz-body {
+		max-height: calc(100vh - 385px);
+		min-height: 250px;
+		overflow-y: auto;
+		padding-right: 10px;
+		scrollbar-width: thin;
+		scrollbar-color: rgba(212, 177, 106, 0.6) rgba(255, 255, 255, 0.06);
+	}
+
+	.gw-quiz-body::-webkit-scrollbar {
+		width: 6px;
+	}
+
+	.gw-quiz-body::-webkit-scrollbar-track {
+		background: rgba(255, 255, 255, 0.06);
+		border-radius: 999px;
+	}
+
+	.gw-quiz-body::-webkit-scrollbar-thumb {
+		background: rgba(212, 177, 106, 0.65);
+		border-radius: 999px;
+	}
+}
+
+.gw-quiz-step {
+	display: flex;
+	flex-direction: column;
+	gap: 1.15rem;
+	animation: gwStepIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes gwStepIn {
+	from { opacity: 0; transform: translateY(10px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+
+.gw-step-header {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+	padding-bottom: 10px;
+}
+
+.gw-step-eyebrow {
+	display: inline-block;
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.18em;
+	color: #d4b16a;
+	margin-bottom: 2px;
+}
+
+.gw-step-heading {
+	margin: 0 !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 1.35rem !important;
+	font-weight: 500 !important;
+	color: #ffffff !important;
+	line-height: 1.2 !important;
+}
+
+.gw-step-lead {
+	margin: 3px 0 0 0 !important;
+	font-size: 0.85rem;
+	font-weight: 300;
+	color: rgba(245, 243, 238, 0.78);
+}
+
+.gw-quiz-group {
+	display: flex;
+	flex-direction: column;
+}
+
 .gw-quiz-label {
-	margin: 0 0 0.75rem 0;
-	font-size: 0.9rem;
+	display: block;
+	margin: 0 0 0.5rem 0;
+	font-size: 0.88rem;
 	font-weight: 500;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.04em;
 	color: #ffffff;
 }
 
+.gw-mt-label {
+	margin-top: 1rem !important;
+}
+
+.gw-quiz-helper {
+	margin: -0.2rem 0 0.55rem 0 !important;
+	font-size: 0.8rem;
+	font-weight: 300;
+	color: rgba(245, 243, 238, 0.76);
+}
+
 .gw-req {
-	color: #ff6b6b;
+	color: #d4b16a;
 }
 
 .gw-quiz-hint {
 	font-weight: 300;
-	font-size: 0.85rem;
-	opacity: 0.85;
+	font-size: 0.8rem;
+	opacity: 0.78;
 	letter-spacing: 0.02em;
 	margin-left: 0.35rem;
 }
@@ -1356,49 +1557,113 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 .gw-quiz-options {
 	display: flex;
 	flex-direction: column;
-	gap: 0.55rem;
+	gap: 0.48rem;
 }
 
 .gw-quiz-options-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0.55rem 1.25rem;
+	gap: 0.5rem 1rem;
+}
+
+.gw-check-full {
+	grid-column: 1 / -1;
+}
+
+.gw-quiz-row-2 {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.85rem 1rem;
+}
+
+.gw-field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.gw-field-label {
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: rgba(245, 243, 238, 0.85);
+}
+
+.gw-mt-field {
+	margin-top: 0.65rem;
 }
 
 @media (max-width: 640px) {
-	.gw-quiz-options-grid {
+	.gw-quiz-wrap {
+		padding: 16px 16px 14px;
+	}
+	.gw-step-tab {
+		flex-direction: column;
+		gap: 2px;
+		padding: 7px 6px !important;
+		font-size: 0.62rem !important;
+	}
+	.gw-quiz-options-grid,
+	.gw-quiz-row-2 {
 		grid-template-columns: 1fr;
 	}
 }
 
-.gw-check {
+.gw-cond-inner {
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(212, 177, 106, 0.32);
+	border-left: 3px solid #d4b16a;
+	animation: gwStepIn 0.3s ease both;
+}
+
+.gw-cond-tag {
+	margin: 0 0 6px 0 !important;
+	font-size: 0.68rem;
+	font-weight: 700;
+	letter-spacing: 0.14em;
+	color: #d4b16a;
+}
+
+.gw-check,
+.gw-radio {
 	display: flex;
-	align-items: center;
-	gap: 0.65rem;
+	align-items: flex-start;
+	gap: 0.6rem;
 	cursor: pointer;
-	font-size: 0.92rem;
+	font-size: 0.88rem;
 	font-weight: 300;
-	color: rgba(255, 255, 255, 0.92);
+	line-height: 1.35;
+	color: rgba(245, 243, 238, 0.94);
 	user-select: none;
 }
 
-.gw-check input[type="checkbox"] {
+.gw-check input[type="checkbox"],
+.gw-radio input[type="radio"] {
 	appearance: none;
 	-webkit-appearance: none;
 	width: 16px;
 	height: 16px;
-	border: 1.5px solid rgba(255, 255, 255, 0.78);
-	border-radius: 2px;
-	background: rgba(255, 255, 255, 0.04);
+	margin-top: 2px;
+	border: 1.5px solid rgba(245, 243, 238, 0.72);
+	background: rgba(255, 255, 255, 0.05);
 	cursor: pointer;
 	position: relative;
 	flex-shrink: 0;
 	transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
+.gw-check input[type="checkbox"] {
+	border-radius: 3px;
+}
+
+.gw-radio input[type="radio"] {
+	border-radius: 50%;
+}
+
 .gw-check input[type="checkbox"]:checked {
-	background-color: #ffffff;
-	border-color: #ffffff;
+	background-color: #d4b16a;
+	border-color: #d4b16a;
 }
 
 .gw-check input[type="checkbox"]:checked::after {
@@ -1413,48 +1678,177 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 	transform: rotate(45deg);
 }
 
-.gw-quiz-footer {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.85rem;
-	margin-top: 0.25rem;
+.gw-radio input[type="radio"]:checked {
+	border-color: #d4b16a;
+	background: rgba(212, 177, 106, 0.18);
 }
 
-.gw-quiz-input {
-	flex: 1 1 220px;
-	padding: 0.8rem 1.25rem !important;
-	border-radius: 999px !important;
-	border: 1px solid rgba(255, 255, 255, 0.55) !important;
-	background: rgba(255, 255, 255, 0.1) !important;
+.gw-radio input[type="radio"]:checked::after {
+	content: "";
+	position: absolute;
+	left: 3.5px;
+	top: 3.5px;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: #d4b16a;
+}
+
+.gw-quiz-input,
+.gw-quiz-select,
+.gw-quiz-textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.68rem 1rem !important;
+	border-radius: 10px !important;
+	border: 1px solid rgba(255, 255, 255, 0.34) !important;
+	background: rgba(2, 20, 38, 0.55) !important;
 	color: #ffffff !important;
-	font-size: 0.9rem !important;
-	backdrop-filter: blur(8px);
-	-webkit-backdrop-filter: blur(8px);
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 0.88rem !important;
 	outline: none !important;
 	box-shadow: none !important;
-	transition: border-color 0.25s ease, background-color 0.25s ease;
+	transition: border-color 0.25s ease, background-color 0.25s ease, opacity 0.25s ease;
 }
 
-.gw-quiz-input::placeholder {
-	color: rgba(255, 255, 255, 0.65);
+.gw-quiz-select option {
+	background: #063558;
+	color: #ffffff;
 }
 
-.gw-quiz-input:focus {
-	border-color: #ffffff;
-	background: rgba(255, 255, 255, 0.14);
+.gw-quiz-textarea {
+	resize: vertical;
+	min-height: 76px;
+	line-height: 1.5;
+}
+
+.gw-quiz-input::placeholder,
+.gw-quiz-textarea::placeholder {
+	color: rgba(245, 243, 238, 0.5);
+}
+
+.gw-quiz-input:focus,
+.gw-quiz-select:focus,
+.gw-quiz-textarea:focus {
+	border-color: #d4b16a !important;
+	background: rgba(6, 48, 82, 0.72) !important;
+}
+
+.gw-quiz-input.is-muted-guidance {
+	opacity: 0.52;
+}
+
+/* Selector de país con buscador */
+.gw-country-picker {
+	position: relative;
+}
+
+.gw-country-native {
+	position: absolute !important;
+	opacity: 0 !important;
+	pointer-events: none !important;
+	height: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+}
+
+.gw-country-dropdown {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: calc(100% + 4px);
+	max-height: 190px;
+	overflow-y: auto;
+	z-index: 30;
+	background: #052c4a;
+	border: 1px solid rgba(212, 177, 106, 0.5);
+	border-radius: 10px;
+	box-shadow: 0 16px 36px rgba(1, 12, 26, 0.55);
+}
+
+.gw-country-option {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 8px 12px !important;
+	border: none !important;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+	background: transparent !important;
+	color: #F5F3EE !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 0.85rem !important;
+	cursor: pointer;
+	box-shadow: none !important;
+}
+
+.gw-country-option:hover,
+.gw-country-option.is-selected {
+	background: rgba(212, 177, 106, 0.24) !important;
+	color: #ffffff !important;
+}
+
+.gw-privacy-box {
+	padding: 12px 14px;
+	border-radius: 12px;
+	background: rgba(212, 177, 106, 0.14);
+	border: 1px solid rgba(212, 177, 106, 0.48);
+}
+
+.gw-privacy-link {
+	color: #d4b16a !important;
+	text-decoration: underline !important;
+	font-weight: 500;
+}
+
+.gw-privacy-link:hover {
+	color: #ffffff !important;
+}
+
+.gw-quiz-nav {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding-top: 8px;
+	border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gw-quiz-nav-right {
+	margin-left: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+.gw-quiz-back,
+.gw-quiz-next {
+	padding: 0.72rem 1.45rem !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 0.78rem !important;
+	font-weight: 500 !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.gw-quiz-submit-wrap {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 5px;
 }
 
 .gw-quiz-submit {
-	padding: 0.85rem 2.1rem !important;
+	padding: 0.82rem 2rem !important;
 	border-radius: 999px !important;
-	border: 1px solid rgba(255, 255, 255, 0.28) !important;
-	background-color: rgba(6, 60, 99, 0.58) !important;
-	background-image: linear-gradient(135deg, rgba(13, 107, 130, 0.26) 0%, rgba(6, 60, 99, 0.65) 100%) !important;
+	border: 1px solid rgba(212, 177, 106, 0.65) !important;
+	background-color: rgba(6, 60, 99, 0.76) !important;
+	background-image: linear-gradient(135deg, rgba(13, 107, 130, 0.34) 0%, rgba(6, 60, 99, 0.82) 100%) !important;
 	color: #ffffff !important;
 	font-family: 'Avenir', sans-serif !important;
-	font-size: 0.84rem !important;
-	font-weight: 500 !important;
+	font-size: 0.82rem !important;
+	font-weight: 600 !important;
 	letter-spacing: 0.16em !important;
 	cursor: pointer;
 	backdrop-filter: blur(18px) saturate(145%) !important;
@@ -1464,17 +1858,79 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 }
 
 .gw-quiz-submit:hover {
-	background-color: rgba(13, 107, 130, 0.86) !important;
-	border-color: rgba(255, 255, 255, 0.58) !important;
+	background-color: rgba(13, 107, 130, 0.92) !important;
+	border-color: #d4b16a !important;
 	color: #ffffff !important;
-	transform: translateY(-3px) scale(1.03);
+	transform: translateY(-2px) scale(1.02);
 	box-shadow: 0 14px 34px rgba(2, 18, 34, 0.38) !important;
 }
 
+.gw-quiz-submit-note {
+	margin: 0;
+	font-size: 0.74rem;
+	font-weight: 300;
+	color: rgba(245, 243, 238, 0.76);
+	text-align: right;
+}
+
 .gw-quiz-msg {
-	font-size: 0.9rem;
-	min-height: 1.2em;
+	font-size: 0.84rem;
+	min-height: 1.1em;
+	color: #ffd166;
+}
+
+.gw-quiz-msg.is-success {
 	color: #9be7ff;
+}
+
+.gw-quiz-thanks {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 10px;
+	padding: 28px 18px;
+	animation: gwStepIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.gw-thanks-badge {
+	width: 52px;
+	height: 52px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(212, 177, 106, 0.2);
+	border: 1.5px solid #d4b16a;
+	color: #d4b16a;
+	font-size: 1.4rem;
+	font-weight: 700;
+}
+
+.gw-thanks-title {
+	margin: 4px 0 0 0 !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 1.75rem !important;
+	font-weight: 500 !important;
+	color: #ffffff !important;
+}
+
+.gw-thanks-copy {
+	margin: 0 0 8px 0 !important;
+	max-width: 480px;
+	font-size: 0.94rem;
+	font-weight: 300;
+	line-height: 1.65;
+	color: rgba(245, 243, 238, 0.88);
+}
+
+.gw-quiz-reset {
+	padding: 0.7rem 1.4rem !important;
+	font-family: 'Avenir', sans-serif !important;
+	font-size: 0.76rem !important;
+	letter-spacing: 0.14em !important;
+	text-transform: uppercase;
+	cursor: pointer;
 }
 
 /* 9. Botones Pill Unificados (Paleta Azul Océano + Glassmorphism Galway) */

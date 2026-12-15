@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.18.0
+ * Version: 2.19.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.18.0' );
+define( 'GALWAY_ANIM_VERSION', '2.19.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -262,89 +262,520 @@ function galway_anim_auto_update( $update, $item ) {
 add_filter( 'auto_update_plugin', 'galway_anim_auto_update', 10, 2 );
 
 /**
- * Shortcode [galway_trip_quiz] - Formulario de 1 paso estilo Galway.
+ * Retorna listado completo de países para el selector con buscador de Plan Your Trip.
+ */
+function galway_anim_get_countries() {
+	return array(
+		'Afghanistan', 'Albania', 'Algeria', 'Andorra', 'Angola', 'Antigua and Barbuda', 'Argentina', 'Armenia',
+		'Australia', 'Austria', 'Azerbaijan', 'Bahamas', 'Bahrain', 'Bangladesh', 'Barbados', 'Belarus',
+		'Belgium', 'Belize', 'Benin', 'Bhutan', 'Bolivia', 'Bosnia and Herzegovina', 'Botswana', 'Brazil',
+		'Brunei', 'Bulgaria', 'Burkina Faso', 'Burundi', 'Cabo Verde', 'Cambodia', 'Cameroon', 'Canada',
+		'Central African Republic', 'Chad', 'Chile', 'China', 'Colombia', 'Comoros', 'Congo (Congo-Brazzaville)',
+		'Costa Rica', "Côte d'Ivoire", 'Croatia', 'Cuba', 'Cyprus', 'Czechia', 'Democratic Republic of the Congo',
+		'Denmark', 'Djibouti', 'Dominica', 'Dominican Republic', 'Ecuador', 'Egypt', 'El Salvador',
+		'Equatorial Guinea', 'Eritrea', 'Estonia', 'Eswatini', 'Ethiopia', 'Fiji', 'Finland', 'France',
+		'Gabon', 'Gambia', 'Georgia', 'Germany', 'Ghana', 'Greece', 'Grenada', 'Guatemala', 'Guinea',
+		'Guinea-Bissau', 'Guyana', 'Haiti', 'Honduras', 'Hungary', 'Iceland', 'India', 'Indonesia', 'Iran',
+		'Iraq', 'Ireland', 'Israel', 'Italy', 'Jamaica', 'Japan', 'Jordan', 'Kazakhstan', 'Kenya', 'Kiribati',
+		'Kuwait', 'Kyrgyzstan', 'Laos', 'Latvia', 'Lebanon', 'Lesotho', 'Liberia', 'Libya', 'Liechtenstein',
+		'Lithuania', 'Luxembourg', 'Madagascar', 'Malawi', 'Malaysia', 'Maldives', 'Mali', 'Malta',
+		'Marshall Islands', 'Mauritania', 'Mauritius', 'Mexico', 'Micronesia', 'Moldova', 'Monaco', 'Mongolia',
+		'Montenegro', 'Morocco', 'Mozambique', 'Myanmar', 'Namibia', 'Nauru', 'Nepal', 'Netherlands',
+		'New Zealand', 'Nicaragua', 'Niger', 'Nigeria', 'North Korea', 'North Macedonia', 'Norway', 'Oman',
+		'Pakistan', 'Palau', 'Palestine', 'Panama', 'Papua New Guinea', 'Paraguay', 'Peru', 'Philippines',
+		'Poland', 'Portugal', 'Qatar', 'Romania', 'Russia', 'Rwanda', 'Saint Kitts and Nevis', 'Saint Lucia',
+		'Saint Vincent and the Grenadines', 'Samoa', 'San Marino', 'Sao Tome and Principe', 'Saudi Arabia',
+		'Senegal', 'Serbia', 'Seychelles', 'Sierra Leone', 'Singapore', 'Slovakia', 'Slovenia', 'Solomon Islands',
+		'Somalia', 'South Africa', 'South Korea', 'South Sudan', 'Spain', 'Sri Lanka', 'Sudan', 'Suriname',
+		'Sweden', 'Switzerland', 'Syria', 'Taiwan', 'Tajikistan', 'Tanzania', 'Thailand', 'Timor-Leste',
+		'Togo', 'Tonga', 'Trinidad and Tobago', 'Tunisia', 'Turkey', 'Turkmenistan', 'Tuvalu', 'Uganda',
+		'Ukraine', 'United Arab Emirates', 'United Kingdom', 'United States', 'Uruguay', 'Uzbekistan',
+		'Vanuatu', 'Vatican City', 'Venezuela', 'Vietnam', 'Yemen', 'Zambia', 'Zimbabwe',
+	);
+}
+
+/**
+ * Shortcode [galway_trip_quiz] - Formulario completo de 3 pasos estilo Galway.
  */
 function galway_anim_trip_quiz_shortcode() {
+	$current_year = max( 2026, intval( wp_date( 'Y' ) ) );
+	$years        = range( $current_year, $current_year + 3 );
+	$months       = array(
+		'January', 'February', 'March', 'April', 'May', 'June',
+		'July', 'August', 'September', 'October', 'November', 'December',
+	);
+	$countries    = galway_anim_get_countries();
+	$privacy_url  = 'https://www.galway.com.ec/privacy-policy/';
+
 	ob_start();
 	?>
-	<form class="gw-quiz-form" method="post" action="">
-		<div class="gw-quiz-group">
-			<p class="gw-quiz-label">WHAT IS YOUR PREFERRED TRAVEL STYLE? <span class="gw-req">*</span></p>
-			<div class="gw-quiz-options">
-				<label class="gw-check"><input type="checkbox" name="travel_style[]" value="Luxury Experience"><span>Luxury Experience</span></label>
-				<label class="gw-check"><input type="checkbox" name="travel_style[]" value="Nature &amp; Wildlife"><span>Nature &amp; Wildlife</span></label>
-				<label class="gw-check"><input type="checkbox" name="travel_style[]" value="Academic Group"><span>Academic Group</span></label>
-				<label class="gw-check"><input type="checkbox" name="travel_style[]" value="Active &amp; Adventure"><span>Active &amp; Adventure</span></label>
-			</div>
+	<div class="gw-quiz-wrap">
+		<div class="gw-quiz-intro">
+			<p class="gw-quiz-tagline">Let&#8217;s create a journey that&#8217;s uniquely yours.</p>
+			<p class="gw-quiz-subcopy">Discover Ecuador and the Galápagos Islands through thoughtfully designed journeys, authentic encounters and experiences tailored to your interests.</p>
 		</div>
 
-		<div class="gw-quiz-group">
-			<p class="gw-quiz-label">WHAT DO YOU ENJOY MOST WHEN TRAVELLING? <span class="gw-quiz-hint">Please select all that apply</span></p>
-			<div class="gw-quiz-options gw-quiz-options-grid">
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Being active"><span>Being active</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Expedition cruises"><span>Expedition cruises</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Food and wine"><span>Food and wine</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Historical sites"><span>Historical sites</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Local culture"><span>Local culture</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Off the beaten track"><span>Off the beaten track</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Scenery"><span>Scenery</span></label>
-				<label class="gw-check"><input type="checkbox" name="interests[]" value="Wildlife"><span>Wildlife</span></label>
-			</div>
+		<div class="gw-quiz-stepper" role="tablist" aria-label="Trip planning steps">
+			<button type="button" class="gw-step-tab is-active" data-gw-step-tab="1" role="tab" aria-selected="true">
+				<span class="gw-step-num">01</span>
+				<span class="gw-step-name">DESTINATION &amp; STYLE</span>
+			</button>
+			<button type="button" class="gw-step-tab" data-gw-step-tab="2" role="tab" aria-selected="false">
+				<span class="gw-step-num">02</span>
+				<span class="gw-step-name">TRIP DETAILS</span>
+			</button>
+			<button type="button" class="gw-step-tab" data-gw-step-tab="3" role="tab" aria-selected="false">
+				<span class="gw-step-num">03</span>
+				<span class="gw-step-name">CONTACT</span>
+			</button>
 		</div>
 
-		<div class="gw-quiz-footer">
-			<input type="email" name="traveler_email" class="gw-quiz-input" placeholder="Your email address *" required>
-			<button type="submit" class="gw-quiz-submit">PLAN MY TRIP</button>
+		<form class="gw-quiz-form" method="post" action="" novalidate>
+			<div class="gw-quiz-body" data-lenis-prevent>
+				<!-- STEP 01: DESTINATION & TRAVEL STYLE -->
+				<div class="gw-quiz-step is-active" data-gw-step="1">
+					<div class="gw-step-header">
+						<span class="gw-step-eyebrow">STEP 01</span>
+						<h3 class="gw-step-heading">Destination &amp; Travel Style</h3>
+						<p class="gw-step-lead">Where would you like your journey to take you?</p>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">1. Which destinations would you like to explore? <span class="gw-quiz-hint">Select all that apply.</span></p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-check"><input type="checkbox" name="destinations[]" value="Galápagos Islands" data-gw-dest="galapagos"><span>Galápagos Islands</span></label>
+							<label class="gw-check"><input type="checkbox" name="destinations[]" value="Mainland Ecuador" data-gw-dest="mainland"><span>Mainland Ecuador</span></label>
+							<label class="gw-check gw-check-full"><input type="checkbox" name="destinations[]" value="I'm open to recommendations."><span>I&#8217;m open to recommendations.</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-cond" data-gw-cond="mainland" hidden>
+						<div class="gw-quiz-group gw-cond-inner">
+							<p class="gw-cond-tag">IF MAINLAND ECUADOR IS SELECTED</p>
+							<p class="gw-quiz-label">1A. Which places would you love to discover in Mainland Ecuador? <span class="gw-quiz-hint">Select all that apply.</span></p>
+							<div class="gw-quiz-options gw-quiz-options-grid">
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="Quito"><span>Quito</span></label>
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="Cuenca"><span>Cuenca</span></label>
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="Otavalo"><span>Otavalo</span></label>
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="Mindo"><span>Mindo</span></label>
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="Papallacta"><span>Papallacta</span></label>
+								<label class="gw-check"><input type="checkbox" name="mainland_places[]" value="The Ecuadorian Amazon"><span>The Ecuadorian Amazon</span></label>
+								<label class="gw-check gw-check-full"><input type="checkbox" name="mainland_places[]" value="I'd love your recommendations."><span>I&#8217;d love your recommendations.</span></label>
+							</div>
+						</div>
+					</div>
+
+					<div class="gw-quiz-cond" data-gw-cond="galapagos" hidden>
+						<div class="gw-quiz-group gw-cond-inner">
+							<p class="gw-cond-tag">IF GALÁPAGOS ISLANDS IS SELECTED</p>
+							<p class="gw-quiz-label">1B. How would you prefer to explore the Galápagos Islands?</p>
+							<div class="gw-quiz-options gw-quiz-options-grid">
+								<label class="gw-radio"><input type="radio" name="galapagos_style" value="Expedition Cruise"><span>Expedition Cruise</span></label>
+								<label class="gw-radio"><input type="radio" name="galapagos_style" value="Island-Based Exploration"><span>Island-Based Exploration</span></label>
+								<label class="gw-radio"><input type="radio" name="galapagos_style" value="A Combination of Both"><span>A Combination of Both</span></label>
+								<label class="gw-radio"><input type="radio" name="galapagos_style" value="Open to Recommendations"><span>Open to Recommendations</span></label>
+							</div>
+
+							<p class="gw-quiz-label gw-mt-label">1C. Which Galápagos experiences interest you most? <span class="gw-quiz-hint">Select all that apply.</span></p>
+							<div class="gw-quiz-options gw-quiz-options-grid">
+								<label class="gw-check"><input type="checkbox" name="galapagos_experiences[]" value="Snorkelling &amp; Marine Life"><span>Snorkelling &amp; Marine Life</span></label>
+								<label class="gw-check"><input type="checkbox" name="galapagos_experiences[]" value="Wildlife Encounters"><span>Wildlife Encounters</span></label>
+								<label class="gw-check"><input type="checkbox" name="galapagos_experiences[]" value="Hiking &amp; Nature Walks"><span>Hiking &amp; Nature Walks</span></label>
+								<label class="gw-check"><input type="checkbox" name="galapagos_experiences[]" value="Scuba Diving"><span>Scuba Diving</span></label>
+								<label class="gw-check"><input type="checkbox" name="galapagos_experiences[]" value="Photography"><span>Photography</span></label>
+							</div>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">2. What experiences interest you most? <span class="gw-quiz-hint">Select all that apply.</span></p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Nature &amp; Wildlife"><span>Nature &amp; Wildlife</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Local Culture &amp; Traditions"><span>Local Culture &amp; Traditions</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Adventure &amp; Outdoor Activities"><span>Adventure &amp; Outdoor Activities</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Food &amp; Gastronomy"><span>Food &amp; Gastronomy</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="History &amp; Heritage"><span>History &amp; Heritage</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Scenic Landscapes"><span>Scenic Landscapes</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Off-the-Beaten-Path Experiences"><span>Off-the-Beaten-Path Experiences</span></label>
+							<label class="gw-check"><input type="checkbox" name="experiences[]" value="Relaxation &amp; Wellness"><span>Relaxation &amp; Wellness</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">3. Are you celebrating a special occasion?</p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="Honeymoon"><span>Honeymoon</span></label>
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="Anniversary"><span>Anniversary</span></label>
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="Birthday"><span>Birthday</span></label>
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="Family Celebration"><span>Family Celebration</span></label>
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="Other"><span>Other</span></label>
+							<label class="gw-radio"><input type="radio" name="special_occasion" value="No Special Occasion"><span>No Special Occasion</span></label>
+						</div>
+					</div>
+				</div>
+
+				<!-- STEP 02: TRIP DETAILS -->
+				<div class="gw-quiz-step" data-gw-step="2" hidden>
+					<div class="gw-step-header">
+						<span class="gw-step-eyebrow">STEP 02</span>
+						<h3 class="gw-step-heading">Trip Details</h3>
+						<p class="gw-step-lead">Let&#8217;s make your travel plans come to life.</p>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">4. When are you planning to travel?</p>
+						<div class="gw-quiz-row-2">
+							<div class="gw-field">
+								<label class="gw-field-label" for="gw_pref_month">Preferred Month</label>
+								<select id="gw_pref_month" name="preferred_month" class="gw-quiz-select">
+									<option value="">Select month...</option>
+									<?php foreach ( $months as $m ) : ?>
+										<option value="<?php echo esc_attr( $m ); ?>"><?php echo esc_html( $m ); ?></option>
+									<?php endforeach; ?>
+									<option value="Flexible / Not sure yet">Flexible / Not sure yet</option>
+								</select>
+							</div>
+							<div class="gw-field">
+								<label class="gw-field-label" for="gw_pref_year">Preferred Year</label>
+								<select id="gw_pref_year" name="preferred_year" class="gw-quiz-select">
+									<option value="">Select year...</option>
+									<?php foreach ( $years as $y ) : ?>
+										<option value="<?php echo esc_attr( (string) $y ); ?>"><?php echo esc_html( (string) $y ); ?></option>
+									<?php endforeach; ?>
+									<option value="Flexible / Not sure yet">Flexible / Not sure yet</option>
+								</select>
+							</div>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">5. Are your travel dates flexible?</p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-radio"><input type="radio" name="dates_flexible" value="Yes, by a few days"><span>Yes, by a few days</span></label>
+							<label class="gw-radio"><input type="radio" name="dates_flexible" value="Yes, by a few weeks"><span>Yes, by a few weeks</span></label>
+							<label class="gw-radio"><input type="radio" name="dates_flexible" value="My dates are fixed"><span>My dates are fixed</span></label>
+							<label class="gw-radio"><input type="radio" name="dates_flexible" value="I'm still deciding"><span>I&#8217;m still deciding</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">6. How long would you like your journey to be?</p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-radio"><input type="radio" name="trip_duration" value="Up to 5 days"><span>Up to 5 days</span></label>
+							<label class="gw-radio"><input type="radio" name="trip_duration" value="6–9 days"><span>6–9 days</span></label>
+							<label class="gw-radio"><input type="radio" name="trip_duration" value="10–14 days"><span>10–14 days</span></label>
+							<label class="gw-radio"><input type="radio" name="trip_duration" value="15 days or more"><span>15 days or more</span></label>
+							<label class="gw-radio"><input type="radio" name="trip_duration" value="Not sure yet"><span>Not sure yet</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">7. How many people will be travelling?</p>
+						<div class="gw-quiz-row-2">
+							<div class="gw-field">
+								<label class="gw-field-label" for="gw_num_adults">Number of Adults</label>
+								<input type="number" id="gw_num_adults" name="num_adults" class="gw-quiz-input" min="1" max="99" value="2" placeholder="2">
+							</div>
+							<div class="gw-field">
+								<label class="gw-field-label" for="gw_num_children">Number of Children</label>
+								<input type="number" id="gw_num_children" name="num_children" class="gw-quiz-input" min="0" max="99" value="0" placeholder="0">
+							</div>
+						</div>
+						<div class="gw-quiz-cond gw-mt-field" data-gw-cond="children" hidden>
+							<div class="gw-field">
+								<label class="gw-field-label" for="gw_children_ages">If travelling with children, please indicate their ages:</label>
+								<input type="text" id="gw_children_ages" name="children_ages" class="gw-quiz-input" placeholder="e.g. 7 and 11 years old">
+							</div>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">8. Who will be travelling with you?</p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-radio"><input type="radio" name="travel_party" value="Solo"><span>Solo</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_party" value="As a Couple"><span>As a Couple</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_party" value="With Family"><span>With Family</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_party" value="With Friends"><span>With Friends</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_party" value="Private Group"><span>Private Group</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">9. What type of accommodation do you prefer? <span class="gw-quiz-hint">Select all that apply.</span></p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="Boutique Hotels"><span>Boutique Hotels</span></label>
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="Luxury Hotels"><span>Luxury Hotels</span></label>
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="Eco-Lodges &amp; Nature Lodges"><span>Eco-Lodges &amp; Nature Lodges</span></label>
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="Historic Haciendas"><span>Historic Haciendas</span></label>
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="Expedition Cruises"><span>Expedition Cruises</span></label>
+							<label class="gw-check"><input type="checkbox" name="accommodation[]" value="A Combination of Styles"><span>A Combination of Styles</span></label>
+							<label class="gw-check gw-check-full"><input type="checkbox" name="accommodation[]" value="Open to Recommendations"><span>Open to Recommendations</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">10. What is your preferred travel pace?</p>
+						<div class="gw-quiz-options">
+							<label class="gw-radio"><input type="radio" name="travel_pace" value="Relaxed &amp; Unhurried"><span>Relaxed &amp; Unhurried</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_pace" value="A Balance of Exploration and Leisure"><span>A Balance of Exploration and Leisure</span></label>
+							<label class="gw-radio"><input type="radio" name="travel_pace" value="Active &amp; Adventurous"><span>Active &amp; Adventurous</span></label>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">11. What is your estimated total trip budget per person (USD), excluding international flights?</p>
+						<div class="gw-field">
+							<label class="gw-field-label" for="gw_budget_usd">Approximate budget (USD)</label>
+							<input type="number" id="gw_budget_usd" name="budget_usd" class="gw-quiz-input" min="0" step="100" placeholder="e.g. 5000">
+						</div>
+						<label class="gw-check gw-mt-field"><input type="checkbox" name="budget_guidance" value="1" id="gw_budget_guidance"><span>I&#8217;m not sure yet. I&#8217;d appreciate your guidance.</span></label>
+					</div>
+
+					<div class="gw-quiz-group">
+						<label class="gw-quiz-label" for="gw_special_dream">12. What would make this journey truly special for you?</label>
+						<p class="gw-quiz-helper">Tell us about experiences you&#8217;ve always dreamed of, places you&#8217;d love to visit or anything you&#8217;d like us to consider.</p>
+						<textarea id="gw_special_dream" name="special_dream" class="gw-quiz-textarea" rows="3" placeholder="Share your ideas and wishlist..."></textarea>
+					</div>
+
+					<div class="gw-quiz-group">
+						<label class="gw-quiz-label" for="gw_special_notes">13. Is there anything else we should know about your preferences or requirements?</label>
+						<p class="gw-quiz-helper">Special requests, dietary preferences, accessibility needs or other considerations.</p>
+						<textarea id="gw_special_notes" name="special_notes" class="gw-quiz-textarea" rows="3" placeholder="Dietary needs, mobility considerations, rooming preferences..."></textarea>
+					</div>
+				</div>
+
+				<!-- STEP 03: CONTACT INFORMATION -->
+				<div class="gw-quiz-step" data-gw-step="3" hidden>
+					<div class="gw-step-header">
+						<span class="gw-step-eyebrow">STEP 03</span>
+						<h3 class="gw-step-heading">Contact Information</h3>
+						<p class="gw-step-lead">Let&#8217;s get to know you. Our travel specialists will be in touch.</p>
+					</div>
+
+					<div class="gw-quiz-row-2">
+						<div class="gw-field">
+							<label class="gw-quiz-label" for="gw_first_name">14. First Name <span class="gw-req">*</span></label>
+							<input type="text" id="gw_first_name" name="first_name" class="gw-quiz-input" autocomplete="given-name" required>
+						</div>
+						<div class="gw-field">
+							<label class="gw-quiz-label" for="gw_last_name">15. Last Name <span class="gw-req">*</span></label>
+							<input type="text" id="gw_last_name" name="last_name" class="gw-quiz-input" autocomplete="family-name" required>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<label class="gw-quiz-label" for="gw_traveler_email">16. Email Address <span class="gw-req">*</span></label>
+						<input type="email" id="gw_traveler_email" name="traveler_email" class="gw-quiz-input" autocomplete="email" placeholder="name@example.com" required>
+					</div>
+
+					<div class="gw-quiz-group">
+						<label class="gw-quiz-label" for="gw_phone_whatsapp">17. Phone / WhatsApp</label>
+						<p class="gw-quiz-helper">Please include your country code.</p>
+						<input type="tel" id="gw_phone_whatsapp" name="phone_whatsapp" class="gw-quiz-input" autocomplete="tel" placeholder="e.g. +1 555 123 4567">
+					</div>
+
+					<div class="gw-quiz-group">
+						<label class="gw-quiz-label" for="gw_country_search">18. Country of Residence <span class="gw-req">*</span></label>
+						<div class="gw-country-picker" data-gw-country-picker>
+							<input type="text" id="gw_country_search" class="gw-quiz-input gw-country-search" placeholder="Search and select your country..." autocomplete="off" aria-autocomplete="list" aria-expanded="false">
+							<select id="gw_country_select" name="country" class="gw-quiz-select gw-country-native" required aria-hidden="true" tabindex="-1">
+								<option value="">Select country...</option>
+								<?php foreach ( $countries as $country_name ) : ?>
+									<option value="<?php echo esc_attr( $country_name ); ?>"><?php echo esc_html( $country_name ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<div class="gw-country-dropdown" role="listbox" hidden></div>
+						</div>
+					</div>
+
+					<div class="gw-quiz-group">
+						<p class="gw-quiz-label">19. How would you prefer us to contact you?</p>
+						<div class="gw-quiz-options gw-quiz-options-grid">
+							<label class="gw-radio"><input type="radio" name="contact_preference" value="Email"><span>Email</span></label>
+							<label class="gw-radio"><input type="radio" name="contact_preference" value="WhatsApp"><span>WhatsApp</span></label>
+							<label class="gw-radio"><input type="radio" name="contact_preference" value="Phone Call"><span>Phone Call</span></label>
+						</div>
+					</div>
+
+					<div class="gw-privacy-box">
+						<label class="gw-check gw-check-privacy">
+							<input type="checkbox" name="privacy_consent" value="1" id="gw_privacy_consent" required>
+							<span>I agree to be contacted by Galway regarding my travel enquiry and accept the <a href="<?php echo esc_url( $privacy_url ); ?>" target="_blank" rel="noopener noreferrer" class="gw-privacy-link">Privacy Policy</a>. <span class="gw-req">*</span></span>
+						</label>
+					</div>
+				</div>
+			</div>
+
+			<div class="gw-quiz-msg" aria-live="polite"></div>
+
+			<div class="gw-quiz-nav">
+				<button type="button" class="gw-btn-pill gw-quiz-back" hidden>&larr; Back</button>
+				<div class="gw-quiz-nav-right">
+					<button type="button" class="gw-btn-pill gw-quiz-next">Next Step &rarr;</button>
+					<div class="gw-quiz-submit-wrap" hidden>
+						<button type="submit" class="gw-quiz-submit">SUBMIT ENQUIRY &rarr;</button>
+						<p class="gw-quiz-submit-note">Your journey starts here. Our team will be delighted to help you plan it.</p>
+					</div>
+				</div>
+			</div>
+		</form>
+
+		<div class="gw-quiz-thanks" hidden>
+			<span class="gw-thanks-badge" aria-hidden="true">&#10003;</span>
+			<p class="gw-step-eyebrow">AFTER SUBMISSION</p>
+			<h3 class="gw-thanks-title">Thank you for choosing Galway!</h3>
+			<p class="gw-thanks-copy">Your journey begins with us. We&#8217;ve received your enquiry, and our travel specialists will be in touch to start creating an experience tailored to you.</p>
+			<button type="button" class="gw-btn-pill gw-quiz-reset">Start Another Enquiry</button>
 		</div>
-		<div class="gw-quiz-msg" aria-live="polite"></div>
-	</form>
+	</div>
 	<?php
 	return ob_get_clean();
 }
 add_shortcode( 'galway_trip_quiz', 'galway_anim_trip_quiz_shortcode' );
 
 /**
- * Permite renderizar [galway_trip_quiz] incluso dentro de widgets de párrafo de Elementor.
+ * Permite renderizar [galway_trip_quiz] incluso dentro de widgets de párrafo de Elementor sin romper el DOM <p><form>.
  */
 function galway_anim_render_quiz_in_widget( $content ) {
 	if ( false !== strpos( $content, '[galway_trip_quiz]' ) ) {
-		$content = str_replace( '[galway_trip_quiz]', galway_anim_trip_quiz_shortcode(), $content );
+		$html    = galway_anim_trip_quiz_shortcode();
+		$wrapped = preg_replace( '/<p([^>]*)>\s*\[galway_trip_quiz\]\s*<\/p>/i', '<div$1>' . $html . '</div>', $content, 1, $count );
+		$content = ( $count > 0 && null !== $wrapped ) ? $wrapped : str_replace( '[galway_trip_quiz]', $html, $content );
 	}
 	return $content;
 }
 add_filter( 'elementor/widget/render_content', 'galway_anim_render_quiz_in_widget', 10, 1 );
 
 /**
- * Procesa el envío AJAX del formulario [galway_trip_quiz].
+ * Procesa el envío AJAX del formulario completo [galway_trip_quiz] y lo envía a info@galway.com.ec.
  */
 function galway_anim_handle_quiz_submit() {
 	check_ajax_referer( 'galway_quiz_nonce', 'nonce' );
 
-	$email     = isset( $_POST['traveler_email'] ) ? sanitize_email( wp_unslash( $_POST['traveler_email'] ) ) : '';
-	$styles    = isset( $_POST['travel_style'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['travel_style'] ) ) : array();
-	$interests = isset( $_POST['interests'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['interests'] ) ) : array();
+	$post_arr = function ( $key ) {
+		if ( ! isset( $_POST[ $key ] ) ) {
+			return array();
+		}
+		return array_values( array_filter( array_map( 'sanitize_text_field', (array) wp_unslash( $_POST[ $key ] ) ) ) );
+	};
+	$post_str = function ( $key ) {
+		return isset( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+	};
+	$post_area = function ( $key ) {
+		return isset( $_POST[ $key ] ) ? sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) ) : '';
+	};
 
+	$first_name  = $post_str( 'first_name' );
+	$last_name   = $post_str( 'last_name' );
+	$email       = isset( $_POST['traveler_email'] ) ? sanitize_email( wp_unslash( $_POST['traveler_email'] ) ) : '';
+	$phone       = $post_str( 'phone_whatsapp' );
+	$country     = $post_str( 'country' );
+	$contact_via = $post_str( 'contact_preference' );
+	$consent     = $post_str( 'privacy_consent' );
+
+	if ( '' === $first_name || '' === $last_name ) {
+		wp_send_json_error( array( 'message' => 'Please enter your first and last name.' ) );
+	}
 	if ( empty( $email ) || ! is_email( $email ) ) {
 		wp_send_json_error( array( 'message' => 'Please enter a valid email address.' ) );
 	}
-
-	if ( empty( $styles ) ) {
-		wp_send_json_error( array( 'message' => 'Please select at least one travel style.' ) );
+	if ( '' === $country ) {
+		wp_send_json_error( array( 'message' => 'Please select your country of residence.' ) );
+	}
+	if ( '1' !== $consent ) {
+		wp_send_json_error( array( 'message' => 'Please accept the Privacy Policy to continue.' ) );
 	}
 
-	$to      = get_option( 'admin_email' );
-	$subject = 'New Trip Inquiry - Galapagos Your Own Way';
-	$body    = "Traveler Email: {$email}\n\n"
-		. 'Preferred Travel Style: ' . implode( ', ', $styles ) . "\n"
-		. 'Interests: ' . ( ! empty( $interests ) ? implode( ', ', $interests ) : 'None selected' ) . "\n";
+	$destinations      = $post_arr( 'destinations' );
+	$mainland_places   = $post_arr( 'mainland_places' );
+	$galapagos_style   = $post_str( 'galapagos_style' );
+	$galapagos_exp     = $post_arr( 'galapagos_experiences' );
+	$experiences       = $post_arr( 'experiences' );
+	$special_occasion  = $post_str( 'special_occasion' );
 
-	$sent = wp_mail( $to, $subject, $body, array( 'Reply-To: ' . $email ) );
+	$pref_month        = $post_str( 'preferred_month' );
+	$pref_year         = $post_str( 'preferred_year' );
+	$dates_flexible    = $post_str( 'dates_flexible' );
+	$trip_duration     = $post_str( 'trip_duration' );
+	$num_adults        = $post_str( 'num_adults' );
+	$num_children      = $post_str( 'num_children' );
+	$children_ages     = $post_str( 'children_ages' );
+	$travel_party      = $post_str( 'travel_party' );
+	$accommodation     = $post_arr( 'accommodation' );
+	$travel_pace       = $post_str( 'travel_pace' );
+	$budget_usd        = $post_str( 'budget_usd' );
+	$budget_guidance   = ( '1' === $post_str( 'budget_guidance' ) ) ? 'Yes — would appreciate guidance' : 'No';
+	$special_dream     = $post_area( 'special_dream' );
+	$special_notes     = $post_area( 'special_notes' );
 
-	if ( $sent ) {
-		wp_send_json_success( array( 'message' => 'Thank you! Our Galápagos specialists will contact you soon.' ) );
-	} else {
-		wp_send_json_success( array( 'message' => 'Request received! Thank you for planning your trip with us.' ) );
+	$fmt = function ( $val ) {
+		if ( is_array( $val ) ) {
+			return ! empty( $val ) ? implode( ', ', $val ) : '—';
+		}
+		return '' !== trim( (string) $val ) ? (string) $val : '—';
+	};
+
+	$rows = array(
+		'STEP 01 — DESTINATION & STYLE' => null,
+		'1. Destinations'               => $fmt( $destinations ),
+		'1A. Mainland Ecuador Places'   => $fmt( $mainland_places ),
+		'1B. Galápagos Exploration'     => $fmt( $galapagos_style ),
+		'1C. Galápagos Experiences'     => $fmt( $galapagos_exp ),
+		'2. General Experiences'        => $fmt( $experiences ),
+		'3. Special Occasion'           => $fmt( $special_occasion ),
+		'STEP 02 — TRIP DETAILS'        => null,
+		'4. Preferred Travel Date'      => trim( $fmt( $pref_month ) . ' / ' . $fmt( $pref_year ) ),
+		'5. Dates Flexible'             => $fmt( $dates_flexible ),
+		'6. Journey Duration'           => $fmt( $trip_duration ),
+		'7. Adults / Children'          => 'Adults: ' . $fmt( $num_adults ) . ' | Children: ' . ( '' !== $num_children ? $num_children : '0' ) . ( '' !== $children_ages ? ' (Ages: ' . $children_ages . ')' : '' ),
+		'8. Travelling With'            => $fmt( $travel_party ),
+		'9. Accommodation Style'        => $fmt( $accommodation ),
+		'10. Preferred Pace'            => $fmt( $travel_pace ),
+		'11. Budget per Person (USD)'   => ( '' !== $budget_usd ? '$' . $budget_usd . ' USD' : '—' ) . ' | Guidance requested: ' . $budget_guidance,
+		'12. Dream Experiences'         => $fmt( $special_dream ),
+		'13. Special Requirements'      => $fmt( $special_notes ),
+		'STEP 03 — CONTACT INFORMATION' => null,
+		'14-15. Full Name'              => trim( $first_name . ' ' . $last_name ),
+		'16. Email Address'             => $email,
+		'17. Phone / WhatsApp'          => $fmt( $phone ),
+		'18. Country of Residence'      => $country,
+		'19. Preferred Contact Method'  => $fmt( $contact_via ),
+		'Privacy Policy Accepted'       => 'Yes (accepted on ' . wp_date( 'Y-m-d H:i' ) . ')',
+	);
+
+	$html_body = '<!DOCTYPE html><html><body style="font-family:Arial,sans-serif;background:#f5f3ee;padding:24px;color:#0b3e5e;">'
+		. '<div style="max-width:680px;margin:0 auto;background:#ffffff;border-radius:12px;border:1px solid #d9d4c7;overflow:hidden;">'
+		. '<div style="background:#063B59;color:#ffffff;padding:22px 28px;">'
+		. '<h2 style="margin:0;font-size:20px;letter-spacing:0.08em;">GALWAY · PLAN YOUR TRIP ENQUIRY</h2>'
+		. '<p style="margin:6px 0 0;font-size:13px;color:#d4b16a;">' . esc_html( trim( $first_name . ' ' . $last_name ) ) . ' (' . esc_html( $country ) . ')</p>'
+		. '</div><table style="width:100%;border-collapse:collapse;font-size:14px;">';
+
+	foreach ( $rows as $label => $value ) {
+		if ( null === $value ) {
+			$html_body .= '<tr><td colspan="2" style="background:#f5f3ee;color:#063B59;font-weight:700;padding:12px 20px;font-size:12px;letter-spacing:0.1em;border-top:1px solid #e5e0d4;">' . esc_html( $label ) . '</td></tr>';
+		} else {
+			$html_body .= '<tr>'
+				. '<td style="padding:10px 20px;border-bottom:1px solid #f0ece2;font-weight:600;width:38%;vertical-align:top;color:#0b3e5e;">' . esc_html( $label ) . '</td>'
+				. '<td style="padding:10px 20px;border-bottom:1px solid #f0ece2;color:#2c4a5e;white-space:pre-line;">' . esc_html( $value ) . '</td>'
+				. '</tr>';
+		}
 	}
+	$html_body .= '</table></div></body></html>';
+
+	$to      = 'info@galway.com.ec';
+	$subject = sprintf( '[Plan Your Trip] %s %s — %s', $first_name, $last_name, $fmt( $destinations ) );
+	$headers = array(
+		'Content-Type: text/html; charset=UTF-8',
+		'Reply-To: ' . trim( $first_name . ' ' . $last_name ) . ' <' . $email . '>',
+	);
+
+	wp_mail( $to, $subject, $html_body, $headers );
+
+	wp_send_json_success(
+		array(
+			'message' => 'Thank you for choosing Galway! Our travel specialists will be in touch soon.',
+		)
+	);
 }
 add_action( 'wp_ajax_galway_quiz_submit', 'galway_anim_handle_quiz_submit' );
 add_action( 'wp_ajax_nopriv_galway_quiz_submit', 'galway_anim_handle_quiz_submit' );

@@ -2186,22 +2186,278 @@
 	}
 
 	/**
-	 * Envío AJAX del formulario [galway_trip_quiz] sin recargar la página.
+	 * Controla el cuestionario de 3 pasos [galway_trip_quiz] (condicionales, buscador de país y envío AJAX).
 	 */
 	function initTripQuiz() {
-		var form = document.querySelector('.gw-quiz-form');
+		var wrap = document.querySelector('.gw-quiz-wrap');
+		var form = wrap ? wrap.querySelector('.gw-quiz-form') : document.querySelector('.gw-quiz-form');
 		if (!form || typeof galwayAnimConfig === 'undefined') return;
+
+		var bodyEl = form.querySelector('.gw-quiz-body');
+		var steps = Array.prototype.slice.call(form.querySelectorAll('.gw-quiz-step[data-gw-step]'));
+		var tabs = wrap ? Array.prototype.slice.call(wrap.querySelectorAll('.gw-step-tab[data-gw-step-tab]')) : [];
+		var backBtn = form.querySelector('.gw-quiz-back');
+		var nextBtn = form.querySelector('.gw-quiz-next');
+		var submitWrap = form.querySelector('.gw-quiz-submit-wrap');
+		var submitBtn = form.querySelector('.gw-quiz-submit');
+		var msgEl = form.querySelector('.gw-quiz-msg');
+		var thanksEl = wrap ? wrap.querySelector('.gw-quiz-thanks') : null;
+		var resetBtn = wrap ? wrap.querySelector('.gw-quiz-reset') : null;
+		var stepperEl = wrap ? wrap.querySelector('.gw-quiz-stepper') : null;
+		var introEl = wrap ? wrap.querySelector('.gw-quiz-intro') : null;
+
+		var currentStep = 1;
+		var maxStep = steps.length || 3;
+
+		function isSpanishMode() {
+			try {
+				return window.localStorage.getItem('gw_lang') === 'es' || document.documentElement.classList.contains('translated-ltr');
+			} catch (e) {
+				return false;
+			}
+		}
+
+		function setMessage(text, isSuccess) {
+			if (!msgEl) return;
+			msgEl.textContent = text || '';
+			msgEl.classList.toggle('is-success', !!isSuccess);
+		}
+
+		function setStep(target) {
+			currentStep = Math.max(1, Math.min(maxStep, target));
+			steps.forEach(function (st) {
+				var num = parseInt(st.getAttribute('data-gw-step'), 10);
+				var active = num === currentStep;
+				st.hidden = !active;
+				st.classList.toggle('is-active', active);
+			});
+			tabs.forEach(function (tb) {
+				var num = parseInt(tb.getAttribute('data-gw-step-tab'), 10);
+				var active = num === currentStep;
+				tb.classList.toggle('is-active', active);
+				tb.classList.toggle('is-completed', num < currentStep);
+				tb.setAttribute('aria-selected', active ? 'true' : 'false');
+			});
+			if (backBtn) backBtn.hidden = currentStep === 1;
+			if (nextBtn) nextBtn.hidden = currentStep === maxStep;
+			if (submitWrap) submitWrap.hidden = currentStep !== maxStep;
+			if (bodyEl) bodyEl.scrollTop = 0;
+			setMessage('', false);
+		}
+
+		tabs.forEach(function (tab) {
+			tab.addEventListener('click', function () {
+				var target = parseInt(tab.getAttribute('data-gw-step-tab'), 10);
+				if (target) setStep(target);
+			});
+		});
+
+		if (backBtn) {
+			backBtn.addEventListener('click', function () {
+				setStep(currentStep - 1);
+			});
+		}
+		if (nextBtn) {
+			nextBtn.addEventListener('click', function () {
+				setStep(currentStep + 1);
+			});
+		}
+
+		// Preguntas condicionales de destinos (Mainland Ecuador y Galápagos Islands)
+		var condMainland = form.querySelector('[data-gw-cond="mainland"]');
+		var condGalapagos = form.querySelector('[data-gw-cond="galapagos"]');
+		var destChecks = Array.prototype.slice.call(form.querySelectorAll('input[name="destinations[]"]'));
+
+		function toggleConditionalBlock(blockEl, show) {
+			if (!blockEl) return;
+			blockEl.hidden = !show;
+			if (!show) {
+				blockEl.querySelectorAll('input[type="checkbox"], input[type="radio"]').forEach(function (inp) {
+					inp.checked = false;
+				});
+			}
+		}
+
+		function syncDestinationConditionals() {
+			var hasMainland = destChecks.some(function (c) {
+				return c.checked && c.getAttribute('data-gw-dest') === 'mainland';
+			});
+			var hasGalapagos = destChecks.some(function (c) {
+				return c.checked && c.getAttribute('data-gw-dest') === 'galapagos';
+			});
+			toggleConditionalBlock(condMainland, hasMainland);
+			toggleConditionalBlock(condGalapagos, hasGalapagos);
+		}
+
+		destChecks.forEach(function (chk) {
+			chk.addEventListener('change', syncDestinationConditionals);
+		});
+
+		// Campo condicional de edades de niños (Q7)
+		var childrenInput = form.querySelector('input[name="num_children"]');
+		var condChildren = form.querySelector('[data-gw-cond="children"]');
+		var childrenAgesInput = form.querySelector('input[name="children_ages"]');
+
+		function syncChildrenAges() {
+			var count = childrenInput ? parseInt(childrenInput.value, 10) : 0;
+			var show = !isNaN(count) && count > 0;
+			if (condChildren) condChildren.hidden = !show;
+			if (!show && childrenAgesInput) {
+				childrenAgesInput.value = '';
+			}
+		}
+
+		if (childrenInput) {
+			childrenInput.addEventListener('input', syncChildrenAges);
+			childrenInput.addEventListener('change', syncChildrenAges);
+		}
+
+		// Casilla independiente de orientación de presupuesto (Q11)
+		var budgetInput = form.querySelector('input[name="budget_usd"]');
+		var budgetGuidance = form.querySelector('input[name="budget_guidance"]');
+
+		function syncBudgetGuidance() {
+			if (!budgetInput || !budgetGuidance) return;
+			budgetInput.classList.toggle('is-muted-guidance', budgetGuidance.checked);
+		}
+
+		if (budgetGuidance) {
+			budgetGuidance.addEventListener('change', syncBudgetGuidance);
+		}
+
+		// Selector de país con buscador (Q18)
+		var picker = form.querySelector('[data-gw-country-picker]');
+		var searchInput = picker ? picker.querySelector('.gw-country-search') : null;
+		var nativeSelect = picker ? picker.querySelector('select[name="country"]') : null;
+		var dropdown = picker ? picker.querySelector('.gw-country-dropdown') : null;
+		var countryList = [];
+		if (nativeSelect) {
+			Array.prototype.slice.call(nativeSelect.options).forEach(function (opt) {
+				if (opt.value) countryList.push(opt.value);
+			});
+		}
+
+		function closeCountryList() {
+			if (!dropdown || !searchInput) return;
+			dropdown.hidden = true;
+			searchInput.setAttribute('aria-expanded', 'false');
+		}
+
+		function selectCountry(val) {
+			if (!nativeSelect || !searchInput) return;
+			nativeSelect.value = val;
+			searchInput.value = val;
+			closeCountryList();
+		}
+
+		function renderCountryList(filterText) {
+			if (!dropdown || !searchInput) return;
+			var q = String(filterText || '').trim().toLowerCase();
+			var matches = q
+				? countryList.filter(function (c) { return c.toLowerCase().indexOf(q) !== -1; })
+				: countryList;
+
+			dropdown.innerHTML = '';
+			if (!matches.length) {
+				var emptyBtn = document.createElement('div');
+				emptyBtn.className = 'gw-country-option';
+				emptyBtn.textContent = isSpanishMode() ? 'Sin coincidencias' : 'No matching countries';
+				dropdown.appendChild(emptyBtn);
+			} else {
+				matches.forEach(function (countryName) {
+					var item = document.createElement('button');
+					item.type = 'button';
+					item.className = 'gw-country-option' + (nativeSelect && nativeSelect.value === countryName ? ' is-selected' : '');
+					item.setAttribute('role', 'option');
+					item.textContent = countryName;
+					item.addEventListener('mousedown', function (e) {
+						e.preventDefault();
+						selectCountry(countryName);
+					});
+					dropdown.appendChild(item);
+				});
+			}
+			dropdown.hidden = false;
+			searchInput.setAttribute('aria-expanded', 'true');
+		}
+
+		if (searchInput && nativeSelect && dropdown) {
+			searchInput.addEventListener('focus', function () {
+				renderCountryList(searchInput.value);
+			});
+			searchInput.addEventListener('input', function () {
+				var val = searchInput.value.trim();
+				var exact = countryList.find(function (c) { return c.toLowerCase() === val.toLowerCase(); });
+				nativeSelect.value = exact || '';
+				renderCountryList(val);
+			});
+			searchInput.addEventListener('keydown', function (e) {
+				if (e.key === 'Escape') {
+					closeCountryList();
+				} else if (e.key === 'Enter') {
+					var firstOpt = dropdown.querySelector('button.gw-country-option');
+					if (!dropdown.hidden && firstOpt) {
+						e.preventDefault();
+						selectCountry(firstOpt.textContent);
+					}
+				}
+			});
+			document.addEventListener('click', function (e) {
+				if (picker && !picker.contains(e.target)) {
+					closeCountryList();
+				}
+			});
+		}
+
+		function validateStep3() {
+			var es = isSpanishMode();
+			var first = (form.querySelector('input[name="first_name"]').value || '').trim();
+			var last = (form.querySelector('input[name="last_name"]').value || '').trim();
+			var email = (form.querySelector('input[name="traveler_email"]').value || '').trim();
+			var consent = form.querySelector('input[name="privacy_consent"]').checked;
+
+			if (!first || !last) {
+				setMessage(es ? 'Por favor ingresa tu nombre y apellido.' : 'Please enter your first and last name.', false);
+				return false;
+			}
+			if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+				setMessage(es ? 'Por favor ingresa un correo electrónico válido.' : 'Please enter a valid email address.', false);
+				return false;
+			}
+			if (searchInput && nativeSelect && !nativeSelect.value && searchInput.value.trim()) {
+				var typed = searchInput.value.trim().toLowerCase();
+				var matched = countryList.find(function (c) { return c.toLowerCase() === typed; });
+				if (matched) nativeSelect.value = matched;
+			}
+			if (!nativeSelect || !nativeSelect.value) {
+				setMessage(es ? 'Por favor selecciona tu país de residencia de la lista.' : 'Please select your country of residence from the list.', false);
+				if (searchInput) searchInput.focus();
+				return false;
+			}
+			if (!consent) {
+				setMessage(es ? 'Debes aceptar la Política de Privacidad para enviar tu solicitud.' : 'Please accept the Privacy Policy before submitting.', false);
+				return false;
+			}
+			return true;
+		}
 
 		form.addEventListener('submit', function (e) {
 			e.preventDefault();
-			var msgEl = form.querySelector('.gw-quiz-msg');
-			var submitBtn = form.querySelector('.gw-quiz-submit');
+			if (currentStep !== maxStep) {
+				setStep(currentStep + 1);
+				return;
+			}
+			if (!validateStep3()) {
+				return;
+			}
+
+			var es = isSpanishMode();
 			var data = new FormData(form);
 			data.append('action', 'galway_quiz_submit');
 			data.append('nonce', galwayAnimConfig.nonce);
 
 			if (submitBtn) submitBtn.disabled = true;
-			if (msgEl) msgEl.textContent = 'Sending...';
+			setMessage(es ? 'Enviando tu solicitud...' : 'Sending your enquiry...', true);
 
 			fetch(galwayAnimConfig.ajaxUrl, {
 				method: 'POST',
@@ -2211,19 +2467,46 @@
 					return r.json();
 				})
 				.then(function (res) {
-					if (msgEl) {
-						msgEl.textContent = (res.data && res.data.message) ? res.data.message : 'Thank you!';
-					}
-					if (res.success) {
-						form.reset();
+					if (res && res.success) {
+						if (thanksEl) {
+							form.hidden = true;
+							if (stepperEl) stepperEl.hidden = true;
+							if (introEl) introEl.hidden = true;
+							thanksEl.hidden = false;
+						} else {
+							setMessage((res.data && res.data.message) ? res.data.message : 'Thank you for choosing Galway!', true);
+						}
+					} else {
+						setMessage((res && res.data && res.data.message) ? res.data.message : (es ? 'Por favor revisa los campos requeridos.' : 'Please check the required fields.'), false);
 					}
 				})
 				.catch(function () {
-					if (msgEl) msgEl.textContent = 'Connection error. Please try again.';
+					setMessage(es ? 'Error de conexión. Inténtalo nuevamente.' : 'Connection error. Please try again.', false);
 				})
 				.finally(function () {
 					if (submitBtn) submitBtn.disabled = false;
 				});
 		});
+
+		if (resetBtn) {
+			resetBtn.addEventListener('click', function () {
+				form.reset();
+				if (nativeSelect) nativeSelect.value = '';
+				if (searchInput) searchInput.value = '';
+				syncDestinationConditionals();
+				syncChildrenAges();
+				syncBudgetGuidance();
+				if (thanksEl) thanksEl.hidden = true;
+				if (introEl) introEl.hidden = false;
+				if (stepperEl) stepperEl.hidden = false;
+				form.hidden = false;
+				setStep(1);
+			});
+		}
+
+		syncDestinationConditionals();
+		syncChildrenAges();
+		syncBudgetGuidance();
+		setStep(1);
 	}
 })();
