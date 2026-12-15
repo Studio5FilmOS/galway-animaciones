@@ -16,6 +16,34 @@
 		return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
+	function prepMobileVideo(v) {
+		if (!v) return;
+		v.muted = true;
+		v.defaultMuted = true;
+		v.loop = true;
+		v.playsInline = true;
+		v.setAttribute('muted', '');
+		v.setAttribute('playsinline', '');
+		v.setAttribute('webkit-playsinline', '');
+	}
+
+	function initMobileVideoUnlock() {
+		document.querySelectorAll('video').forEach(function (v) {
+			prepMobileVideo(v);
+		});
+		function tryPlayAutoVideos() {
+			document.querySelectorAll('.e-background-video__media, video[autoplay]').forEach(function (v) {
+				prepMobileVideo(v);
+				if (v.paused) {
+					var p = v.play();
+					if (p && typeof p.catch === 'function') p.catch(function () {});
+				}
+			});
+		}
+		tryPlayAutoVideos();
+		window.addEventListener('touchstart', tryPlayAutoVideos, { once: true, passive: true });
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
 		if (isElementorEditor()) {
 			return;
@@ -69,6 +97,9 @@
 
 		// 3c. Video unificado en loop al pasar el mouse sobre las 3 columnas (MAINLAND ECUADOR)
 		initMainlandMediaHover();
+
+		// 3d. Garantizar atributos playsinline/muted y desbloqueo de reproducción móvil
+		initMobileVideoUnlock();
 
 		if (reducedMotion || typeof gsap === 'undefined') {
 			return;
@@ -884,13 +915,11 @@
 		var pillars = pillarsWrap ? pillarsWrap.querySelectorAll('.gw-pillar, .g-4913cbe') : [];
 		var currentPillar = -1;
 
-		// Pausar videos de pilares al inicio (solo los controla el scroll)
+		// Pausar videos de pilares al inicio (solo los controla el scroll / hover / tap)
 		pillars.forEach(function (pillar) {
 			var vid = pillar.querySelector('video');
 			if (!vid) return;
-			vid.muted = true;
-			vid.loop = true;
-			vid.playsInline = true;
+			prepMobileVideo(vid);
 			vid.pause();
 		});
 
@@ -909,9 +938,8 @@
 				if (i === index) {
 					pillar.classList.add('is-active-pillar');
 					if (vid) {
-						vid.muted = true;
-						vid.loop = true;
-						vid.playsInline = true;
+						prepMobileVideo(vid);
+						vid.preload = 'auto';
 						var p = vid.play();
 						if (p && typeof p.catch === 'function') p.catch(function () {});
 					}
@@ -1060,9 +1088,7 @@
 			var mobileIguanaScene = allScenes[2];
 			var mobileIguanaVideo = mobileIguanaScene ? mobileIguanaScene.querySelector('video') : null;
 			if (mobileIguanaVideo && 'IntersectionObserver' in window) {
-				mobileIguanaVideo.muted = true;
-				mobileIguanaVideo.loop = true;
-				mobileIguanaVideo.playsInline = true;
+				prepMobileVideo(mobileIguanaVideo);
 				mobileIguanaVideo.pause();
 				var mObs = new IntersectionObserver(
 					function (entries) {
@@ -2014,9 +2040,8 @@
 			blk.classList.add('is-video-active');
 			var v = blk.querySelector('video');
 			if (v) {
-				v.muted = true;
-				v.loop = true;
-				v.playsInline = true;
+				prepMobileVideo(v);
+				v.preload = 'auto';
 				var p = v.play();
 				if (p && typeof p.catch === 'function') p.catch(function () {});
 			}
@@ -2025,9 +2050,7 @@
 		mediaBlocks.forEach(function (blk) {
 			var vid = blk.querySelector('video');
 			if (vid) {
-				vid.muted = true;
-				vid.loop = true;
-				vid.playsInline = true;
+				prepMobileVideo(vid);
 				vid.preload = 'metadata';
 				vid.removeAttribute('autoplay');
 				vid.pause();
@@ -2036,7 +2059,8 @@
 			if (!blk.querySelector('.gw-mainland-hover-badge')) {
 				var badge = document.createElement('div');
 				badge.className = 'gw-mainland-hover-badge';
-				badge.innerHTML = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" aria-hidden="true"><polygon points="1,1 10,6 1,11" fill="currentColor"/></svg><span>HOVER TO WATCH</span>';
+				var badgeLabel = window.innerWidth < 1025 ? 'TAP TO WATCH' : 'HOVER TO WATCH';
+				badge.innerHTML = '<svg width="11" height="12" viewBox="0 0 11 12" fill="none" aria-hidden="true"><polygon points="1,1 10,6 1,11" fill="currentColor"/></svg><span>' + badgeLabel + '</span>';
 				blk.appendChild(badge);
 			}
 
@@ -2144,9 +2168,17 @@
 			mapSlot.querySelectorAll('.gw-map-island').forEach(function (g) {
 				g.classList.toggle('is-selected', g.getAttribute('data-island') === slug);
 			});
+			var activeCard = null;
 			cardList.forEach(function (c) {
-				c.classList.toggle('is-active', c.dataset.gwIsland === slug);
+				var match = c.dataset.gwIsland === slug;
+				c.classList.toggle('is-active', match);
+				if (match) activeCard = c;
 			});
+			if (activeCard && window.innerWidth <= 1024 && typeof activeCard.scrollIntoView === 'function') {
+				setTimeout(function () {
+					activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+				}, 120);
+			}
 		}
 
 		closeBtn.addEventListener('click', function (e) {
