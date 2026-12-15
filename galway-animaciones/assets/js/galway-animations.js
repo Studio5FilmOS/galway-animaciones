@@ -409,6 +409,15 @@
 				if (/PUERTO\s+AYORA/i.test(text)) {
 					p.innerHTML = '<a class="gw-contact-link" href="https://www.google.com/maps/search/?api=1&query=Puerto+Ayora,+Santa+Cruz,+Galapagos,+Ecuador" target="_blank" rel="noopener noreferrer">' + html + '</a>';
 					p.dataset.gwLinked = '1';
+					return;
+				}
+
+				if (/PRIVACY\s+POLICY/i.test(text)) {
+					var legalHtml = html.replace(/(PRIVACY\s+POLICY)/i, '<a class="gw-contact-link" href="https://www.galway.com.ec/privacy-policy-2/">$1</a>');
+					if (legalHtml !== html) {
+						p.innerHTML = legalHtml;
+						p.dataset.gwLinked = '1';
+					}
 				}
 			});
 		});

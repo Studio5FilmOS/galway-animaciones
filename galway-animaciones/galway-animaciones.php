@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.19.0
+ * Version: 2.19.1
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.19.0' );
+define( 'GALWAY_ANIM_VERSION', '2.19.1' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -305,7 +305,7 @@ function galway_anim_trip_quiz_shortcode() {
 		'July', 'August', 'September', 'October', 'November', 'December',
 	);
 	$countries    = galway_anim_get_countries();
-	$privacy_url  = 'https://www.galway.com.ec/privacy-policy/';
+	$privacy_url  = 'https://www.galway.com.ec/privacy-policy-2/';
 
 	ob_start();
 	?>
