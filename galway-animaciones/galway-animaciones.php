@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.24.0
+ * Version: 2.25.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.24.0' );
+define( 'GALWAY_ANIM_VERSION', '2.25.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
@@ -79,6 +79,21 @@ function galway_anim_enqueue_assets() {
 		array(),
 		GALWAY_ANIM_VERSION
 	);
+
+	// Encolar CSS generado por Elementor para las plantillas globales en <head>.
+	if ( ! is_singular( 'elementor_library' ) && class_exists( '\Elementor\Core\Files\CSS\Post' ) ) {
+		foreach (
+			array(
+				absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) ),
+				absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) ),
+				absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) ),
+			) as $tpl_id
+		) {
+			if ( $tpl_id > 0 && 'publish' === get_post_status( $tpl_id ) ) {
+				\Elementor\Core\Files\CSS\Post::create( $tpl_id )->enqueue();
+			}
+		}
+	}
 
 	// Lenis Smooth Scroll.
 	wp_enqueue_script(
