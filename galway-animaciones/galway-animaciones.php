@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.35.0
+ * Version: 2.36.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,10 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.35.0' );
+define( 'GALWAY_ANIM_VERSION', '2.36.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
-define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
 define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
 
 /**
@@ -55,10 +54,9 @@ function galway_anim_enqueue_assets() {
 			GALWAY_ANIM_VERSION
 		);
 		$h_id = intval( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
-		$b_id = intval( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
 		$m_id = intval( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
 		$selectors = array();
-		foreach ( array( $h_id, $b_id, $m_id ) as $tid ) {
+		foreach ( array( $h_id, $m_id ) as $tid ) {
 			if ( $tid > 0 ) {
 				$selectors[] = 'body.elementor-editor-active .elementor-' . $tid;
 			}
@@ -85,7 +83,6 @@ function galway_anim_enqueue_assets() {
 		foreach (
 			array(
 				absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) ),
-				absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) ),
 				absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) ),
 			) as $tpl_id
 		) {
@@ -161,7 +158,6 @@ add_action( 'wp_enqueue_scripts', 'galway_anim_enqueue_assets', 99 );
 function galway_anim_body_class( $classes ) {
 	if ( ! is_admin() && ! galway_anim_is_elementor_editor() && ! is_singular( 'elementor_library' ) ) {
 		$classes[] = 'galway-anim-enabled';
-		$classes[] = 'has-gw-fixed-footer';
 	}
 	return $classes;
 }
@@ -891,7 +887,6 @@ function galway_anim_register_audio_settings() {
 	foreach (
 		array(
 			'galway_tpl_header_id' => GALWAY_ANIM_TPL_HEADER_ID,
-			'galway_tpl_bottom_id' => GALWAY_ANIM_TPL_BOTTOM_ID,
 			'galway_tpl_menu_id'   => GALWAY_ANIM_TPL_MENU_ID,
 		) as $opt_key => $default_id
 	) {
@@ -936,7 +931,6 @@ function galway_anim_render_audio_page() {
 	$wetravel_url   = get_option( 'galway_wetravel_url', '' );
 	$wetravel_embed = get_option( 'galway_wetravel_embed', '' );
 	$tpl_header_id  = absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
-	$tpl_bottom_id  = absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
 	$tpl_menu_id    = absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
 	?>
 	<div class="wrap">
@@ -988,9 +982,6 @@ function galway_anim_render_audio_page() {
 						<label>Header ID: <input type="number" min="0" name="galway_tpl_header_id" value="<?php echo esc_attr( $tpl_header_id ); ?>" class="small-text"></label>
 						<?php if ( $tpl_header_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_header_id . '&action=elementor' ) ); ?>">Editar Header</a><?php endif; ?>
 						&nbsp;&nbsp;
-						<label>Barra Inferior ID: <input type="number" min="0" name="galway_tpl_bottom_id" value="<?php echo esc_attr( $tpl_bottom_id ); ?>" class="small-text"></label>
-						<?php if ( $tpl_bottom_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_bottom_id . '&action=elementor' ) ); ?>">Editar Barra</a><?php endif; ?>
-						&nbsp;&nbsp;
 						<label>Menú Overlay ID: <input type="number" min="0" name="galway_tpl_menu_id" value="<?php echo esc_attr( $tpl_menu_id ); ?>" class="small-text"></label>
 						<?php if ( $tpl_menu_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_menu_id . '&action=elementor' ) ); ?>">Editar Menú</a><?php endif; ?>
 					</td>
@@ -1030,7 +1021,6 @@ function galway_anim_prepare_templates() {
 	foreach (
 		array(
 			absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) ),
-			absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) ),
 			absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) ),
 		) as $tpl_id
 	) {
@@ -1074,11 +1064,6 @@ function galway_anim_render_global_chrome() {
 	}
 
 	$tpl_header_html = galway_anim_get_template_html( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
-	$tpl_bottom_html = galway_anim_get_template_html( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
-	$tpl_menu_html   = galway_anim_get_template_html( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
-
-	$tpl_header_html = galway_anim_get_template_html( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
-	$tpl_bottom_html = galway_anim_get_template_html( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
 	$tpl_menu_html   = galway_anim_get_template_html( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
 
 	$req_path = '';

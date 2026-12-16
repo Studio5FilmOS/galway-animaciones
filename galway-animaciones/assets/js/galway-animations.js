@@ -6,7 +6,6 @@
 	'use strict';
 
 	var TOP_LIGHT_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
-	var BOTTOM_LIGHT_SELECTOR = '.gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
 	var LIGHT_SURFACE_SELECTOR = TOP_LIGHT_SELECTOR;
 	var syncGlobalChrome = null;
 
@@ -215,8 +214,7 @@
 	 */
 	function initFixedHeader(lenis, getStageInfo) {
 		var header = document.querySelector('.gw-global-header');
-		var footerBar = document.querySelector('.gw-global-footer-bar');
-		if (!header && !footerBar) {
+		if (!header) {
 			return;
 		}
 
@@ -229,11 +227,10 @@
 				? (info.activeSceneEl && info.activeSceneEl !== info.scenes[0]) || y > 220
 				: y > 120;
 			var topLight = false;
-			var bottomLight = false;
 			var vh = window.innerHeight || document.documentElement.clientHeight || 0;
 			var vw = window.innerWidth || document.documentElement.clientWidth || 0;
 
-			function hasZoneOverlap(selector, isTopZone) {
+			function hasTopZoneOverlap(selector) {
 				var nodes = document.querySelectorAll(selector);
 				for (var i = 0; i < nodes.length; i++) {
 					var rect = nodes[i].getBoundingClientRect();
@@ -243,32 +240,21 @@
 					if (vw > 0 && (rect.left > vw * 0.65 || rect.right < vw * 0.35)) {
 						continue;
 					}
-					if (isTopZone) {
-						if (rect.top <= 68 && rect.bottom >= 16) {
-							return true;
-						}
-					} else if (vh > 0 && rect.top <= vh - 36 && rect.bottom >= vh - 48) {
+					if (rect.top <= 68 && rect.bottom >= 16) {
 						return true;
 					}
 				}
 				return false;
 			}
 
-			topLight = hasZoneOverlap(TOP_LIGHT_SELECTOR, true);
-			bottomLight = hasZoneOverlap(BOTTOM_LIGHT_SELECTOR, false);
+			topLight = hasTopZoneOverlap(TOP_LIGHT_SELECTOR);
 
 			if (!topLight && info && info.masterTrigger && info.activeSceneEl && isElementOnLightSurface(info.activeSceneEl)) {
 				topLight = true;
 			}
 
-			if (header) {
-				header.classList.toggle('is-scrolled', scrolled);
-				header.classList.toggle('is-on-light', topLight);
-			}
-			if (footerBar) {
-				footerBar.classList.toggle('is-scrolled', scrolled);
-				footerBar.classList.toggle('is-on-light', bottomLight);
-			}
+			header.classList.toggle('is-scrolled', scrolled);
+			header.classList.toggle('is-on-light', topLight);
 
 			var scrollTopBtn = document.getElementById('ast-scroll-top') || document.querySelector('.ast-scroll-top-icon');
 			if (scrollTopBtn) {
@@ -1167,16 +1153,24 @@
 				state.scenes = [allScenes[0], footerEl];
 				state.desktopOffsets = [0, 1];
 				var lastSingleIdx = 0;
+				var isAboutUsSingle = !!document.querySelector('[data-id="14b72820"]');
+				var singleIsMobile = window.innerWidth < 1025;
 
 				var singleTl = gsap.timeline({
 					scrollTrigger: {
 						trigger: singleStage,
 						start: 'top top',
-						end: '+=140%',
+						end: isAboutUsSingle ? (singleIsMobile ? '+=85%' : '+=95%') : '+=140%',
 						pin: true,
 						pinSpacing: true,
-						scrub: 0.9,
-						anticipatePin: 1
+						scrub: isAboutUsSingle ? (singleIsMobile ? 0.25 : 0.45) : 0.9,
+						anticipatePin: 1,
+						snap: isAboutUsSingle ? {
+							snapTo: [0, 1],
+							duration: { min: 0.2, max: 0.42 },
+							delay: 0.04,
+							ease: 'power2.out'
+						} : false
 					}
 				});
 
@@ -1186,7 +1180,7 @@
 						footerEl.dataset.gwNeedsReset = '0';
 						resetSceneReveal(footerEl);
 					}
-					var activeSingle = tp < 0.30 ? 0 : 1;
+					var activeSingle = tp < (isAboutUsSingle ? 0.45 : 0.30) ? 0 : 1;
 					if (activeSingle !== lastSingleIdx) {
 						lastSingleIdx = activeSingle;
 						if (activeSingle === 1) {
@@ -1200,9 +1194,13 @@
 				});
 
 				state.masterTrigger = singleTl.scrollTrigger;
-				singleTl.to({}, { duration: 0.12 }, 0);
-				singleTl.to(footerEl, { yPercent: 0, ease: 'none', duration: 0.80 }, 0.12);
-				singleTl.to({}, { duration: 0.08 }, 0.92);
+				if (isAboutUsSingle) {
+					singleTl.to(footerEl, { yPercent: 0, ease: 'none', duration: 1 }, 0);
+				} else {
+					singleTl.to({}, { duration: 0.12 }, 0);
+					singleTl.to(footerEl, { yPercent: 0, ease: 'none', duration: 0.80 }, 0.12);
+					singleTl.to({}, { duration: 0.08 }, 0.92);
+				}
 			}
 
 			return state;
@@ -1337,27 +1335,51 @@
 			}
 		}
 
-		// Caso E: Página MAINLAND ECUADOR (Scroll Horizontal Inmersivo en desktop y móvil + Video Loop)
+		// Caso E: Página MAINLAND ECUADOR
+		// - Desktop (>=1025px): Track horizontal inmersivo + freno (snap) por región
+		// - Móvil (<1025px): Cortinas apiladas en la misma pantalla montándose horizontalmente + gesto táctil deslizar + freno por sección
 		var mainlandSlides = allScenes.filter(function (sc) {
 			return sc.classList.contains('gw-mainland-slide') || sc.classList.contains('g-f11a6ca');
 		});
 		if (mainlandSlides.length >= 2) {
+			var mainlandIsMobile = window.innerWidth < 1025;
 			var hStage = document.createElement('div');
-			hStage.className = 'gw-stage gw-mainland-stage';
+			hStage.className = 'gw-stage gw-mainland-stage' + (mainlandIsMobile ? ' gw-mainland-mobile-stack' : '');
 			allScenes[0].parentNode.insertBefore(hStage, allScenes[0]);
 
-			var hTrack = document.createElement('div');
-			hTrack.className = 'gw-mainland-track';
-			hStage.appendChild(hTrack);
-
 			var hSlides = allScenes.slice();
-			allScenes.forEach(function (sc) {
-				hTrack.appendChild(sc);
-			});
 			if (footerEl) {
-				hTrack.appendChild(footerEl);
 				hSlides.push(footerEl);
 				resetSceneReveal(footerEl);
+			}
+
+			var hTrack = null;
+			if (mainlandIsMobile) {
+				hSlides.forEach(function (sc, idx) {
+					hStage.appendChild(sc);
+					gsap.set(sc, {
+						zIndex: idx + 1,
+						xPercent: idx === 0 ? 0 : 102,
+						scale: 1,
+						opacity: 1
+					});
+				});
+			} else {
+				hTrack = document.createElement('div');
+				hTrack.className = 'gw-mainland-track';
+				hStage.appendChild(hTrack);
+				hSlides.forEach(function (sc) {
+					hTrack.appendChild(sc);
+				});
+			}
+
+			var exploreCue = hSlides[0] ? hSlides[0].querySelector('[data-interaction-id="67dd8109"], [data-id="67dd8109"]') : null;
+			if (exploreCue && mainlandIsMobile) {
+				var langNow = 'en';
+				try {
+					langNow = window.localStorage.getItem('gw_lang') === 'es' ? 'es' : 'en';
+				} catch (e) {}
+				exploreCue.textContent = langNow === 'es' ? 'DESLIZA PARA EXPLORAR →' : 'SWIPE TO EXPLORE →';
 			}
 
 			mainlandSlides.forEach(function (ms) {
@@ -1385,13 +1407,22 @@
 					trigger: hStage,
 					start: 'top top',
 					end: function () {
+						if (mainlandIsMobile) {
+							return '+=' + ((hTotal - 1) * 100) + '%';
+						}
 						return '+=' + Math.round((hTotal - 1) * Math.max(window.innerWidth, 420) * 1.05);
 					},
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.9,
+					scrub: mainlandIsMobile ? 0.25 : 0.75,
 					anticipatePin: 1,
-					invalidateOnRefresh: true
+					invalidateOnRefresh: true,
+					snap: hTotal > 1 ? {
+						snapTo: hOffsets,
+						duration: { min: 0.22, max: 0.45 },
+						delay: mainlandIsMobile ? 0.04 : 0.08,
+						ease: 'power2.out'
+					} : false
 				}
 			});
 
@@ -1430,7 +1461,7 @@
 
 				var depthNavEl = document.querySelector('.gw-depth-nav');
 				if (depthNavEl) {
-					depthNavEl.classList.toggle('is-on-light', !!(footerEl && activeIdx === hTotal - 1));
+					depthNavEl.classList.toggle('is-on-light', !!(footerEl && activeIdx === hTotal - 1) || isElementOnLightSurface(hSlides[activeIdx]));
 				}
 
 				if (state.setDotCallback) {
@@ -1439,16 +1470,97 @@
 			});
 
 			state.masterTrigger = hTl.scrollTrigger;
-			hTl.to(hTrack, {
-				x: function () {
-					return -Math.max(0, hTrack.scrollWidth - window.innerWidth);
-				},
-				ease: 'none',
-				duration: 1
-			}, 0);
 
-			if (heroBgEl && hTotal > 1) {
-				hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: 1 / (hTotal - 1) }, 0);
+			if (mainlandIsMobile && hTotal > 1) {
+				var segDur = 1 / (hTotal - 1);
+				for (var mIdx = 1; mIdx < hTotal; mIdx++) {
+					var tAt = (mIdx - 1) * segDur;
+					hTl.to(hSlides[mIdx], { xPercent: 0, ease: 'none', duration: segDur }, tAt);
+					hTl.to(hSlides[mIdx - 1], { scale: 0.95, opacity: 0.42, ease: 'none', duration: segDur }, tAt);
+				}
+				if (heroBgEl) {
+					hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: segDur }, 0);
+				}
+
+				var goToMainlandSlide = function (targetIdx) {
+					var st = hTl.scrollTrigger;
+					if (!st) return;
+					var clamped = Math.max(0, Math.min(hTotal - 1, targetIdx));
+					var targetY = st.start + (st.end - st.start) * hOffsets[clamped];
+					if (lenis && typeof lenis.scrollTo === 'function') {
+						lenis.scrollTo(targetY, { duration: 0.6 });
+					} else {
+						window.scrollTo({ top: targetY, behavior: 'smooth' });
+					}
+				};
+
+				if (exploreCue) {
+					exploreCue.addEventListener('click', function (e) {
+						e.preventDefault();
+						goToMainlandSlide(1);
+					});
+				}
+
+				var touchStartX = 0;
+				var touchStartY = 0;
+				var touchLockedHoriz = false;
+
+				hStage.addEventListener('touchstart', function (e) {
+					if (!e.touches || !e.touches.length) return;
+					touchStartX = e.touches[0].clientX;
+					touchStartY = e.touches[0].clientY;
+					touchLockedHoriz = false;
+				}, { passive: true });
+
+				hStage.addEventListener('touchmove', function (e) {
+					if (!e.touches || !e.touches.length) return;
+					var dx = e.touches[0].clientX - touchStartX;
+					var dy = e.touches[0].clientY - touchStartY;
+					if (!touchLockedHoriz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+						touchLockedHoriz = true;
+					}
+					if (touchLockedHoriz) {
+						e.preventDefault();
+					}
+				}, { passive: false });
+
+				hStage.addEventListener('touchend', function (e) {
+					if (!e.changedTouches || !e.changedTouches.length) return;
+					var dx = e.changedTouches[0].clientX - touchStartX;
+					var dy = e.changedTouches[0].clientY - touchStartY;
+					if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+						var curIdx = Math.round(hTl.progress() * (hTotal - 1));
+						goToMainlandSlide(dx < 0 ? curIdx + 1 : curIdx - 1);
+					}
+					touchLockedHoriz = false;
+				}, { passive: true });
+			} else {
+				hTl.to(hTrack, {
+					x: function () {
+						return -Math.max(0, hTrack.scrollWidth - window.innerWidth);
+					},
+					ease: 'none',
+					duration: 1
+				}, 0);
+
+				if (heroBgEl && hTotal > 1) {
+					hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: 1 / (hTotal - 1) }, 0);
+				}
+
+				if (exploreCue) {
+					exploreCue.style.cursor = 'pointer';
+					exploreCue.addEventListener('click', function (e) {
+						e.preventDefault();
+						var st = hTl.scrollTrigger;
+						if (!st || hTotal < 2) return;
+						var targetY = st.start + (st.end - st.start) * hOffsets[1];
+						if (lenis && typeof lenis.scrollTo === 'function') {
+							lenis.scrollTo(targetY, { duration: 0.9 });
+						} else {
+							window.scrollTo({ top: targetY, behavior: 'smooth' });
+						}
+					});
+				}
 			}
 
 			return state;
@@ -1522,18 +1634,29 @@
 				resetSceneReveal(footerEl);
 			}
 
-			state.desktopOffsets = [0.01, 0.36, 0.82, 1.0];
+			var singlePhraseHero = heroPhrases.length <= 1;
+			var islandsIsMobile = window.innerWidth < 1025;
+
+			state.desktopOffsets = singlePhraseHero ? [0.01, 0.24, 0.78, 1.0] : [0.01, 0.36, 0.82, 1.0];
 			var lastIslandsSceneIdx = 0;
 
 			var isTl = gsap.timeline({
 				scrollTrigger: {
 					trigger: stage,
 					start: 'top top',
-					end: '+=640%',
+					end: singlePhraseHero
+						? (islandsIsMobile ? '+=260%' : '+=380%')
+						: (islandsIsMobile ? '+=400%' : '+=640%'),
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.9,
-					anticipatePin: 1
+					scrub: islandsIsMobile ? 0.3 : 0.85,
+					anticipatePin: 1,
+					snap: islandsIsMobile ? {
+						snapTo: singlePhraseHero ? [0, 0.23, 0.45, 0.62, 0.78, 1] : [0, 0.14, 0.26, 0.48, 0.66, 0.80, 1],
+						duration: { min: 0.2, max: 0.45 },
+						delay: 0.05,
+						ease: 'power2.out'
+					} : false
 				}
 			});
 
@@ -1546,14 +1669,18 @@
 			isTl.eventCallback('onUpdate', function () {
 				var tp = isTl.progress();
 
-				var hStep = 0;
-				if (tp < 0.05) hStep = 0;
-				else if (tp < 0.125) hStep = 1;
-				else if (tp < 0.20) hStep = 2;
-				else hStep = 3;
-				setHeroStepDot(Math.min(hStep, Math.max(0, heroStepDots.length - 1)));
-
-				volcanoScene.classList.toggle('is-magma-active', tp >= 0.42 && tp <= 0.68);
+				if (singlePhraseHero) {
+					setHeroStepDot(0);
+					volcanoScene.classList.toggle('is-magma-active', tp >= 0.32 && tp <= 0.66);
+				} else {
+					var hStep = 0;
+					if (tp < 0.05) hStep = 0;
+					else if (tp < 0.125) hStep = 1;
+					else if (tp < 0.20) hStep = 2;
+					else hStep = 3;
+					setHeroStepDot(Math.min(hStep, Math.max(0, heroStepDots.length - 1)));
+					volcanoScene.classList.toggle('is-magma-active', tp >= 0.42 && tp <= 0.68);
+				}
 
 				if (footerEl && tp <= 0.88 && footerEl.dataset.gwNeedsReset === '1') {
 					footerEl.dataset.gwNeedsReset = '0';
@@ -1561,10 +1688,17 @@
 				}
 
 				var activeScIdx = 0;
-				if (tp < 0.30) activeScIdx = 0;
-				else if (tp < 0.72) activeScIdx = 1;
-				else if (tp < 0.93) activeScIdx = 2;
-				else activeScIdx = 3;
+				if (singlePhraseHero) {
+					if (tp < 0.18) activeScIdx = 0;
+					else if (tp < 0.70) activeScIdx = 1;
+					else if (tp < 0.90) activeScIdx = 2;
+					else activeScIdx = 3;
+				} else {
+					if (tp < 0.30) activeScIdx = 0;
+					else if (tp < 0.72) activeScIdx = 1;
+					else if (tp < 0.93) activeScIdx = 2;
+					else activeScIdx = 3;
+				}
 
 				if (activeScIdx !== lastIslandsSceneIdx) {
 					lastIslandsSceneIdx = activeScIdx;
@@ -1581,52 +1715,86 @@
 
 			state.masterTrigger = isTl.scrollTrigger;
 
-			if (heroImg) {
-				isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.30 }, 0);
-			}
-			isTl.to({}, { duration: 0.03 }, 0);
-			if (heroPhrases[0] && heroPhrases[1]) {
-				isTl.to(heroPhrases[0], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.03);
-				isTl.to(heroPhrases[1], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.045);
-			}
-			if (heroPhrases[1] && heroPhrases[2]) {
-				isTl.to(heroPhrases[1], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.105);
-				isTl.to(heroPhrases[2], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.12);
-			}
-			if (heroPhrases[2] && heroPhrases[3]) {
-				isTl.to(heroPhrases[2], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.18);
-				isTl.to(heroPhrases[3], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.195);
-			}
-
-			if (curtains[1]) {
-				isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.26);
-			}
-			if (volcanoLayers[0]) {
-				isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.34);
-			}
-			if (volcanoSteps[0] && volcanoSteps[1]) {
-				isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.39);
-				if (volcanoLayers[1]) {
-					isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.40);
+			if (singlePhraseHero) {
+				if (heroImg) {
+					isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.20 }, 0);
 				}
-				isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.435);
-			}
-			if (volcanoSteps[1] && volcanoSteps[2]) {
-				isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.54);
-				if (volcanoLayers[2]) {
-					isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.55);
+				if (curtains[1]) {
+					isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.11 }, 0.11);
 				}
-				isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.585);
-			}
+				if (volcanoLayers[0]) {
+					isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.22);
+				}
+				if (volcanoSteps[0] && volcanoSteps[1]) {
+					isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.06, ease: 'power2.in' }, 0.29);
+					if (volcanoLayers[1]) {
+						isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.10, ease: 'power1.inOut' }, 0.30);
+					}
+					isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.34);
+				}
+				if (volcanoSteps[1] && volcanoSteps[2]) {
+					isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.06, ease: 'power2.in' }, 0.47);
+					if (volcanoLayers[2]) {
+						isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.10, ease: 'power1.inOut' }, 0.48);
+					}
+					isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.52);
+				}
+				if (curtains[2]) {
+					isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.10 }, 0.67);
+				}
+				isTl.to({}, { duration: 0.11 }, 0.77);
+				if (curtains[3]) {
+					isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.09 }, 0.88);
+				}
+				isTl.to({}, { duration: 0.03 }, 0.97);
+			} else {
+				if (heroImg) {
+					isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.30 }, 0);
+				}
+				isTl.to({}, { duration: 0.03 }, 0);
+				if (heroPhrases[0] && heroPhrases[1]) {
+					isTl.to(heroPhrases[0], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.03);
+					isTl.to(heroPhrases[1], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.045);
+				}
+				if (heroPhrases[1] && heroPhrases[2]) {
+					isTl.to(heroPhrases[1], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.105);
+					isTl.to(heroPhrases[2], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.12);
+				}
+				if (heroPhrases[2] && heroPhrases[3]) {
+					isTl.to(heroPhrases[2], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.18);
+					isTl.to(heroPhrases[3], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.195);
+				}
 
-			if (curtains[2]) {
-				isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.68);
+				if (curtains[1]) {
+					isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.26);
+				}
+				if (volcanoLayers[0]) {
+					isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.34);
+				}
+				if (volcanoSteps[0] && volcanoSteps[1]) {
+					isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.39);
+					if (volcanoLayers[1]) {
+						isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.40);
+					}
+					isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.435);
+				}
+				if (volcanoSteps[1] && volcanoSteps[2]) {
+					isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.54);
+					if (volcanoLayers[2]) {
+						isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.55);
+					}
+					isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.585);
+				}
+
+				if (curtains[2]) {
+					isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.68);
+				}
+				isTl.to({}, { duration: 0.12 }, 0.76);
+				if (curtains[3]) {
+					isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.88);
+				}
+				isTl.to({}, { duration: 0.04 }, 0.96);
 			}
-			isTl.to({}, { duration: 0.12 }, 0.76);
-			if (curtains[3]) {
-				isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.88);
-			}
-			isTl.to({}, { duration: 0.04 }, 0.96);
 
 			return state;
 		}
@@ -2338,6 +2506,9 @@
 			cardList.forEach(function (c) {
 				c.classList.remove('is-active');
 			});
+			if (window.innerWidth <= 1024 && typeof mapScene.scrollTo === 'function') {
+				mapScene.scrollTo({ top: 0, behavior: 'smooth' });
+			}
 		}
 
 		function selectIsland(slug) {
@@ -2358,12 +2529,11 @@
 				if (match) activeCard = c;
 			});
 			if (activeCard && window.innerWidth <= 1024) {
-				var mapParentScene = activeCard.closest('.gw-islands-map-scene, .g-3eb7b65');
-				if (mapParentScene && typeof mapParentScene.scrollTo === 'function') {
-					setTimeout(function () {
-						mapParentScene.scrollTo({ top: mapParentScene.scrollHeight, behavior: 'smooth' });
-					}, 120);
-				}
+				setTimeout(function () {
+					if (typeof mapScene.scrollTo === 'function') {
+						mapScene.scrollTo({ top: Math.max(0, cardsPanel.offsetTop - 96), behavior: 'smooth' });
+					}
+				}, 180);
 			}
 		}
 
