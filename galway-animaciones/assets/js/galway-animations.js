@@ -5,7 +5,9 @@
 (function () {
 	'use strict';
 
-	var LIGHT_SURFACE_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
+	var TOP_LIGHT_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
+	var BOTTOM_LIGHT_SELECTOR = '.gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
+	var LIGHT_SURFACE_SELECTOR = TOP_LIGHT_SELECTOR;
 	var syncGlobalChrome = null;
 
 	function isElementOnLightSurface(el) {
@@ -225,26 +227,35 @@
 				: y > 120;
 			var topLight = false;
 			var bottomLight = false;
+			var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+			var vw = window.innerWidth || document.documentElement.clientWidth || 0;
 
-			if (info && info.masterTrigger && info.activeSceneEl) {
-				var activeLight = isElementOnLightSurface(info.activeSceneEl);
-				topLight = activeLight;
-				bottomLight = activeLight;
-			} else {
-				var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-				var lightNodes = document.querySelectorAll(LIGHT_SURFACE_SELECTOR);
-				for (var i = 0; i < lightNodes.length; i++) {
-					var rect = lightNodes[i].getBoundingClientRect();
+			function hasZoneOverlap(selector, isTopZone) {
+				var nodes = document.querySelectorAll(selector);
+				for (var i = 0; i < nodes.length; i++) {
+					var rect = nodes[i].getBoundingClientRect();
 					if (rect.height <= 0 || rect.width <= 0) {
 						continue;
 					}
-					if (rect.top <= 68 && rect.bottom >= 16) {
-						topLight = true;
+					if (vw > 0 && (rect.left > vw * 0.65 || rect.right < vw * 0.35)) {
+						continue;
 					}
-					if (vh > 0 && rect.top <= vh - 12 && rect.bottom >= vh - 56) {
-						bottomLight = true;
+					if (isTopZone) {
+						if (rect.top <= 68 && rect.bottom >= 16) {
+							return true;
+						}
+					} else if (vh > 0 && rect.top <= vh - 36 && rect.bottom >= vh - 8) {
+						return true;
 					}
 				}
+				return false;
+			}
+
+			topLight = hasZoneOverlap(TOP_LIGHT_SELECTOR, true);
+			bottomLight = hasZoneOverlap(BOTTOM_LIGHT_SELECTOR, false);
+
+			if (!topLight && info && info.masterTrigger && info.activeSceneEl && isElementOnLightSurface(info.activeSceneEl)) {
+				topLight = true;
 			}
 
 			if (header) {
@@ -1860,7 +1871,7 @@
 			if (tp < 0.14) homeActiveIdx = 0;
 			else if (tp < 0.47) homeActiveIdx = 1;
 			else if (tp < 0.74) homeActiveIdx = 2;
-			else if (tp < 0.96) homeActiveIdx = 3;
+			else if (tp < 0.93) homeActiveIdx = 3;
 			else homeActiveIdx = 4;
 
 			if (homeActiveIdx !== lastHomeIdx) {
@@ -1911,13 +1922,16 @@
 			tl.to(allScenes[3], { yPercent: 0, ease: 'none', duration: 0.14 }, 0.64);
 		}
 
-		// 0.78 -> 0.88: Pausa limpia para leer Traveler Experiences
-		tl.to({}, { duration: 0.10 }, 0.78);
+		// 0.78 -> 0.85: Pausa limpia para leer Traveler Experiences
+		tl.to({}, { duration: 0.07 }, 0.78);
 
-		// 0.88 -> 1.00: Escena 5 (Footer) se monta encima de Traveler Experiences
+		// 0.85 -> 0.96: Escena 5 (Footer) se monta completamente sobre Traveler Experiences
 		if (footerEl) {
-			tl.to(footerEl, { yPercent: 0, ease: 'none', duration: 0.12 }, 0.88);
+			tl.to(footerEl, { yPercent: 0, ease: 'none', duration: 0.11 }, 0.85);
 		}
+
+		// 0.96 -> 1.00: Respiro final con Footer asentado al 100%
+		tl.to({}, { duration: 0.04 }, 0.96);
 
 		return state;
 	}
