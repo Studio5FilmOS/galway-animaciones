@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.30.0
+ * Version: 2.30.1
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.30.0' );
+define( 'GALWAY_ANIM_VERSION', '2.30.1' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
@@ -692,7 +692,7 @@ function galway_anim_render_quiz_in_widget( $content ) {
 add_filter( 'elementor/widget/render_content', 'galway_anim_render_quiz_in_widget', 10, 1 );
 
 /**
- * Procesa el envío AJAX del formulario completo [galway_trip_quiz] y lo envía a info@galway.com.ec.
+ * Procesa el envío AJAX del formulario completo [galway_trip_quiz] y lo envía a hello@galway.com.ec.
  */
 function galway_anim_handle_quiz_submit() {
 	check_ajax_referer( 'galway_quiz_nonce', 'nonce' );
@@ -811,10 +811,18 @@ function galway_anim_handle_quiz_submit() {
 	$subject = sprintf( '[Plan Your Trip] %s %s — %s', $first_name, $last_name, $fmt( $destinations ) );
 	$headers = array(
 		'Content-Type: text/html; charset=UTF-8',
+		'From: Galway Your Own Way <hello@galway.com.ec>',
 		'Reply-To: ' . trim( $first_name . ' ' . $last_name ) . ' <' . $email . '>',
 	);
 
-	wp_mail( $to, $subject, $html_body, $headers );
+	$sent = wp_mail( $to, $subject, $html_body, $headers );
+	if ( ! $sent ) {
+		wp_send_json_error(
+			array(
+				'message' => 'Could not send your enquiry right now. Please write directly to hello@galway.com.ec.',
+			)
+		);
+	}
 
 	wp_send_json_success(
 		array(
