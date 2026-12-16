@@ -1354,9 +1354,15 @@ body.has-gw-fixed-footer .elementor-element-37923d7e {
 }
 
 body.has-gw-fixed-footer [data-id="50944e60"] {
-	justify-content: center !important;
-	padding-top: 84px !important;
-	padding-bottom: 64px !important;
+	justify-content: flex-start !important;
+	padding-top: clamp(104px, 12vh, 134px) !important;
+	padding-bottom: 68px !important;
+	overflow-y: auto !important;
+}
+
+body.has-gw-fixed-footer [data-id="50944e60"] [data-id="15f47465"] {
+	margin-top: 0 !important;
+	margin-bottom: 14px !important;
 }
 
 body.has-gw-fixed-footer [data-id="14b72820"] {
@@ -2144,8 +2150,8 @@ body.has-gw-fixed-footer [data-id="50944e60"] [data-id="6cc5fba3"] {
 
 @media (min-width: 1025px) {
 	.gw-quiz-body {
-		max-height: calc(100vh - 385px);
-		min-height: 250px;
+		max-height: clamp(185px, calc(100vh - 440px), 340px);
+		min-height: 185px;
 		overflow-y: auto;
 		padding-right: 10px;
 		scrollbar-width: thin;
@@ -3765,7 +3771,14 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 	}
 
 	body.has-gw-fixed-footer [data-id="50944e60"] {
-		padding: 84px 16px 76px !important;
+		padding: 112px 18px 84px !important;
+		justify-content: flex-start !important;
+	}
+
+	body.has-gw-fixed-footer [data-id="50944e60"] [data-id="15f47465"] {
+		font-size: clamp(1.45rem, 6vw, 2rem) !important;
+		margin-top: 0 !important;
+		margin-bottom: 12px !important;
 	}
 
 	body.has-gw-fixed-footer [data-id="50944e60"] [data-id="6cc5fba3"] {
@@ -3796,7 +3809,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-map-scene,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-3eb7b65 {
 		min-height: auto !important;
-		padding: 84px 18px 80px !important;
+		padding: 84px 14px 92px !important;
 	}
 
 	/* Footer Contact Us + Our Partners apilado y con respiro para la barra inferior fija en todas las páginas */
@@ -3813,8 +3826,8 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		padding: 4rem 24px 6.5rem !important;
 	}
 
-	body.galway-anim-enabled:not(.elementor-editor-active) .gw-footer-scene > :not(.gw-partners-wrap):not(.g-7ea6678):not([data-id="8ff45c83"]),
-	body.galway-anim-enabled:not(.elementor-editor-active) .g-1a0a9f6 > :not(.gw-partners-wrap):not(.g-7ea6678):not([data-id="8ff45c83"]),
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-footer-scene > :not(.gw-partners-wrap):not(.g-7ea6678):not([data-id="8ff45c83"]):not([data-id="aadc193e"]):not([data-id="4f55c8e4"]):not([data-id="7856b866"]):not([data-id="b797dfc"]):not([data-id="c650d8ed"]):not([data-id="949401c9"]),
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-1a0a9f6 > :not(.gw-partners-wrap):not(.g-7ea6678):not([data-id="8ff45c83"]):not([data-id="aadc193e"]):not([data-id="4f55c8e4"]):not([data-id="7856b866"]):not([data-id="b797dfc"]):not([data-id="c650d8ed"]):not([data-id="949401c9"]),
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="26f39d69"],
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5c6c01d6"],
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3285a19d"],
@@ -3830,23 +3843,50 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-partners-wrap,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-7ea6678,
-	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="8ff45c83"] {
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="8ff45c83"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="aadc193e"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f55c8e4"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7856b866"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="b797dfc"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="c650d8ed"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="949401c9"] {
 		padding: 0 !important;
-		margin-bottom: 1.75rem !important;
+		margin: 0 0 1.75rem 0 !important;
+		width: 100% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-partners-row {
+		gap: 18px 24px !important;
+		justify-content: flex-start !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-partners-row img {
+		max-height: 46px !important;
+		width: auto !important;
+		object-fit: contain;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-footer-divider,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-54f6496,
-	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="51183987"] {
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="51183987"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="a8a489c"] {
 		border-left-width: 0 !important;
+		border-inline-start-width: 0 !important;
 		border-top: 1px solid rgba(11, 62, 94, 0.22) !important;
+		border-block-start: 1px solid rgba(11, 62, 94, 0.22) !important;
 		padding: 1.5rem 0 0 0 !important;
 		width: 100% !important;
 		flex: 0 0 auto !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="65d1320a"],
-	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3be91a4e"] {
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3be91a4e"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5e09fdac"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f4fa423"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5399230c"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5bd2b050"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7f7b6f6"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="54d508d0"] {
 		width: 100% !important;
 		justify-content: flex-start !important;
 		align-self: flex-start !important;
@@ -3858,9 +3898,18 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		max-height: 50vh;
 	}
 
+	.gw-island-hit {
+		stroke-width: 34px;
+	}
+
 	.gw-island-card img,
 	.g-5905f80 img {
 		height: 180px !important;
+	}
+
+	.gw-depth-nav {
+		right: 10px !important;
+		gap: 8px !important;
 	}
 }
 
