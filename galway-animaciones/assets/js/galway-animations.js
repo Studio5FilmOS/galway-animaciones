@@ -219,8 +219,10 @@
 			var y = (scrollEvt && typeof scrollEvt.scroll === 'number')
 				? scrollEvt.scroll
 				: (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0);
-			var scrolled = y > 24;
 			var info = typeof getStageInfo === 'function' ? getStageInfo() : null;
+			var scrolled = (info && info.masterTrigger && info.scenes && info.scenes.length)
+				? (info.activeSceneEl && info.activeSceneEl !== info.scenes[0]) || y > 220
+				: y > 120;
 			var topLight = false;
 			var bottomLight = false;
 

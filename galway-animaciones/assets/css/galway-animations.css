@@ -197,22 +197,52 @@ body.admin-bar .gw-global-header {
 }
 
 .gw-global-header.is-scrolled {
-	background-color: rgba(255, 255, 255, 0.14);
-	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(18, 52, 82, 0.12) 100%);
-	backdrop-filter: blur(22px) saturate(165%);
-	-webkit-backdrop-filter: blur(22px) saturate(165%);
-	border-bottom-color: rgba(255, 255, 255, 0.28);
-	box-shadow: 0 8px 30px rgba(2, 18, 34, 0.14);
-	padding: 10px 56px;
+	background-color: transparent;
+	background-image: linear-gradient(180deg, rgba(4, 18, 32, 0.18) 0%, rgba(4, 18, 32, 0.06) 65%, rgba(4, 18, 32, 0) 100%);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	border-bottom-color: transparent;
+	box-shadow: none;
+	padding: 12px 56px;
 }
 
 .gw-global-header.is-on-light {
-	background-color: rgba(8, 34, 56, 0.38);
-	background-image: linear-gradient(180deg, rgba(11, 62, 94, 0.42) 0%, rgba(6, 36, 62, 0.32) 100%);
-	backdrop-filter: blur(22px) saturate(160%);
-	-webkit-backdrop-filter: blur(22px) saturate(160%);
-	border-bottom-color: rgba(255, 255, 255, 0.22);
-	box-shadow: 0 8px 28px rgba(2, 18, 34, 0.18);
+	background-color: transparent;
+	background-image: linear-gradient(180deg, rgba(242, 239, 231, 0.62) 0%, rgba(242, 239, 231, 0.22) 65%, rgba(242, 239, 231, 0) 100%);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	border-bottom-color: transparent;
+	box-shadow: none;
+}
+
+.gw-global-header.is-on-light .gw-gh-brand,
+.gw-global-header.is-on-light .gw-gh-right {
+	filter: none;
+	color: #0B3E5E;
+}
+
+.gw-global-header.is-on-light .gw-gh-logo {
+	filter: brightness(0) saturate(100%) invert(19%) sepia(42%) saturate(1872%) hue-rotate(174deg) brightness(93%) contrast(94%);
+}
+
+.gw-global-header.is-on-light .gw-gh-logo-since,
+.gw-global-header.is-on-light .gw-gh-since,
+.gw-global-header.is-on-light .gw-gh-lang,
+.gw-global-header.is-on-light .gw-gh-menu-btn {
+	color: #0B3E5E !important;
+}
+
+.gw-global-header.is-on-light .gw-lang-btn {
+	color: rgba(11, 62, 94, 0.52) !important;
+}
+
+.gw-global-header.is-on-light .gw-lang-btn:hover,
+.gw-global-header.is-on-light .gw-lang-btn.is-active {
+	color: #0B3E5E !important;
+}
+
+.gw-global-header.is-on-light .gw-lang-sep {
+	color: rgba(11, 62, 94, 0.35);
 }
 
 .gw-gh-brand {
@@ -622,22 +652,37 @@ body {
 }
 
 .gw-global-footer-bar.is-scrolled {
-	padding: 8px 56px;
-	background-color: rgba(255, 255, 255, 0.14);
-	background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(18, 52, 82, 0.14) 100%);
-	backdrop-filter: blur(22px) saturate(165%);
-	-webkit-backdrop-filter: blur(22px) saturate(165%);
-	border-top-color: rgba(255, 255, 255, 0.26);
-	box-shadow: 0 -8px 30px rgba(2, 18, 34, 0.14);
+	padding: 9px 56px;
+	background-color: transparent;
+	background-image: linear-gradient(0deg, rgba(4, 18, 32, 0.18) 0%, rgba(4, 18, 32, 0.06) 65%, rgba(4, 18, 32, 0) 100%);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	border-top-color: transparent;
+	box-shadow: none;
 }
 
 .gw-global-footer-bar.is-on-light {
-	background-color: rgba(8, 34, 56, 0.38);
-	background-image: linear-gradient(180deg, rgba(6, 36, 62, 0.32) 0%, rgba(11, 62, 94, 0.42) 100%);
-	backdrop-filter: blur(22px) saturate(160%);
-	-webkit-backdrop-filter: blur(22px) saturate(160%);
-	border-top-color: rgba(255, 255, 255, 0.22);
-	box-shadow: 0 -8px 28px rgba(2, 18, 34, 0.18);
+	background-color: transparent;
+	background-image: linear-gradient(0deg, rgba(242, 239, 231, 0.62) 0%, rgba(242, 239, 231, 0.22) 65%, rgba(242, 239, 231, 0) 100%);
+	backdrop-filter: blur(3px);
+	-webkit-backdrop-filter: blur(3px);
+	border-top-color: transparent;
+	box-shadow: none;
+}
+
+.gw-global-footer-bar.is-on-light .gw-gfb-left {
+	filter: none;
+	color: #0B3E5E;
+}
+
+.gw-global-footer-bar.is-on-light .gw-gfb-logo {
+	filter: brightness(0) saturate(100%) invert(19%) sepia(42%) saturate(1872%) hue-rotate(174deg) brightness(93%) contrast(94%);
+}
+
+.gw-global-footer-bar.is-on-light .gw-gfb-logo-since,
+.gw-global-footer-bar.is-on-light .gw-gfb-slogan,
+.gw-global-footer-bar.is-on-light .gw-gfb-since {
+	color: #0B3E5E;
 }
 
 .gw-gfb-left {
