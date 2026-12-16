@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.26.0
+ * Version: 2.27.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.26.0' );
+define( 'GALWAY_ANIM_VERSION', '2.27.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
@@ -1013,17 +1013,46 @@ function galway_anim_render_audio_page() {
 }
 
 /**
- * Obtiene el HTML renderizado por Elementor para una plantilla global si está publicada.
+ * Pre-renderiza las plantillas globales antes de </head> para que Elementor compile y encole sus estilos V4.
+ */
+function galway_anim_prepare_templates() {
+	if ( is_admin() || galway_anim_is_elementor_editor() || is_singular( 'elementor_library' ) ) {
+		return;
+	}
+	foreach (
+		array(
+			absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) ),
+			absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) ),
+			absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) ),
+		) as $tpl_id
+	) {
+		if ( $tpl_id > 0 ) {
+			galway_anim_get_template_html( $tpl_id );
+		}
+	}
+}
+add_action( 'wp_enqueue_scripts', 'galway_anim_prepare_templates', 5 );
+
+/**
+ * Obtiene el HTML renderizado por Elementor para una plantilla global si está publicada (con caché por petición).
  */
 function galway_anim_get_template_html( $tpl_id ) {
+	static $cache = array();
 	$tpl_id = absint( $tpl_id );
+	if ( isset( $cache[ $tpl_id ] ) ) {
+		return $cache[ $tpl_id ];
+	}
 	if ( $tpl_id <= 0 || 'publish' !== get_post_status( $tpl_id ) ) {
+		$cache[ $tpl_id ] = '';
 		return '';
 	}
 	if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->frontend ) ) {
 		$html = \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $tpl_id, true );
-		return is_string( $html ) ? trim( $html ) : '';
+		wp_reset_postdata();
+		$cache[ $tpl_id ] = is_string( $html ) ? trim( $html ) : '';
+		return $cache[ $tpl_id ];
 	}
+	$cache[ $tpl_id ] = '';
 	return '';
 }
 

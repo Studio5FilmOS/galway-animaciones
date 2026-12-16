@@ -266,6 +266,32 @@
 				footerBar.classList.toggle('is-scrolled', scrolled);
 				footerBar.classList.toggle('is-on-light', bottomLight);
 			}
+
+			var scrollTopBtn = document.getElementById('ast-scroll-top') || document.querySelector('.ast-scroll-top-icon');
+			if (scrollTopBtn) {
+				var footerNodes = document.querySelectorAll('.gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="3407f475"]');
+				var showTopBtn = false;
+				for (var j = 0; j < footerNodes.length; j++) {
+					var fRect = footerNodes[j].getBoundingClientRect();
+					if (fRect.height <= 0 || fRect.width <= 0) {
+						continue;
+					}
+					if (vw > 0 && (fRect.left > vw * 0.65 || fRect.right < vw * 0.35)) {
+						continue;
+					}
+					if (vh > 0 && fRect.top <= vh * 0.72 && fRect.bottom >= vh * 0.25) {
+						showTopBtn = true;
+						break;
+					}
+				}
+				if (!showTopBtn && vh > 0) {
+					var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+					if (y > 300 && (y + vh) >= (docH - vh * 0.45)) {
+						showTopBtn = true;
+					}
+				}
+				scrollTopBtn.classList.toggle('gw-scroll-top-visible', showTopBtn);
+			}
 		}
 
 		syncGlobalChrome = syncHeaderState;
@@ -645,16 +671,42 @@
 			});
 		});
 
-		document.addEventListener('click', function (e) {
-			var topBtn = e.target && e.target.closest ? e.target.closest('#ast-scroll-top') : null;
-			if (!topBtn) return;
-			e.preventDefault();
-			e.stopPropagation();
+		function scrollBackToTop(e) {
+			if (e) {
+				e.preventDefault();
+				e.stopPropagation();
+				if (typeof e.stopImmediatePropagation === 'function') {
+					e.stopImmediatePropagation();
+				}
+			}
+			var startY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
 			if (lenis && typeof lenis.scrollTo === 'function') {
-				lenis.scrollTo(0, { duration: 1.3 });
+				if (typeof lenis.start === 'function') {
+					lenis.start();
+				}
+				lenis.scrollTo(0, { duration: 1.25, force: true, lock: false });
+				setTimeout(function () {
+					var curY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+					if (startY > 40 && Math.abs(curY - startY) < 8) {
+						window.scrollTo({ top: 0, behavior: 'smooth' });
+					}
+				}, 180);
 			} else {
 				window.scrollTo({ top: 0, behavior: 'smooth' });
 			}
+		}
+
+		document.addEventListener('click', function (e) {
+			var topBtn = e.target && e.target.closest ? e.target.closest('#ast-scroll-top, .ast-scroll-top-icon') : null;
+			if (!topBtn) return;
+			scrollBackToTop(e);
+		}, true);
+
+		document.addEventListener('keydown', function (e) {
+			if (e.key !== 'Enter' && e.key !== ' ') return;
+			var topBtn = e.target && e.target.closest ? e.target.closest('#ast-scroll-top, .ast-scroll-top-icon') : null;
+			if (!topBtn) return;
+			scrollBackToTop(e);
 		}, true);
 	}
 

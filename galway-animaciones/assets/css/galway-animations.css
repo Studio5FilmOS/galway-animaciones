@@ -137,8 +137,8 @@ html.lenis body {
 	}
 
 	body.admin-bar .gw-stage > .gw-footer-curtain {
-		height: calc(100vh - 32px) !important;
-		min-height: calc(100vh - 32px) !important;
+		height: 100% !important;
+		min-height: 100% !important;
 	}
 
 	.gw-stage > .gw-footer-curtain > [data-id="26f39d69"],
@@ -988,9 +988,11 @@ body.gw-menu-open .gw-global-footer-bar {
 
 .gw-global-menu.gw-is-template .gw-gm-tpl-stage {
 	display: flex !important;
+	flex-direction: row !important;
 	align-items: center !important;
 	justify-content: center !important;
 	gap: 0 !important;
+	width: auto !important;
 	max-width: 100% !important;
 	transition: gap 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
@@ -1094,8 +1096,11 @@ body.gw-menu-open .gw-global-footer-bar {
 	display: flex !important;
 	flex-direction: column !important;
 	align-items: center !important;
-	gap: 18px !important;
+	flex: 0 0 auto !important;
+	width: auto !important;
 	min-width: 300px !important;
+	max-width: min(92vw, 360px) !important;
+	gap: 18px !important;
 	padding: 34px 44px 42px !important;
 	border-radius: 26px !important;
 	background: rgba(6, 60, 99, 0.78) !important;
@@ -1363,10 +1368,30 @@ body.has-gw-fixed-footer .gw-stage > .gw-footer-curtain {
 body.has-gw-fixed-footer #ast-scroll-top {
 	bottom: 56px !important;
 	right: 24px !important;
-	z-index: 9300 !important;
+	z-index: 9450 !important;
 }
 
-/* Botón volver arriba (#ast-scroll-top) con el mismo estilo glassmorphism del footer */
+/* Botón volver arriba (#ast-scroll-top): visible solo al llegar a la última sección (Footer) */
+body.galway-anim-enabled #ast-scroll-top,
+body.galway-anim-enabled .ast-scroll-top-icon {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+	transform: translateY(12px) scale(0.92) !important;
+	cursor: pointer !important;
+}
+
+body.galway-anim-enabled #ast-scroll-top.gw-scroll-top-visible,
+body.galway-anim-enabled .ast-scroll-top-icon.gw-scroll-top-visible {
+	opacity: 1 !important;
+	visibility: visible !important;
+	pointer-events: auto !important;
+	transform: translateY(0) scale(1) !important;
+}
+
 #ast-scroll-top,
 .ast-scroll-top-icon {
 	background-color: rgba(6, 60, 99, 0.62) !important;
@@ -1379,10 +1404,7 @@ body.has-gw-fixed-footer #ast-scroll-top {
 	line-height: 40px !important;
 	color: #ffffff !important;
 	box-shadow: 0 8px 24px rgba(2, 18, 34, 0.28) !important;
-	display: inline-flex !important;
-	align-items: center !important;
-	justify-content: center !important;
-	transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease !important;
+	transition: opacity 0.35s ease, visibility 0.35s ease, background-color 0.3s ease, border-color 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease !important;
 }
 
 #ast-scroll-top:hover,
