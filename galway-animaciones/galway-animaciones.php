@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.22.0
+ * Version: 2.23.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,8 +12,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.22.0' );
+define( 'GALWAY_ANIM_VERSION', '2.23.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
+define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
+define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
+define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
 
 /**
  * Comprueba si estamos dentro del editor o vista previa de Elementor.
@@ -40,7 +43,32 @@ function galway_anim_is_elementor_editor() {
  * Encola estilos y scripts solo en el frontend público.
  */
 function galway_anim_enqueue_assets() {
-	if ( is_admin() || galway_anim_is_elementor_editor() ) {
+	if ( is_admin() ) {
+		return;
+	}
+
+	if ( galway_anim_is_elementor_editor() ) {
+		wp_enqueue_style(
+			'galway-editor-templates-css',
+			GALWAY_ANIM_URL . 'assets/css/galway-editor-templates.css',
+			array(),
+			GALWAY_ANIM_VERSION
+		);
+		$h_id = intval( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
+		$b_id = intval( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
+		$m_id = intval( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
+		$selectors = array();
+		foreach ( array( $h_id, $b_id, $m_id ) as $tid ) {
+			if ( $tid > 0 ) {
+				$selectors[] = 'body.elementor-editor-active .elementor-' . $tid;
+			}
+		}
+		if ( ! empty( $selectors ) ) {
+			wp_add_inline_style(
+				'galway-editor-templates-css',
+				implode( ', ', $selectors ) . ' { background: #063B59 !important; min-height: 100vh; padding: 36px 28px !important; box-sizing: border-box; }'
+			);
+		}
 		return;
 	}
 
@@ -116,7 +144,7 @@ add_action( 'wp_enqueue_scripts', 'galway_anim_enqueue_assets', 99 );
  * Agrega clase identificadora al body en el frontend.
  */
 function galway_anim_body_class( $classes ) {
-	if ( ! is_admin() && ! galway_anim_is_elementor_editor() ) {
+	if ( ! is_admin() && ! galway_anim_is_elementor_editor() && ! is_singular( 'elementor_library' ) ) {
 		$classes[] = 'galway-anim-enabled';
 		$classes[] = 'has-gw-fixed-footer';
 	}
@@ -836,6 +864,24 @@ function galway_anim_register_audio_settings() {
 			'default' => '',
 		)
 	);
+
+	foreach (
+		array(
+			'galway_tpl_header_id' => GALWAY_ANIM_TPL_HEADER_ID,
+			'galway_tpl_bottom_id' => GALWAY_ANIM_TPL_BOTTOM_ID,
+			'galway_tpl_menu_id'   => GALWAY_ANIM_TPL_MENU_ID,
+		) as $opt_key => $default_id
+	) {
+		register_setting(
+			'galway_anim_audios_group',
+			$opt_key,
+			array(
+				'type'              => 'integer',
+				'sanitize_callback' => 'absint',
+				'default'           => $default_id,
+			)
+		);
+	}
 }
 add_action( 'admin_init', 'galway_anim_register_audio_settings' );
 
@@ -866,6 +912,9 @@ function galway_anim_render_audio_page() {
 	$volume         = intval( get_option( 'galway_audio_volume', 45 ) );
 	$wetravel_url   = get_option( 'galway_wetravel_url', '' );
 	$wetravel_embed = get_option( 'galway_wetravel_embed', '' );
+	$tpl_header_id  = absint( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
+	$tpl_bottom_id  = absint( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
+	$tpl_menu_id    = absint( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
 	?>
 	<div class="wrap">
 		<h1>GALWAY · AUDIOS Y WETRAVEL</h1>
@@ -909,6 +958,20 @@ function galway_anim_render_audio_page() {
 						<p class="description">Pega aquí el código HTML/JS generado desde tu cuenta de WeTravel (<em>Business Settings &rarr; Reviews / Website Widgets</em>) para vincular el widget en vivo.</p>
 					</td>
 				</tr>
+				<tr>
+					<th scope="row">Plantillas Elementor Globales</th>
+					<td>
+						<p class="description" style="margin-bottom:8px;">IDs de las plantillas guardadas en <strong>Plantillas &rarr; Plantillas guardadas</strong> que se muestran en toda la web (0 = respaldo por defecto):</p>
+						<label>Header ID: <input type="number" min="0" name="galway_tpl_header_id" value="<?php echo esc_attr( $tpl_header_id ); ?>" class="small-text"></label>
+						<?php if ( $tpl_header_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_header_id . '&action=elementor' ) ); ?>">Editar Header</a><?php endif; ?>
+						&nbsp;&nbsp;
+						<label>Barra Inferior ID: <input type="number" min="0" name="galway_tpl_bottom_id" value="<?php echo esc_attr( $tpl_bottom_id ); ?>" class="small-text"></label>
+						<?php if ( $tpl_bottom_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_bottom_id . '&action=elementor' ) ); ?>">Editar Barra</a><?php endif; ?>
+						&nbsp;&nbsp;
+						<label>Menú Overlay ID: <input type="number" min="0" name="galway_tpl_menu_id" value="<?php echo esc_attr( $tpl_menu_id ); ?>" class="small-text"></label>
+						<?php if ( $tpl_menu_id > 0 ) : ?><a class="button button-small" target="_blank" href="<?php echo esc_url( admin_url( 'post.php?post=' . $tpl_menu_id . '&action=elementor' ) ); ?>">Editar Menú</a><?php endif; ?>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button( 'Guardar' ); ?>
 		</form>
@@ -935,12 +998,36 @@ function galway_anim_render_audio_page() {
 }
 
 /**
+ * Obtiene el HTML renderizado por Elementor para una plantilla global si está publicada.
+ */
+function galway_anim_get_template_html( $tpl_id ) {
+	$tpl_id = absint( $tpl_id );
+	if ( $tpl_id <= 0 || 'publish' !== get_post_status( $tpl_id ) ) {
+		return '';
+	}
+	if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->frontend ) ) {
+		$html = \Elementor\Plugin::$instance->frontend->get_builder_content_for_display( $tpl_id, true );
+		return is_string( $html ) ? trim( $html ) : '';
+	}
+	return '';
+}
+
+/**
  * Renderiza Header, Menú Sánduche Overlay (con HOME + página activa en bold) y Barra Footer Glassmorphism unificados en todo el frontend.
+ * Lee las plantillas editables de Elementor cuando existen y conserva respaldo automático.
  */
 function galway_anim_render_global_chrome() {
-	if ( is_admin() || galway_anim_is_elementor_editor() ) {
+	if ( is_admin() || galway_anim_is_elementor_editor() || is_singular( 'elementor_library' ) ) {
 		return;
 	}
+
+	$tpl_header_html = galway_anim_get_template_html( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
+	$tpl_bottom_html = galway_anim_get_template_html( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
+	$tpl_menu_html   = galway_anim_get_template_html( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
+
+	$tpl_header_html = galway_anim_get_template_html( get_option( 'galway_tpl_header_id', GALWAY_ANIM_TPL_HEADER_ID ) );
+	$tpl_bottom_html = galway_anim_get_template_html( get_option( 'galway_tpl_bottom_id', GALWAY_ANIM_TPL_BOTTOM_ID ) );
+	$tpl_menu_html   = galway_anim_get_template_html( get_option( 'galway_tpl_menu_id', GALWAY_ANIM_TPL_MENU_ID ) );
 
 	$req_path = '';
 	if ( isset( $_SERVER['REQUEST_URI'] ) ) {
@@ -967,7 +1054,6 @@ function galway_anim_render_global_chrome() {
 	$journeys_url    = 'https://www.galway.com.ec/journeys/';
 	$islands_url     = 'https://www.galway.com.ec/the-islands/';
 	$mainland_url    = 'https://www.galway.com.ec/mainland-ecuador/';
-	$plan_url        = 'https://www.galway.com.ec/plan-your-trip/';
 	$about_url       = 'https://www.galway.com.ec/about-us/';
 	$header_logo_url = GALWAY_ANIM_URL . 'assets/img/gw-iso-blanco.png';
 	$logo_url        = 'https://www.galway.com.ec/wp-content/uploads/2026/11/gw-logo-blanco.png';
@@ -1006,7 +1092,13 @@ function galway_anim_render_global_chrome() {
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/about-us-fondo.webp', 'en' => 'SINCE 2006', 'es' => 'DESDE 2006', 'url' => $about_url ),
 		),
 	);
-	?>
+
+	if ( '' !== $tpl_header_html ) :
+		?>
+		<header class="gw-global-header gw-is-template" role="banner">
+			<?php echo $tpl_header_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</header>
+	<?php else : ?>
 	<header class="gw-global-header" role="banner">
 		<a class="gw-gh-brand" href="<?php echo esc_url( $home_url ); ?>">
 			<span class="gw-gh-logo-stack">
@@ -1030,7 +1122,13 @@ function galway_anim_render_global_chrome() {
 			</button>
 		</div>
 	</header>
+	<?php endif; ?>
 
+	<?php if ( '' !== $tpl_menu_html ) : ?>
+		<div class="gw-global-menu gw-is-template notranslate" translate="no" aria-hidden="true">
+			<?php echo $tpl_menu_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</div>
+	<?php else : ?>
 	<div class="gw-global-menu notranslate" translate="no" aria-hidden="true">
 		<div class="gw-gm-stage">
 			<div class="gw-gm-preview-wrap" aria-hidden="true">
@@ -1066,7 +1164,13 @@ function galway_anim_render_global_chrome() {
 		</nav>
 		</div>
 	</div>
+	<?php endif; ?>
 
+	<?php if ( '' !== $tpl_bottom_html ) : ?>
+		<div class="gw-global-footer-bar gw-is-template" role="contentinfo">
+			<?php echo $tpl_bottom_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+		</div>
+	<?php else : ?>
 	<div class="gw-global-footer-bar" role="contentinfo">
 		<a class="gw-gfb-left" href="<?php echo esc_url( $home_url ); ?>">
 			<span class="gw-gfb-logo-stack">
@@ -1076,6 +1180,7 @@ function galway_anim_render_global_chrome() {
 			<span class="gw-gfb-slogan">GALÁPAGOS, YOUR OWN WAY.</span>
 		</a>
 	</div>
+	<?php endif; ?>
 	<div id="gw_google_translate_el" class="gw-gt-hidden" aria-hidden="true"></div>
 	<?php
 }

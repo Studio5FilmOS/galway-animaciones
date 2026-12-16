@@ -271,14 +271,46 @@
 		}
 	}
 
+	function resolveNavKey(rawKey, href, labelText) {
+		if (rawKey) {
+			return rawKey;
+		}
+		var h = (href || '').toLowerCase();
+		var t = (labelText || '').trim().toUpperCase();
+		if (h.indexOf('journeys') !== -1 || t === 'JOURNEYS' || t === 'VIAJES') return 'journeys';
+		if (h.indexOf('islands') !== -1 || t === 'THE ISLANDS' || t === 'LAS ISLAS') return 'the-islands';
+		if (h.indexOf('mainland') !== -1 || t === 'MAINLAND ECUADOR' || t === 'ECUADOR CONTINENTAL') return 'mainland-ecuador';
+		if (h.indexOf('about-us') !== -1 || t === 'ABOUT US' || t === 'NOSOTROS') return 'about-us';
+		if (h.indexOf('home-2') !== -1 || t === 'HOME' || t === 'INICIO' || /\/\/[^/]+\/?$/.test(h) || /\/home\/?$/.test(h)) return 'home';
+		if (h) {
+			try {
+				var u = new URL(href, window.location.origin);
+				var seg = u.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+				if (seg) return seg;
+			} catch (e) {}
+		}
+		return t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+	}
+
 	/**
 	 * Selector de idioma EN | ES automático con Google Translate invisible (sin barra superior).
 	 */
 	function initLanguageSwitcher() {
-		var switcher = document.querySelector('.gw-gh-lang');
-		if (!switcher) {
+		var switcher = document.querySelector('.gw-gh-lang') || document.querySelector('.gw-global-header');
+		var buttons = document.querySelectorAll('.gw-gh-lang .gw-lang-btn, .gw-global-header .g-fe6727f, .gw-global-header .g-6ed4dc0');
+		if (!switcher || !buttons.length) {
 			return;
 		}
+
+		buttons.forEach(function (btn) {
+			if (!btn.getAttribute('data-gw-lang')) {
+				if (btn.classList.contains('g-fe6727f') || /^\s*en\s*$/i.test(btn.textContent || '')) {
+					btn.setAttribute('data-gw-lang', 'en');
+				} else if (btn.classList.contains('g-6ed4dc0') || /^\s*es\s*$/i.test(btn.textContent || '')) {
+					btn.setAttribute('data-gw-lang', 'es');
+				}
+			}
+		});
 
 		// Proteger textos de marca y nombres propios contra traducción automática
 		var noTransSelectors = '[data-id="51333e66"], [data-id="94ff9fd"], [data-id="40c85c2"], [data-id="78e51505"], [data-id="fd80fb1"], [data-id="3353134a"], [data-id="324d5b5a"], [data-id="54c519cc"], [data-id="6b8178d1"]';
@@ -287,7 +319,6 @@
 			el.setAttribute('translate', 'no');
 		});
 
-		var buttons = switcher.querySelectorAll('.gw-lang-btn');
 		var gtLoaded = false;
 
 		var navDict = {
@@ -297,19 +328,26 @@
 			'mainland-ecuador': { en: 'MAINLAND ECUADOR', es: 'ECUADOR CONTINENTAL' },
 			'about-us': { en: 'ABOUT US', es: 'NOSOTROS' }
 		};
-		var cardDict = [
-			{ en: 'ON-BOARD', es: 'A BORDO' },
-			{ en: 'ISLAND<br>HOPPING', es: 'ISLAND<br>HOPPING' },
-			{ en: 'DIVING', es: 'BUCEO' },
-			{ en: 'EDUCATION', es: 'EDUCACIÓN' }
-		];
+		var cardLabelMap = {
+			'EXPLORE': 'EXPLORA',
+			'DISCOVER': 'DESCUBRE',
+			'LEARN': 'APRENDE',
+			'ON-BOARD': 'A BORDO',
+			'ISLAND HOPPING': 'ISLAND<br>HOPPING',
+			'DIVING': 'BUCEO',
+			'EDUCATION': 'EDUCACIÓN',
+			'VOLCANIC ORIGIN': 'ORIGEN VOLCÁNICO',
+			'ISLAND EXPLORER': 'EXPLORAR ISLAS',
+			'OUR TEAM': 'NUESTRO EQUIPO',
+			'SINCE 2006': 'DESDE 2006'
+		};
 
 		function protectMenuDom() {
 			var menuEl = document.querySelector('.gw-global-menu');
 			if (menuEl) {
 				menuEl.classList.add('notranslate');
 				menuEl.setAttribute('translate', 'no');
-				menuEl.querySelectorAll('.gw-gm-link, .gw-gm-card-title').forEach(function (el) {
+				menuEl.querySelectorAll('.gw-gm-link, .gw-gm-card-title, .g-a462ad2, .g-b317ca5 a, .g-5b90236 p').forEach(function (el) {
 					el.classList.add('notranslate');
 					el.setAttribute('translate', 'no');
 				});
@@ -320,22 +358,38 @@
 			protectMenuDom();
 			var keyLang = lang === 'es' ? 'es' : 'en';
 
-			document.querySelectorAll('.gw-global-menu .gw-gm-link').forEach(function (el) {
-				var key = el.getAttribute('data-gw-nav') || '';
+			document.querySelectorAll('.gw-global-menu .gw-gm-link, .gw-global-menu .g-a462ad2, .gw-global-menu .g-b317ca5 a').forEach(function (el) {
+				var textTarget = el.querySelector('span') || el;
+				if (!el.dataset.gwOrigLabel) {
+					el.dataset.gwOrigLabel = (el.getAttribute('data-label-en') || textTarget.textContent || '').trim();
+				}
+				var key = resolveNavKey(el.getAttribute('data-gw-nav'), el.getAttribute('href'), el.dataset.gwOrigLabel);
 				var attrVal = el.getAttribute('data-label-' + keyLang);
 				var dictVal = navDict[key] ? navDict[key][keyLang] : '';
-				var nextText = dictVal || attrVal;
+				var nextText = keyLang === 'en' ? (attrVal || el.dataset.gwOrigLabel || dictVal) : (dictVal || attrVal || el.dataset.gwOrigLabel);
 				if (nextText) {
-					el.textContent = nextText;
+					textTarget.textContent = nextText;
 				}
 			});
 
-			document.querySelectorAll('.gw-global-menu .gw-gm-card-title').forEach(function (el, idx) {
+			document.querySelectorAll('.gw-global-menu .gw-gm-card-title, .gw-global-menu .g-5b90236 p').forEach(function (el) {
+				if (!el.dataset.gwOrigHtml) {
+					el.dataset.gwOrigHtml = el.innerHTML;
+				}
 				var attrVal = el.getAttribute('data-label-' + keyLang);
-				var dictVal = cardDict[idx] ? cardDict[idx][keyLang] : '';
-				var nextHtml = attrVal || dictVal;
-				if (nextHtml) {
-					el.innerHTML = nextHtml;
+				if (attrVal) {
+					el.innerHTML = attrVal;
+					return;
+				}
+				var plainEn = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+				if (!el.dataset.gwOrigPlain) {
+					el.dataset.gwOrigPlain = plainEn;
+				}
+				var mapEs = cardLabelMap[el.dataset.gwOrigPlain];
+				if (keyLang === 'es' && mapEs) {
+					el.innerHTML = mapEs;
+				} else {
+					el.innerHTML = el.dataset.gwOrigHtml;
 				}
 			});
 		}
@@ -462,7 +516,7 @@
 			});
 		}
 
-		document.querySelectorAll('.gw-menu-toggle, .g-22674b6').forEach(function (btn) {
+		document.querySelectorAll('.gw-menu-toggle, .g-22674b6, .g-6f61ae0').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				applyMenuLabels(getCurrentLang());
 			});
@@ -480,7 +534,8 @@
 		}
 
 		buttons.forEach(function (btn) {
-			btn.addEventListener('click', function () {
+			btn.addEventListener('click', function (e) {
+				e.preventDefault();
 				var targetLang = btn.getAttribute('data-gw-lang');
 				if (!targetLang) return;
 
@@ -597,9 +652,8 @@
 	 */
 	function initMenuOverlay(lenis) {
 		var overlay = document.querySelector('.gw-global-menu') || document.querySelector('.gw-menu-overlay, .g-e1203d2');
-		var toggles = document.querySelectorAll('.gw-menu-toggle, .g-22674b6');
-		var closeBtns = document.querySelectorAll('.gw-menu-close, .g-9e390e4');
-		var journeysTrigger = overlay ? overlay.querySelector('.gw-journeys-trigger, .g-be34468') : null;
+		var toggles = document.querySelectorAll('.gw-menu-toggle, .g-22674b6, .g-6f61ae0');
+		var closeBtns = document.querySelectorAll('.gw-menu-close, .g-9e390e4, .g-6a38baf');
 
 		if (!overlay || !toggles.length) {
 			return;
@@ -622,11 +676,31 @@
 			activeKey = 'home';
 		}
 
-		var navLinks = overlay.querySelectorAll('.gw-gm-link');
-		var previewPanels = overlay.querySelectorAll('.gw-gm-cards[data-gw-preview]');
-		var menuStage = overlay.querySelector('.gw-gm-stage');
-		var previewWrap = overlay.querySelector('.gw-gm-preview-wrap');
+		var navLinks = overlay.querySelectorAll('.gw-gm-link, .g-a462ad2, .g-b317ca5 a');
+		var previewPanels = overlay.querySelectorAll('.gw-gm-cards, .g-2d36255');
+		var previewWrap = overlay.querySelector('.gw-gm-preview-wrap, .g-37ac029');
+		var menuStage = overlay.querySelector('.gw-gm-stage') || (previewWrap ? previewWrap.parentElement : null);
+		if (menuStage && overlay.classList.contains('gw-is-template')) {
+			menuStage.classList.add('gw-gm-tpl-stage');
+		}
 		var previewHideTimer = null;
+
+		previewPanels.forEach(function (panel, idx) {
+			var cards = panel.querySelectorAll('.gw-gm-card, .g-5b90236');
+			panel.setAttribute('data-count', String(cards.length || 1));
+			if (!panel.getAttribute('data-gw-preview')) {
+				var firstLink = panel.querySelector('a[href]');
+				var fallbackNav = navLinks[idx];
+				var key = resolveNavKey(
+					'',
+					firstLink ? firstLink.getAttribute('href') : (fallbackNav ? fallbackNav.getAttribute('href') : ''),
+					fallbackNav ? fallbackNav.textContent : ''
+				);
+				if (key) {
+					panel.setAttribute('data-gw-preview', key);
+				}
+			}
+		});
 
 		function clearPreview() {
 			overlay.classList.remove('is-preview-open', 'journeys-active');
@@ -662,7 +736,8 @@
 		}
 
 		navLinks.forEach(function (link) {
-			var navKey = link.getAttribute('data-gw-nav') || '';
+			var navKey = resolveNavKey(link.getAttribute('data-gw-nav'), link.getAttribute('href'), link.textContent);
+			link.setAttribute('data-gw-nav', navKey);
 			link.classList.toggle('is-active', !!activeKey && navKey === activeKey);
 			if (link.getAttribute('href') === '#') {
 				link.addEventListener('click', function (e) {

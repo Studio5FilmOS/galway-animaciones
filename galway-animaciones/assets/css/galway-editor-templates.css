@@ -1,0 +1,38 @@
+/* Estilos de previsualización cómoda dentro del Editor de Elementor para las plantillas globales */
+body.elementor-editor-active .elementor-782,
+body.elementor-editor-active .elementor-784,
+body.elementor-editor-active .elementor-786 {
+	background: #063B59 !important;
+	min-height: 100vh;
+	padding: 36px 28px !important;
+	box-sizing: border-box;
+}
+
+body.elementor-editor-active .elementor-782 .g-035650e img,
+body.elementor-editor-active .elementor-784 .g-035650e img {
+	height: 26px;
+	width: auto;
+	display: block;
+}
+
+body.elementor-editor-active .elementor-786 .g-37ac029 {
+	display: flex !important;
+	flex-direction: column !important;
+	gap: 18px !important;
+}
+
+body.elementor-editor-active .elementor-786 .g-5b90236 img {
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: 12px;
+	display: block;
+}
+
+body.elementor-editor-active .elementor-786 .g-5b90236 p {
+	margin: 6px 0 0;
+	text-align: center;
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	color: #0B3E5E;
+}
