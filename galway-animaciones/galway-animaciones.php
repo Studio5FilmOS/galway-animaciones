@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.20.0
+ * Version: 2.21.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.20.0' );
+define( 'GALWAY_ANIM_VERSION', '2.21.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 
 /**
@@ -105,6 +105,8 @@ function galway_anim_enqueue_assets() {
 			'audioVolume'     => max( 0, min( 1, intval( get_option( 'galway_audio_volume', 45 ) ) / 100 ) ),
 			'islandsSvgUrl'   => esc_url( GALWAY_ANIM_URL . 'assets/img/galapagos-islands-map.svg?ver=' . GALWAY_ANIM_VERSION ),
 			'islandsMapSvg'   => $islands_map_svg,
+			'wetravelUrl'     => esc_url( get_option( 'galway_wetravel_url', '' ) ),
+			'wetravelEmbed'   => (string) get_option( 'galway_wetravel_embed', '' ),
 		)
 	);
 }
@@ -762,7 +764,7 @@ function galway_anim_handle_quiz_submit() {
 	}
 	$html_body .= '</table></div></body></html>';
 
-	$to      = 'info@galway.com.ec';
+	$to      = 'hello@galway.com.ec';
 	$subject = sprintf( '[Plan Your Trip] %s %s — %s', $first_name, $last_name, $fmt( $destinations ) );
 	$headers = array(
 		'Content-Type: text/html; charset=UTF-8',
@@ -815,13 +817,32 @@ function galway_anim_register_audio_settings() {
 			'default'           => 45,
 		)
 	);
+
+	register_setting(
+		'galway_anim_audios_group',
+		'galway_wetravel_url',
+		array(
+			'type'              => 'string',
+			'sanitize_callback' => 'esc_url_raw',
+			'default'           => '',
+		)
+	);
+
+	register_setting(
+		'galway_anim_audios_group',
+		'galway_wetravel_embed',
+		array(
+			'type'    => 'string',
+			'default' => '',
+		)
+	);
 }
 add_action( 'admin_init', 'galway_anim_register_audio_settings' );
 
 function galway_anim_add_audio_menu() {
 	add_options_page(
-		'AUDIOS',
-		'Galway Audios',
+		'Galway Ajustes',
+		'Galway Audios y WeTravel',
 		'manage_options',
 		'galway-audios',
 		'galway_anim_render_audio_page'
@@ -840,17 +861,19 @@ function galway_anim_render_audio_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	$superficie = get_option( 'galway_audio_superficie', '' );
-	$submarino  = get_option( 'galway_audio_submarino', '' );
-	$volume     = intval( get_option( 'galway_audio_volume', 45 ) );
+	$superficie     = get_option( 'galway_audio_superficie', '' );
+	$submarino      = get_option( 'galway_audio_submarino', '' );
+	$volume         = intval( get_option( 'galway_audio_volume', 45 ) );
+	$wetravel_url   = get_option( 'galway_wetravel_url', '' );
+	$wetravel_embed = get_option( 'galway_wetravel_embed', '' );
 	?>
 	<div class="wrap">
-		<h1>AUDIOS</h1>
+		<h1>GALWAY · AUDIOS Y WETRAVEL</h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'galway_anim_audios_group' ); ?>
 			<table class="form-table" role="presentation">
 				<tr>
-					<th scope="row"><label for="galway_audio_superficie">Superficie</label></th>
+					<th scope="row"><label for="galway_audio_superficie">Audio Superficie</label></th>
 					<td>
 						<input type="url" id="galway_audio_superficie" name="galway_audio_superficie" value="<?php echo esc_attr( $superficie ); ?>" class="regular-text">
 						<button type="button" class="button gw-pick-audio" data-target="galway_audio_superficie">Elegir MP3</button>
@@ -858,7 +881,7 @@ function galway_anim_render_audio_page() {
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><label for="galway_audio_submarino">Submarino</label></th>
+					<th scope="row"><label for="galway_audio_submarino">Audio Submarino</label></th>
 					<td>
 						<input type="url" id="galway_audio_submarino" name="galway_audio_submarino" value="<?php echo esc_attr( $submarino ); ?>" class="regular-text">
 						<button type="button" class="button gw-pick-audio" data-target="galway_audio_submarino">Elegir MP3</button>
@@ -870,6 +893,20 @@ function galway_anim_render_audio_page() {
 					<td>
 						<input type="range" id="galway_audio_volume" name="galway_audio_volume" min="0" max="100" value="<?php echo esc_attr( $volume ); ?>" oninput="document.getElementById('gw_vol_label').textContent = this.value + '%';">
 						<span id="gw_vol_label"><?php echo esc_html( $volume ); ?>%</span>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="galway_wetravel_url">URL Reseñas WeTravel</label></th>
+					<td>
+						<input type="url" id="galway_wetravel_url" name="galway_wetravel_url" value="<?php echo esc_attr( $wetravel_url ); ?>" class="regular-text" placeholder="https://www.wetravel.com/users/...">
+						<p class="description">Enlace directo a tu perfil/reseñas verificadas de WeTravel para el botón <strong>READ ALL REVIEWS</strong>.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="galway_wetravel_embed">Código Widget WeTravel</label></th>
+					<td>
+						<textarea id="galway_wetravel_embed" name="galway_wetravel_embed" rows="4" class="large-text code" placeholder="&lt;div id=&quot;wetravel-reviews-widget&quot;&gt;&lt;/div&gt;&lt;script src=&quot;...&quot;&gt;&lt;/script&gt;"><?php echo esc_textarea( $wetravel_embed ); ?></textarea>
+						<p class="description">Pega aquí el código HTML/JS generado desde tu cuenta de WeTravel (<em>Business Settings &rarr; Reviews / Website Widgets</em>) para vincular el widget en vivo.</p>
 					</td>
 				</tr>
 			</table>
@@ -939,14 +976,13 @@ function galway_anim_render_global_chrome() {
 		array( 'key' => 'home', 'label_en' => 'HOME', 'label_es' => 'INICIO', 'url' => $home_url, 'class' => '' ),
 		array( 'key' => 'journeys', 'label_en' => 'JOURNEYS', 'label_es' => 'VIAJES', 'url' => $journeys_url, 'class' => 'gw-journeys-trigger' ),
 		array( 'key' => 'the-islands', 'label_en' => 'THE ISLANDS', 'label_es' => 'LAS ISLAS', 'url' => $islands_url, 'class' => '' ),
-		array( 'key' => 'community', 'label_en' => 'COMMUNITY', 'label_es' => 'COMUNIDAD', 'url' => '#', 'class' => '' ),
 		array( 'key' => 'mainland-ecuador', 'label_en' => 'MAINLAND ECUADOR', 'label_es' => 'ECUADOR CONTINENTAL', 'url' => $mainland_url, 'class' => '' ),
 		array( 'key' => 'about-us', 'label_en' => 'ABOUT US', 'label_es' => 'NOSOTROS', 'url' => $about_url, 'class' => '' ),
 	);
 
 	$menu_previews = array(
 		'home' => array(
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/explorer.webp', 'en' => 'EXPLORE', 'es' => 'EXPLORA', 'url' => $home_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/explore-new.webp', 'en' => 'EXPLORE', 'es' => 'EXPLORA', 'url' => $home_url ),
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/discover.webp', 'en' => 'DISCOVER', 'es' => 'DESCUBRE', 'url' => $home_url ),
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/learn.webp', 'en' => 'LEARN', 'es' => 'APRENDE', 'url' => $home_url ),
 		),
@@ -959,9 +995,6 @@ function galway_anim_render_global_chrome() {
 		'the-islands' => array(
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-volcano-magma.webp', 'en' => 'VOLCANIC ORIGIN', 'es' => 'ORIGEN VOLCÁNICO', 'url' => $islands_url ),
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-hero.webp', 'en' => 'ISLAND EXPLORER', 'es' => 'EXPLORAR ISLAS', 'url' => $islands_url ),
-		),
-		'community' => array(
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp', 'en' => 'CONSERVATION', 'es' => 'CONSERVACIÓN', 'url' => '#' ),
 		),
 		'mainland-ecuador' => array(
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-quito.webp', 'en' => 'QUITO', 'es' => 'QUITO', 'url' => $mainland_url ),
@@ -976,8 +1009,11 @@ function galway_anim_render_global_chrome() {
 	?>
 	<header class="gw-global-header" role="banner">
 		<a class="gw-gh-brand" href="<?php echo esc_url( $home_url ); ?>">
-			<img src="<?php echo esc_url( $header_logo_url ); ?>" alt="Galapagos Your Own Way" class="gw-gh-logo">
-			<span class="gw-gh-since notranslate" translate="no">GALÁPAGOS YOUR OWN WAY SINCE 2006</span>
+			<span class="gw-gh-logo-stack">
+				<img src="<?php echo esc_url( $header_logo_url ); ?>" alt="Galapagos Your Own Way" class="gw-gh-logo">
+				<span class="gw-gh-logo-since notranslate" translate="no">SINCE 2006</span>
+			</span>
+			<span class="gw-gh-since notranslate" translate="no">GALÁPAGOS YOUR OWN WAY</span>
 		</a>
 		<div class="gw-gh-right">
 			<div class="gw-gh-lang notranslate" translate="no" role="group" aria-label="Idioma">
@@ -1033,10 +1069,12 @@ function galway_anim_render_global_chrome() {
 
 	<div class="gw-global-footer-bar" role="contentinfo">
 		<a class="gw-gfb-left" href="<?php echo esc_url( $home_url ); ?>">
-			<img src="<?php echo esc_url( $logo_url ); ?>" alt="GW" class="gw-gfb-logo">
+			<span class="gw-gfb-logo-stack">
+				<img src="<?php echo esc_url( $logo_url ); ?>" alt="GW" class="gw-gfb-logo">
+				<span class="gw-gfb-logo-since notranslate" translate="no">SINCE 2006</span>
+			</span>
 			<span class="gw-gfb-slogan">GALÁPAGOS, YOUR OWN WAY.</span>
 		</a>
-		<span class="gw-gfb-since notranslate" translate="no">SINCE 2006</span>
 	</div>
 	<div id="gw_google_translate_el" class="gw-gt-hidden" aria-hidden="true"></div>
 	<?php

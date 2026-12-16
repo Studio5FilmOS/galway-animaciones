@@ -5,6 +5,19 @@
 (function () {
 	'use strict';
 
+	var LIGHT_SURFACE_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
+	var syncGlobalChrome = null;
+
+	function isElementOnLightSurface(el) {
+		if (!el || typeof el.matches !== 'function') {
+			return false;
+		}
+		if (el.matches(LIGHT_SURFACE_SELECTOR)) {
+			return true;
+		}
+		return !!(el.querySelector && el.querySelector('.gw-mainland-light'));
+	}
+
 	function isElementorEditor() {
 		return (
 			document.body.classList.contains('elementor-editor-active') ||
@@ -75,10 +88,12 @@
 			gsap.registerPlugin(ScrollTrigger);
 		}
 
-		var stageInfo = { scenes: [], desktopOffsets: null, masterTrigger: null, setDotCallback: null, setOceanAudioCallback: null, scrollToScene: null };
+		var stageInfo = { scenes: [], desktopOffsets: null, masterTrigger: null, activeSceneEl: null, setDotCallback: null, setOceanAudioCallback: null, scrollToScene: null };
 
-		// 1b. Header fijo global con glassmorphism al hacer scroll
-		initFixedHeader(lenis);
+		// 1b. Header y barra inferior global con cristal traslúcido al hacer scroll
+		initFixedHeader(lenis, function () {
+			return stageInfo;
+		});
 
 		// 1c. Selector de idioma EN | ES automático con Google Translate invisible
 		initLanguageSwitcher();
@@ -86,7 +101,7 @@
 		// 1d. Contact Us clicable (WhatsApp, Email, Maps) + botón subir al inicio suave
 		initInteractiveContacts(lenis);
 
-		// 2. Menú Sánduche Overlay + Panel de 4 tarjetas (JOURNEYS)
+		// 2. Menú Sánduche Overlay + Panel de vista previa
 		initMenuOverlay(lenis);
 
 		// 3. Envío AJAX del formulario [galway_trip_quiz]
@@ -101,6 +116,9 @@
 		// 3d. Garantizar atributos playsinline/muted y desbloqueo de reproducción móvil
 		initMobileVideoUnlock();
 
+		// 3e. Vincular widget o enlace verificado de WeTravel en Traveler Experiences
+		initWeTravelWidget();
+
 		if (reducedMotion || typeof gsap === 'undefined') {
 			return;
 		}
@@ -113,17 +131,87 @@
 
 		// 6. Indicador lateral de escenas
 		initDepthNavigation(lenis, stageInfo);
+		if (typeof syncGlobalChrome === 'function') {
+			syncGlobalChrome();
+		}
 
 		// 7. Audio ambiental (Superficie / Submarino) con crossfade suave
 		initAmbientAudio(stageInfo);
 	});
 
 	/**
-	 * Sincroniza el Header global unificado con efecto glassmorphism al hacer scroll.
+	 * Hidrata Traveler Experiences con la URL y/o widget oficial de WeTravel configurado en WordPress.
 	 */
-	function initFixedHeader(lenis) {
+	function initWeTravelWidget() {
+		if (typeof galwayAnimConfig === 'undefined') {
+			return;
+		}
+		var section = document.querySelector('[data-id="29d2969a"]');
+		if (!section) {
+			return;
+		}
+
+		var wetravelUrl = (galwayAnimConfig.wetravelUrl || '').trim();
+		if (wetravelUrl) {
+			var readAllWrap = section.querySelector('[data-id="541962de"]');
+			var readAllAnchor = readAllWrap ? (readAllWrap.tagName === 'A' ? readAllWrap : readAllWrap.querySelector('a')) : null;
+			if (readAllAnchor) {
+				readAllAnchor.setAttribute('href', wetravelUrl);
+				readAllAnchor.setAttribute('target', '_blank');
+				readAllAnchor.setAttribute('rel', 'noopener noreferrer');
+			}
+		}
+
+		var embedHtml = (galwayAnimConfig.wetravelEmbed || '').trim();
+		if (!embedHtml) {
+			return;
+		}
+		if (section.querySelector('.gw-wetravel-widget-wrap')) {
+			return;
+		}
+
+		var container = section.querySelector('.e-con-inner') || section;
+		var wrap = document.createElement('div');
+		wrap.className = 'gw-wetravel-widget-wrap notranslate';
+		wrap.setAttribute('translate', 'no');
+		wrap.innerHTML = embedHtml;
+
+		// Ejecutar scripts embebidos si el snippet de WeTravel incluye <script>
+		var scripts = Array.prototype.slice.call(wrap.querySelectorAll('script'));
+		scripts.forEach(function (oldScript) {
+			var newScript = document.createElement('script');
+			Array.prototype.forEach.call(oldScript.attributes, function (attr) {
+				newScript.setAttribute(attr.name, attr.value);
+			});
+			if (oldScript.textContent) {
+				newScript.textContent = oldScript.textContent;
+			}
+			oldScript.parentNode.replaceChild(newScript, oldScript);
+		});
+
+		var ctaAnchorNode = container.querySelector('[data-id="541962de"]');
+		if (ctaAnchorNode && ctaAnchorNode.parentNode === container) {
+			container.insertBefore(wrap, ctaAnchorNode);
+		} else {
+			container.appendChild(wrap);
+		}
+
+		// Ocultar tarjetas estáticas de respaldo cuando el cliente haya pegado un widget HTML/JS real
+		if (/<(iframe|script|div|blockquote)/i.test(embedHtml)) {
+			var mockCards = section.querySelector('[data-id="1828abff"]');
+			if (mockCards) {
+				mockCards.style.display = 'none';
+			}
+		}
+	}
+
+	/**
+	 * Sincroniza el Header y Footer Bar globales con efecto cristal traslúcido al hacer scroll.
+	 */
+	function initFixedHeader(lenis, getStageInfo) {
 		var header = document.querySelector('.gw-global-header');
-		if (!header) {
+		var footerBar = document.querySelector('.gw-global-footer-bar');
+		if (!header && !footerBar) {
 			return;
 		}
 
@@ -131,11 +219,48 @@
 			var y = (scrollEvt && typeof scrollEvt.scroll === 'number')
 				? scrollEvt.scroll
 				: (window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0);
-			header.classList.toggle('is-scrolled', y > 24);
+			var scrolled = y > 24;
+			var info = typeof getStageInfo === 'function' ? getStageInfo() : null;
+			var topLight = false;
+			var bottomLight = false;
+
+			if (info && info.masterTrigger && info.activeSceneEl) {
+				var activeLight = isElementOnLightSurface(info.activeSceneEl);
+				topLight = activeLight;
+				bottomLight = activeLight;
+			} else {
+				var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+				var lightNodes = document.querySelectorAll(LIGHT_SURFACE_SELECTOR);
+				for (var i = 0; i < lightNodes.length; i++) {
+					var rect = lightNodes[i].getBoundingClientRect();
+					if (rect.height <= 0 || rect.width <= 0) {
+						continue;
+					}
+					if (rect.top <= 68 && rect.bottom >= 16) {
+						topLight = true;
+					}
+					if (vh > 0 && rect.top <= vh - 12 && rect.bottom >= vh - 56) {
+						bottomLight = true;
+					}
+				}
+			}
+
+			if (header) {
+				header.classList.toggle('is-scrolled', scrolled);
+				header.classList.toggle('is-on-light', topLight);
+			}
+			if (footerBar) {
+				footerBar.classList.toggle('is-scrolled', scrolled);
+				footerBar.classList.toggle('is-on-light', bottomLight);
+			}
 		}
 
+		syncGlobalChrome = syncHeaderState;
 		syncHeaderState();
 		window.addEventListener('scroll', function () {
+			syncHeaderState();
+		}, { passive: true });
+		window.addEventListener('resize', function () {
 			syncHeaderState();
 		}, { passive: true });
 
@@ -167,7 +292,6 @@
 			home: { en: 'HOME', es: 'INICIO' },
 			journeys: { en: 'JOURNEYS', es: 'VIAJES' },
 			'the-islands': { en: 'THE ISLANDS', es: 'LAS ISLAS' },
-			community: { en: 'COMMUNITY', es: 'COMUNIDAD' },
 			'mainland-ecuador': { en: 'MAINLAND ECUADOR', es: 'ECUADOR CONTINENTAL' },
 			'about-us': { en: 'ABOUT US', es: 'NOSOTROS' }
 		};
@@ -1932,9 +2056,17 @@
 			dots.forEach(function (d, i) {
 				d.classList.toggle('is-active', i === activeIndex);
 			});
+			if (stageInfo && scenes[activeIndex]) {
+				stageInfo.activeSceneEl = scenes[activeIndex];
+				nav.classList.toggle('is-on-light', isElementOnLightSurface(scenes[activeIndex]));
+			}
+			if (typeof syncGlobalChrome === 'function') {
+				syncGlobalChrome();
+			}
 		}
 
 		if (stageInfo) {
+			stageInfo.activeSceneEl = scenes[0] || null;
 			stageInfo.setDotCallback = setActiveDot;
 			stageInfo.scrollToScene = scrollToSceneIndex;
 		}
