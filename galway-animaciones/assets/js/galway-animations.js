@@ -68,6 +68,9 @@
 		var lenis = null;
 
 		// 1. Inicializar Lenis + sincronizar con GSAP ScrollTrigger
+		if (typeof ScrollTrigger !== 'undefined' && typeof ScrollTrigger.config === 'function') {
+			ScrollTrigger.config({ ignoreMobileResize: true });
+		}
 		if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined' && !reducedMotion) {
 			gsap.registerPlugin(ScrollTrigger);
 
@@ -1098,6 +1101,9 @@
 					{ y: 0, opacity: 1, duration: 0.68, stagger: 0.1, ease: 'power3.out', overwrite: 'auto' }
 				);
 			}
+			if (window.innerWidth < 1025 && scene.scrollTop > 0) {
+				scene.scrollTop = 0;
+			}
 		}
 
 		state = state || {};
@@ -1146,7 +1152,7 @@
 				playSceneReveal(allScenes[0]);
 			}
 
-			if (footerEl && allScenes[0] && window.innerWidth >= 1025) {
+			if (footerEl && allScenes[0]) {
 				var singleStage = document.createElement('div');
 				singleStage.className = 'gw-stage';
 				allScenes[0].parentNode.insertBefore(singleStage, allScenes[0]);
@@ -1331,142 +1337,7 @@
 			}
 		}
 
-		// Móvil / Tablet: flujo vertical limpio sin pin (con animaciones repetibles al subir y bajar)
-		if (window.innerWidth < 1025) {
-			if (pillarsWrap) {
-				pillars.forEach(function (pillar, idx) {
-					pillar.style.cursor = 'pointer';
-					pillar.addEventListener('click', function () {
-						setActivePillar(currentPillar === idx ? -1 : idx);
-					});
-				});
-
-				ScrollTrigger.create({
-					trigger: pillarsWrap,
-					start: 'top 75%',
-					end: 'bottom 25%',
-					onEnter: function () { setActivePillar(0); },
-					onUpdate: function (self) {
-						if (self.progress < 0.34) setActivePillar(0);
-						else if (self.progress < 0.68) setActivePillar(1);
-						else setActivePillar(2);
-					},
-					onLeave: function () { setActivePillar(-1); },
-					onLeaveBack: function () { setActivePillar(-1); }
-				});
-			}
-
-			var mobileParallaxBg = document.querySelector('.gw-parallax-bg, .g-f7a815f');
-			if (mobileParallaxBg) {
-				var mobileParallaxScene = mobileParallaxBg.closest('.gw-scene, .g-ede2985') || mobileParallaxBg.parentElement;
-				gsap.fromTo(
-					mobileParallaxBg,
-					{ yPercent: -10, scale: 1.1 },
-					{
-						yPercent: 10,
-						scale: 1,
-						ease: 'none',
-						scrollTrigger: {
-							trigger: mobileParallaxScene,
-							start: 'top bottom',
-							end: 'bottom top',
-							scrub: true
-						}
-					}
-				);
-			}
-
-			var mobileIguanaScene = allScenes[2];
-			var mobileIguanaVideo = mobileIguanaScene ? mobileIguanaScene.querySelector('video') : null;
-			if (mobileIguanaVideo && 'IntersectionObserver' in window) {
-				prepMobileVideo(mobileIguanaVideo);
-				mobileIguanaVideo.pause();
-				var mObs = new IntersectionObserver(
-					function (entries) {
-						entries.forEach(function (entry) {
-							if (entry.isIntersecting) {
-								var mp = mobileIguanaVideo.play();
-								if (mp && typeof mp.catch === 'function') mp.catch(function () {});
-							} else {
-								mobileIguanaVideo.pause();
-							}
-						});
-					},
-					{ threshold: 0.2 }
-				);
-				mObs.observe(mobileIguanaScene);
-			}
-
-			allScenes.forEach(function (scene) {
-				if (pillarsWrap && scene === pillarsWrap) return;
-				if (scene.classList.contains('gw-volcano-scene') || scene.classList.contains('g-3273024')) {
-					var mLayers = Array.prototype.slice.call(scene.querySelectorAll('.gw-volcano-layer, .g-83b3b9d'));
-					var mSteps = Array.prototype.slice.call(scene.querySelectorAll('.gw-volcano-step, .g-9aa2a44'));
-					if (mLayers.length >= 2) {
-						var stickyBg = document.createElement('div');
-						stickyBg.className = 'gw-volcano-sticky-bg';
-						var stepsFlow = document.createElement('div');
-						stepsFlow.className = 'gw-volcano-steps-flow';
-						scene.insertBefore(stickyBg, scene.firstChild);
-						scene.appendChild(stepsFlow);
-						mLayers.forEach(function (l) { stickyBg.appendChild(l); });
-						mSteps.forEach(function (s) { stepsFlow.appendChild(s); });
-						gsap.set(mLayers[1], { opacity: 0 });
-						if (mLayers[2]) gsap.set(mLayers[2], { opacity: 0 });
-						var mVolTl = gsap.timeline({
-							scrollTrigger: {
-								trigger: scene,
-								start: 'top top',
-								end: 'bottom bottom',
-								scrub: 0.6
-							}
-						});
-						mVolTl.to({}, { duration: 0.2 }, 0);
-						mVolTl.to(mLayers[1], { opacity: 1, duration: 0.25, ease: 'none' }, 0.2);
-						mVolTl.to({}, { duration: 0.15 }, 0.45);
-						if (mLayers[2]) {
-							mVolTl.to(mLayers[2], { opacity: 1, duration: 0.25, ease: 'none' }, 0.6);
-						}
-						mVolTl.to({}, { duration: 0.15 }, 0.85);
-					}
-					return;
-				}
-				if (scene.classList.contains('gw-mainland-slide') || scene.classList.contains('g-f11a6ca')) {
-					resetMainlandSlide(scene);
-					ScrollTrigger.create({
-						trigger: scene,
-						start: 'top 80%',
-						end: 'bottom 18%',
-						onEnter: function () { playMainlandSlideReveal(scene); },
-						onEnterBack: function () { playMainlandSlideReveal(scene); },
-						onLeave: function () { resetMainlandSlide(scene); },
-						onLeaveBack: function () { resetMainlandSlide(scene); }
-					});
-					return;
-				}
-				var isJourneyOrRevealed = !!(
-					scene.querySelector('.gw-journey-band, .g-94d1e9f') ||
-					scene.querySelector('[data-id="6d8a8986"]') ||
-					scene.getAttribute('data-id') === '7ccbb6a0' ||
-					scene.getAttribute('data-id') === '1e464eb1'
-				);
-				if (isJourneyOrRevealed) {
-					ScrollTrigger.create({
-						trigger: scene,
-						start: 'top 80%',
-						end: 'bottom 18%',
-						onEnter: function () { playSceneReveal(scene); },
-						onEnterBack: function () { playSceneReveal(scene); },
-						onLeave: function () { resetSceneReveal(scene); },
-						onLeaveBack: function () { resetSceneReveal(scene); }
-					});
-				}
-			});
-
-			return state;
-		}
-
-		// Caso E: Página MAINLAND ECUADOR (Scroll Horizontal Inmersivo + 3 Columnas -> Video Loop en Hover)
+		// Caso E: Página MAINLAND ECUADOR (Scroll Horizontal Inmersivo en desktop y móvil + Video Loop)
 		var mainlandSlides = allScenes.filter(function (sc) {
 			return sc.classList.contains('gw-mainland-slide') || sc.classList.contains('g-f11a6ca');
 		});
@@ -1514,7 +1385,7 @@
 					trigger: hStage,
 					start: 'top top',
 					end: function () {
-						return '+=' + Math.round((hTotal - 1) * window.innerWidth * 1.05);
+						return '+=' + Math.round((hTotal - 1) * Math.max(window.innerWidth, 420) * 1.05);
 					},
 					pin: true,
 					pinSpacing: true,
@@ -1857,6 +1728,11 @@
 				pillar.addEventListener('mouseenter', function () {
 					setActivePillar(idx);
 				});
+				pillar.addEventListener('click', function () {
+					if (window.innerWidth < 1025) {
+						setActivePillar(currentPillar === idx ? -1 : idx);
+					}
+				});
 			});
 			pillarsWrap.addEventListener('mouseleave', function () {
 				setActivePillar(-1);
@@ -1907,9 +1783,14 @@
 		tl.eventCallback('onUpdate', function () {
 			var tp = tl.progress();
 
-			// Solo pausar los videos de Pilares si salimos de su cortina (en la cortina los controla el hover)
-			if (pillars.length && (tp < 0.08 || tp > 0.54)) {
-				setActivePillar(-1);
+			// En desktop los pilares los controla el hover; en móvil alternan automáticamente por scroll dentro de la cortina
+			if (pillars.length) {
+				if (tp < 0.08 || tp > 0.54) {
+					setActivePillar(-1);
+				} else if (window.innerWidth < 1025) {
+					var pProg = Math.min(1, Math.max(0, (tp - 0.14) / 0.30));
+					setActivePillar(pProg < 0.34 ? 0 : (pProg < 0.68 ? 1 : 2));
+				}
 			}
 
 			// Pausar video del Hero fuera de vista
@@ -2476,10 +2357,13 @@
 				c.classList.toggle('is-active', match);
 				if (match) activeCard = c;
 			});
-			if (activeCard && window.innerWidth <= 1024 && typeof activeCard.scrollIntoView === 'function') {
-				setTimeout(function () {
-					activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-				}, 120);
+			if (activeCard && window.innerWidth <= 1024) {
+				var mapParentScene = activeCard.closest('.gw-islands-map-scene, .g-3eb7b65');
+				if (mapParentScene && typeof mapParentScene.scrollTo === 'function') {
+					setTimeout(function () {
+						mapParentScene.scrollTo({ top: mapParentScene.scrollHeight, behavior: 'smooth' });
+					}, 120);
+				}
 			}
 		}
 
