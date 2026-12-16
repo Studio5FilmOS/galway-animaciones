@@ -244,7 +244,7 @@
 						if (rect.top <= 68 && rect.bottom >= 16) {
 							return true;
 						}
-					} else if (vh > 0 && rect.top <= vh - 36 && rect.bottom >= vh - 8) {
+					} else if (vh > 0 && rect.top <= vh - 36 && rect.bottom >= vh - 48) {
 						return true;
 					}
 				}
