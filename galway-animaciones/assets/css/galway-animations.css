@@ -964,10 +964,14 @@ body.gw-menu-open .gw-global-footer-bar {
 
 .gw-global-header.gw-is-template.is-on-light p,
 .gw-global-header.gw-is-template.is-on-light a,
+.gw-global-header.gw-is-template.is-on-light .gw-tpl-header-wrap > a > div:first-child p,
+.gw-global-header.gw-is-template.is-on-light [data-id="e9ffe0c9"],
 .gw-global-header.gw-is-template.is-on-light .gw-tpl-menu-open,
 .gw-global-header.gw-is-template.is-on-light .g-6f61ae0,
 .gw-global-footer-bar.gw-is-template.is-on-light p,
-.gw-global-footer-bar.gw-is-template.is-on-light a {
+.gw-global-footer-bar.gw-is-template.is-on-light a,
+.gw-global-footer-bar.gw-is-template.is-on-light .gw-tpl-header-wrap > a > div:first-child p,
+.gw-global-footer-bar.gw-is-template.is-on-light [data-id="cb85543d"] {
 	color: #0B3E5E !important;
 }
 

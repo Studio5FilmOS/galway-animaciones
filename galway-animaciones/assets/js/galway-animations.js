@@ -615,6 +615,15 @@
 	 * y sincroniza el botón de volver arriba (#ast-scroll-top) con Lenis.
 	 */
 	function initInteractiveContacts(lenis) {
+		// Regla global: todo enlace a redes sociales o WhatsApp debe abrir siempre en una nueva pestaña
+		document.querySelectorAll('a[href]').forEach(function (anchor) {
+			var href = anchor.getAttribute('href') || '';
+			if (/^https?:\/\/(?:www\.)?(?:facebook\.com|fb\.com|instagram\.com|wa\.me|api\.whatsapp\.com|whatsapp\.com|youtube\.com|youtu\.be|tiktok\.com|linkedin\.com|x\.com|twitter\.com)\b/i.test(href)) {
+				anchor.setAttribute('target', '_blank');
+				anchor.setAttribute('rel', 'noopener noreferrer');
+			}
+		});
+
 		var footers = document.querySelectorAll('[data-id="28221e0a"], .elementor-element-28221e0a, .gw-footer-scene, .g-1a0a9f6');
 		footers.forEach(function (footer) {
 			footer.querySelectorAll('p').forEach(function (p) {
