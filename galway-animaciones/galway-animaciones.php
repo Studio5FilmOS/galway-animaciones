@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.29.0
+ * Version: 2.30.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.29.0' );
+define( 'GALWAY_ANIM_VERSION', '2.30.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
@@ -1127,9 +1127,9 @@ function galway_anim_render_global_chrome() {
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-hero.webp', 'en' => 'ISLAND EXPLORER', 'es' => 'EXPLORAR ISLAS', 'url' => $islands_url ),
 		),
 		'mainland-ecuador' => array(
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-quito.webp', 'en' => 'QUITO', 'es' => 'QUITO', 'url' => $mainland_url ),
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-cuenca.webp', 'en' => 'CUENCA', 'es' => 'CUENCA', 'url' => $mainland_url ),
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-card-amazonia.webp', 'en' => 'AMAZONÍA', 'es' => 'AMAZONÍA', 'url' => $mainland_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-quito-2.webp', 'en' => 'QUITO', 'es' => 'QUITO', 'url' => $mainland_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-cuenca-2.webp', 'en' => 'CUENCA', 'es' => 'CUENCA', 'url' => $mainland_url ),
+			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-amazonia-3.webp', 'en' => 'AMAZONÍA', 'es' => 'AMAZONÍA', 'url' => $mainland_url ),
 		),
 		'about-us' => array(
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/roberta-cristina-scaled.png', 'en' => 'OUR TEAM', 'es' => 'NUESTRO EQUIPO', 'url' => $about_url ),
