@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.32.0
+ * Version: 2.33.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.32.0' );
+define( 'GALWAY_ANIM_VERSION', '2.33.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_BOTTOM_ID', 784 );
@@ -1217,21 +1217,6 @@ function galway_anim_render_global_chrome() {
 	</div>
 	<?php endif; ?>
 
-	<?php if ( '' !== $tpl_bottom_html ) : ?>
-		<div class="gw-global-footer-bar gw-is-template" role="contentinfo">
-			<?php echo $tpl_bottom_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-		</div>
-	<?php else : ?>
-	<div class="gw-global-footer-bar" role="contentinfo">
-		<a class="gw-gfb-left" href="<?php echo esc_url( $home_url ); ?>">
-			<span class="gw-gfb-logo-stack">
-				<img src="<?php echo esc_url( $logo_url ); ?>" alt="GW" class="gw-gfb-logo">
-				<span class="gw-gfb-logo-since notranslate" translate="no">SINCE 2006</span>
-			</span>
-			<span class="gw-gfb-slogan">GALÁPAGOS, YOUR OWN WAY.</span>
-		</a>
-	</div>
-	<?php endif; ?>
 	<div id="gw_google_translate_el" class="gw-gt-hidden" aria-hidden="true"></div>
 	<?php
 }
