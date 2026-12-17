@@ -599,23 +599,53 @@
 		});
 	}
 
-	/**
-	 * Convierte en enlaces clicables los teléfonos (WhatsApp), correo (mailto) y dirección (Maps) en Contact Us,
-	 * y sincroniza el botón de volver arriba (#ast-scroll-top) con Lenis.
-	 */
-	function initInteractiveContacts(lenis) {
-		// Regla global: todo enlace a redes sociales o WhatsApp debe abrir siempre en una nueva pestaña
-		document.querySelectorAll('a[href]').forEach(function (anchor) {
+	function shouldOpenInNewTab(href) {
+		if (!href) return false;
+		var clean = String(href).trim();
+		if (!clean || clean.charAt(0) === '#' || /^javascript:/i.test(clean)) return false;
+		if (/^(?:mailto:|tel:)/i.test(clean)) return true;
+		if (/privacy-policy/i.test(clean)) return true;
+		if (/^https?:\/\/(?:www\.)?(?:facebook\.com|fb\.com|instagram\.com|wa\.me|api\.whatsapp\.com|whatsapp\.com|youtube\.com|youtu\.be|tiktok\.com|linkedin\.com|x\.com|twitter\.com|wetravel\.com|darwinfoundation\.org|gse\.com\.ec|google\.com\/maps|maps\.app\.goo\.gl)\b/i.test(clean)) {
+			return true;
+		}
+		if (/^https?:\/\//i.test(clean)) {
+			try {
+				var targetUrl = new URL(clean, window.location.origin);
+				var curHost = (window.location.hostname || '').replace(/^www\./i, '').toLowerCase();
+				var tgtHost = (targetUrl.hostname || '').replace(/^www\./i, '').toLowerCase();
+				if (tgtHost && curHost && tgtHost !== curHost) {
+					return true;
+				}
+			} catch (e) {}
+		}
+		return false;
+	}
+
+	function enforceNewTabLinks(root) {
+		var scope = root && root.querySelectorAll ? root : document;
+		scope.querySelectorAll('a[href]').forEach(function (anchor) {
 			var href = anchor.getAttribute('href') || '';
-			if (/^https?:\/\/(?:www\.)?(?:facebook\.com|fb\.com|instagram\.com|wa\.me|api\.whatsapp\.com|whatsapp\.com|youtube\.com|youtu\.be|tiktok\.com|linkedin\.com|x\.com|twitter\.com)\b/i.test(href)) {
+			if (shouldOpenInNewTab(href)) {
 				anchor.setAttribute('target', '_blank');
 				anchor.setAttribute('rel', 'noopener noreferrer');
 			}
 		});
+	}
 
-		var footers = document.querySelectorAll('[data-id="28221e0a"], .elementor-element-28221e0a, .gw-footer-scene, .g-1a0a9f6');
+	/**
+	 * Convierte en enlaces clicables los teléfonos (WhatsApp), correo (mailto), dirección (Maps) y Política de Privacidad en Contact Us,
+	 * garantiza apertura en nueva pestaña para enlaces externos/de contacto en todas las páginas,
+	 * y sincroniza el botón de volver arriba (#ast-scroll-top) con Lenis.
+	 */
+	function initInteractiveContacts(lenis) {
+		enforceNewTabLinks(document);
+
+		var footers = document.querySelectorAll('[data-id="28221e0a"], .elementor-element-28221e0a, [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="3407f475"], .gw-footer-scene, .g-1a0a9f6');
 		footers.forEach(function (footer) {
 			footer.querySelectorAll('p').forEach(function (p) {
+				if (p.querySelector('a')) {
+					enforceNewTabLinks(p);
+				}
 				if (p.dataset.gwLinked === '1' || p.querySelector('a')) {
 					return;
 				}
@@ -644,7 +674,7 @@
 
 				if (/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(text)) {
 					var emailHtml = html.replace(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/, function (mail) {
-						return '<a class="gw-contact-link notranslate" translate="no" href="mailto:' + mail + '?subject=' + encodeURIComponent('Galapagos Trip Inquiry') + '">' + mail + '</a>';
+						return '<a class="gw-contact-link notranslate" translate="no" href="mailto:' + mail + '?subject=' + encodeURIComponent('Galapagos Trip Inquiry') + '" target="_blank" rel="noopener noreferrer">' + mail + '</a>';
 					});
 					if (emailHtml !== html) {
 						p.innerHTML = emailHtml;
@@ -660,14 +690,24 @@
 				}
 
 				if (/PRIVACY\s+POLICY/i.test(text)) {
-					var legalHtml = html.replace(/(PRIVACY\s+POLICY)/i, '<a class="gw-contact-link" href="https://www.galway.com.ec/privacy-policy-2/">$1</a>');
+					var legalHtml = html.replace(/(PRIVACY\s+POLICY)/i, '<a class="gw-contact-link" href="https://www.galway.com.ec/privacy-policy-2/" target="_blank" rel="noopener noreferrer">$1</a>');
 					if (legalHtml !== html) {
 						p.innerHTML = legalHtml;
 						p.dataset.gwLinked = '1';
 					}
 				}
 			});
+			enforceNewTabLinks(footer);
 		});
+
+		document.addEventListener('click', function (e) {
+			var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+			if (!a) return;
+			if (shouldOpenInNewTab(a.getAttribute('href') || '')) {
+				a.setAttribute('target', '_blank');
+				a.setAttribute('rel', 'noopener noreferrer');
+			}
+		}, true);
 
 		function scrollBackToTop(e) {
 			if (e) {

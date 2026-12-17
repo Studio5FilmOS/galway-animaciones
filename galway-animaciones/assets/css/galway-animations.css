@@ -53,6 +53,10 @@ body.galway-anim-enabled .pin-spacer {
 	background-color: #031d36;
 }
 
+body.galway-anim-enabled:has([data-id="3407f475"]) {
+	background-color: #F2EFE7;
+}
+
 /* 1. Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {
@@ -82,8 +86,11 @@ html.lenis body {
 .gw-stage {
 	position: relative;
 	width: 100%;
-	height: 100vh;
-	height: 100dvh;
+	height: 100vh !important;
+	height: 100dvh !important;
+	min-height: 100vh !important;
+	min-height: 100dvh !important;
+	max-height: none !important;
 	overflow: hidden;
 	background-color: #031d36;
 	z-index: 10;
@@ -94,10 +101,9 @@ html.lenis body {
 .gw-stage .gw-hero-scene .e-background-video-content,
 .gw-stage .g-8364edf > div {
 	box-sizing: border-box !important;
-	height: 100vh !important;
-	height: 100dvh !important;
-	max-height: 100vh !important;
-	max-height: 100dvh !important;
+	height: 100% !important;
+	min-height: 100% !important;
+	max-height: none !important;
 }
 
 .gw-stage > .gw-scene,
@@ -106,8 +112,8 @@ html.lenis body {
 	top: 0 !important;
 	left: 0 !important;
 	width: 100% !important;
-	min-height: 100vh !important;
-	min-height: 100dvh !important;
+	height: 100% !important;
+	min-height: 100% !important;
 	overflow: hidden !important;
 	will-change: transform;
 }
@@ -119,10 +125,15 @@ body.admin-bar .gw-stage .gw-hero-scene .e-background-video-content,
 body.admin-bar .gw-stage .g-8364edf > div {
 	height: 100vh !important;
 	height: 100dvh !important;
-	max-height: 100vh !important;
-	max-height: 100dvh !important;
+	max-height: none !important;
 	min-height: 100vh !important;
 	min-height: 100dvh !important;
+}
+
+body.admin-bar .gw-stage > .gw-scene,
+body.admin-bar .gw-stage > .g-ede2985 {
+	height: 100% !important;
+	min-height: 100% !important;
 }
 
 .gw-stage > .gw-footer-curtain {
@@ -130,10 +141,9 @@ body.admin-bar .gw-stage .g-8364edf > div {
 	top: 0 !important;
 	left: 0 !important;
 	width: 100% !important;
-	height: 100vh !important;
-	height: 100dvh !important;
-	min-height: 100vh !important;
-	min-height: 100dvh !important;
+	height: 100% !important;
+	min-height: 100% !important;
+	max-height: none !important;
 	background-color: #F2EFE7 !important;
 	display: flex !important;
 	flex-direction: column !important;
@@ -234,19 +244,15 @@ body.admin-bar .gw-global-header {
 	.gw-global-header::before {
 		content: "";
 		position: absolute;
-		inset: 0 0 -14px 0;
+		inset: 0 0 -4px 0;
 		z-index: -1;
 		pointer-events: none;
-		background: linear-gradient(180deg, rgba(4, 29, 52, 0.78) 0%, rgba(4, 29, 52, 0.42) 66%, rgba(4, 29, 52, 0) 100%);
-		backdrop-filter: blur(8px);
-		-webkit-backdrop-filter: blur(8px);
-		-webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
-		mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+		background: linear-gradient(180deg, rgba(4, 29, 52, 0.30) 0%, rgba(4, 29, 52, 0) 100%);
 		transition: background 0.35s ease;
 	}
 
 	.gw-global-header.is-on-light::before {
-		background: linear-gradient(180deg, rgba(242, 239, 231, 0.94) 0%, rgba(242, 239, 231, 0.62) 66%, rgba(242, 239, 231, 0) 100%);
+		background: linear-gradient(180deg, rgba(242, 239, 231, 0.72) 0%, rgba(242, 239, 231, 0) 100%);
 	}
 }
 
@@ -2010,6 +2016,9 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 	inset: 0 !important;
 	width: 100% !important;
 	height: 100% !important;
+	max-width: none !important;
+	max-height: none !important;
+	object-fit: cover !important;
 	z-index: 0 !important;
 	pointer-events: none;
 	transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s ease;
@@ -3394,16 +3403,20 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-5905f80.is-active {
 body.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-stage {
 	position: relative;
 	width: 100%;
-	height: 100vh;
-	height: 100dvh;
+	height: 100vh !important;
+	height: 100dvh !important;
+	min-height: 100vh !important;
+	min-height: 100dvh !important;
+	max-height: none !important;
 	overflow: hidden;
 	background-color: #031d36;
 	z-index: 10;
 }
 
 body.admin-bar.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-stage {
-	height: calc(100vh - 32px);
-	height: calc(100dvh - 32px);
+	height: calc(100vh - 32px) !important;
+	height: calc(100dvh - 32px) !important;
+	min-height: calc(100dvh - 32px) !important;
 }
 
 body.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-track {
@@ -3642,8 +3655,10 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-stage.gw-mainland-mobile-stack {
 		position: relative;
 		width: 100%;
-		height: 100vh;
-		height: 100dvh;
+		height: 100vh !important;
+		height: 100dvh !important;
+		min-height: 100dvh !important;
+		max-height: none !important;
 		overflow: hidden;
 		touch-action: pan-y;
 	}
@@ -3655,12 +3670,9 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		position: absolute !important;
 		inset: 0 !important;
 		width: 100% !important;
-		height: 100vh !important;
-		height: 100dvh !important;
-		min-height: 100vh !important;
-		min-height: 100dvh !important;
-		max-height: 100vh !important;
-		max-height: 100dvh !important;
+		height: 100% !important;
+		min-height: 100% !important;
+		max-height: none !important;
 		box-shadow: -14px 0 38px rgba(2, 18, 34, 0.42);
 		will-change: transform, opacity;
 		overflow-y: auto !important;
