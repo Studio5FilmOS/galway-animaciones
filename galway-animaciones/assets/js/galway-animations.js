@@ -1270,7 +1270,7 @@
 		state = state || {};
 		state.scenes = allScenes;
 
-		// Caso A: Páginas dedicadas de 1 sola escena (Plan Your Trip o About Us) + Footer cortina
+		// Caso A: Páginas dedicadas de 1 sola escena (Plan Your Trip con scroll libre o About Us + Footer cortina)
 		if (allScenes.length < 2) {
 			var singleOcean = document.querySelector('.gw-ocean-scene, .g-45e7068');
 			var singleSeaLion = singleOcean ? singleOcean.querySelector('.gw-sealion-swim, .g-6b29333') : null;
@@ -1311,6 +1311,17 @@
 
 			if (allScenes[0]) {
 				playSceneReveal(allScenes[0]);
+			}
+
+			// Plan Your Trip: sin sección Contact Us ni cortina fija para permitir scroll vertical natural en todo el formulario
+			if (singleOcean) {
+				if (footerEl) {
+					footerEl.style.display = 'none';
+				}
+				state.scenes = [];
+				state.desktopOffsets = null;
+				state.masterTrigger = null;
+				return state;
 			}
 
 			if (footerEl && allScenes[0]) {

@@ -1456,9 +1456,13 @@ body.galway-anim-enabled .elementor-element-37923d7e {
 
 body.galway-anim-enabled [data-id="50944e60"] {
 	justify-content: flex-start !important;
-	padding-top: clamp(104px, 12vh, 134px) !important;
-	padding-bottom: 36px !important;
-	overflow-y: auto !important;
+	height: auto !important;
+	min-height: 100vh !important;
+	min-height: 100dvh !important;
+	max-height: none !important;
+	padding-top: clamp(96px, 11vh, 128px) !important;
+	padding-bottom: 64px !important;
+	overflow: visible !important;
 }
 
 body.galway-anim-enabled [data-id="50944e60"] [data-id="15f47465"] {
@@ -1782,12 +1786,22 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-e1203d2.journeys-activ
 	}
 }
 
-/* 6. Escena Submarina + Lobo Marino PNG */
+/* 6. Escena Submarina + Lobo Marino PNG (Plan Your Trip con scroll vertical libre) */
 .gw-ocean-scene,
 .g-45e7068 {
 	position: relative;
-	overflow: hidden;
+	height: auto !important;
+	min-height: 100vh !important;
+	min-height: 100dvh !important;
+	max-height: none !important;
+	overflow-x: clip !important;
+	overflow-y: visible !important;
 	background: radial-gradient(circle at 75% 35%, #0c5883 0%, #063558 45%, #031d36 100%);
+}
+
+body.galway-anim-enabled:has(.gw-ocean-scene) .gw-footer-scene,
+body.galway-anim-enabled:has(.gw-ocean-scene) [data-id="7386a218"] {
+	display: none !important;
 }
 
 /* Rayos de luz submarinos (Caustics CSS) */
@@ -2135,7 +2149,7 @@ body.galway-anim-enabled [data-id="50944e60"] [data-id="6cc5fba3"] {
 	width: 100%;
 	max-width: 1380px;
 	margin: 0 auto;
-	align-items: center !important;
+	align-items: flex-start !important;
 	gap: 36px !important;
 }
 
@@ -2150,6 +2164,8 @@ body.galway-anim-enabled [data-id="50944e60"] [data-id="6cc5fba3"] {
 	body.galway-anim-enabled [data-id="50944e60"] [data-id="7917faa7"] {
 		flex: 1 1 40% !important;
 		max-width: 520px !important;
+		position: sticky !important;
+		top: 15vh !important;
 	}
 }
 
@@ -3935,9 +3951,9 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="14b72820"] {
 		min-height: 100dvh !important;
 		height: 100dvh !important;
-		padding: 74px 18px 22px !important;
+		padding: 72px 22px 54px !important;
 		justify-content: space-between !important;
-		gap: 0.6rem !important;
+		gap: 0.55rem !important;
 		overflow: hidden !important;
 	}
 
@@ -3965,7 +3981,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
 		align-items: start !important;
 		justify-content: stretch !important;
-		gap: 14px !important;
+		gap: 24px !important;
 		width: 100% !important;
 		margin-top: auto !important;
 	}
@@ -3975,25 +3991,25 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		max-width: 100% !important;
 		width: 100% !important;
 		min-width: 0 !important;
-		gap: 0.25rem !important;
+		gap: 0.35rem !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] h3,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] h2,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] h3 {
-		font-size: 1.06rem !important;
+		font-size: 1.04rem !important;
 		line-height: 1.12 !important;
 		margin: 0 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] p {
-		font-size: 0.74rem !important;
-		line-height: 1.38 !important;
+		font-size: 0.72rem !important;
+		line-height: 1.4 !important;
 		margin: 0 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"].gw-ken-burns::after {
-		background: linear-gradient(180deg, rgba(2, 18, 34, 0.56) 0%, rgba(2, 18, 34, 0.08) 28%, rgba(2, 18, 34, 0.12) 54%, rgba(2, 18, 34, 0.88) 78%, rgba(2, 18, 34, 0.94) 100%) !important;
+		background: linear-gradient(180deg, rgba(2, 18, 34, 0.56) 0%, rgba(2, 18, 34, 0.08) 28%, rgba(2, 18, 34, 0.10) 50%, rgba(2, 18, 34, 0.86) 72%, rgba(2, 18, 34, 0.94) 100%) !important;
 	}
 
 	/* Journeys (632): Escenas compartidas 2 en 2 ocupando pantalla completa vertical (50% + 50% sin línea blanca) */
@@ -4068,15 +4084,22 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		object-position: 73% 55% !important;
 	}
 
-	/* Plan Your Trip (593): Cuestionario 3 pasos + Lobo Marino responsivo */
+	/* Plan Your Trip (593): Cuestionario 3 pasos + Lobo Marino responsivo con scroll vertical natural */
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-ocean-scene,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-45e7068 {
 		height: auto !important;
 		min-height: 100dvh !important;
+		max-height: none !important;
+		overflow-x: clip !important;
+		overflow-y: visible !important;
 	}
 
 	body.galway-anim-enabled [data-id="50944e60"] {
-		padding: 112px 18px 40px !important;
+		height: auto !important;
+		min-height: 100dvh !important;
+		max-height: none !important;
+		overflow: visible !important;
+		padding: 104px 18px 64px !important;
 		justify-content: flex-start !important;
 	}
 
