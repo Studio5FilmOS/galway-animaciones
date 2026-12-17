@@ -362,7 +362,7 @@
 					if (sRect.height <= 0 || sRect.width <= 0) {
 						continue;
 					}
-					if (sRect.top <= 68 && sRect.bottom >= 16) {
+					if (sRect.top <= 86 && sRect.bottom >= 16) {
 						topCurtain = scNode;
 						break;
 					}
