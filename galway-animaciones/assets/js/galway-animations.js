@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.39.0';
+		var ver = '2.40.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -351,10 +351,29 @@
 				return false;
 			}
 
-			topLight = hasTopZoneOverlap(TOP_LIGHT_SELECTOR);
-
-			if (!topLight && info && info.masterTrigger && info.activeSceneEl && isElementOnLightSurface(info.activeSceneEl)) {
-				topLight = true;
+			if (info && info.masterTrigger && info.scenes && info.scenes.length) {
+				var topCurtain = null;
+				for (var si = info.scenes.length - 1; si >= 0; si--) {
+					var scNode = info.scenes[si];
+					if (!scNode || typeof scNode.getBoundingClientRect !== 'function') {
+						continue;
+					}
+					var sRect = scNode.getBoundingClientRect();
+					if (sRect.height <= 0 || sRect.width <= 0) {
+						continue;
+					}
+					if (sRect.top <= 68 && sRect.bottom >= 16) {
+						topCurtain = scNode;
+						break;
+					}
+				}
+				if (topCurtain) {
+					topLight = isElementOnLightSurface(topCurtain);
+				} else {
+					topLight = hasTopZoneOverlap(TOP_LIGHT_SELECTOR) || !!(info.activeSceneEl && isElementOnLightSurface(info.activeSceneEl));
+				}
+			} else {
+				topLight = hasTopZoneOverlap(TOP_LIGHT_SELECTOR);
 			}
 
 			header.classList.toggle('is-scrolled', scrolled);
@@ -1533,105 +1552,116 @@
 		}
 
 		// Caso E: Página MAINLAND ECUADOR
-		// - Desktop (>=1025px): Track horizontal inmersivo + freno (snap) por región
-		// - Móvil (<1025px): Cortinas apiladas en la misma pantalla montándose horizontalmente + gesto táctil deslizar + freno por sección
+		// - Desktop (>=1025px) y Móvil (<1025px): Cortinas verticales apiladas e inmersivas (yPercent) como el resto del sitio
 		var mainlandSlides = allScenes.filter(function (sc) {
 			return sc.classList.contains('gw-mainland-slide') || sc.classList.contains('g-f11a6ca');
 		});
 		if (mainlandSlides.length >= 2) {
 			var mainlandIsMobile = window.innerWidth < 1025;
-			var hStage = document.createElement('div');
-			hStage.className = 'gw-stage gw-mainland-stage' + (mainlandIsMobile ? ' gw-mainland-mobile-stack' : '');
-			allScenes[0].parentNode.insertBefore(hStage, allScenes[0]);
+			var mStage = document.createElement('div');
+			mStage.className = 'gw-stage gw-mainland-stage';
+			allScenes[0].parentNode.insertBefore(mStage, allScenes[0]);
 
-			var hSlides = allScenes.slice();
+			var mCurtains = allScenes.slice();
+			allScenes.forEach(function (sc, idx) {
+				mStage.appendChild(sc);
+				gsap.set(sc, {
+					zIndex: idx + 1,
+					yPercent: idx === 0 ? 0 : 102
+				});
+			});
+
 			if (footerEl) {
-				hSlides.push(footerEl);
-				resetSceneReveal(footerEl);
+				footerEl.classList.add('gw-footer-curtain');
+				mStage.appendChild(footerEl);
+				gsap.set(footerEl, {
+					zIndex: allScenes.length + 1,
+					yPercent: 102
+				});
+				mCurtains.push(footerEl);
 			}
 
-			var hTrack = null;
-			if (mainlandIsMobile) {
-				hSlides.forEach(function (sc, idx) {
-					hStage.appendChild(sc);
-					gsap.set(sc, {
-						zIndex: idx + 1,
-						xPercent: idx === 0 ? 0 : 102,
-						scale: 1,
-						opacity: 1
-					});
+			var mTotal = mCurtains.length;
+			var mSegments = [];
+			var mCursor = 0.22;
+
+			for (var mi = 1; mi < mTotal; mi++) {
+				var msStart = mCursor;
+				var msDur = 0.52;
+				var mhDur = (mi === mTotal - 1) ? 0.12 : 0.44;
+				mSegments.push({
+					index: mi,
+					el: mCurtains[mi],
+					start: msStart,
+					end: msStart + msDur
 				});
-			} else {
-				hTrack = document.createElement('div');
-				hTrack.className = 'gw-mainland-track';
-				hStage.appendChild(hTrack);
-				hSlides.forEach(function (sc) {
-					hTrack.appendChild(sc);
-				});
+				mCursor += msDur + mhDur;
 			}
 
-			var exploreCue = hSlides[0] ? hSlides[0].querySelector('[data-interaction-id="67dd8109"], [data-id="67dd8109"]') : null;
-			if (exploreCue && mainlandIsMobile) {
-				var langNow = 'en';
-				try {
-					langNow = window.localStorage.getItem('gw_lang') === 'es' ? 'es' : 'en';
-				} catch (e) {}
-				exploreCue.textContent = langNow === 'es' ? 'DESLIZA PARA EXPLORAR →' : 'SWIPE TO EXPLORE →';
-			}
+			var mTotalUnits = mCursor;
+			var mOffsets = [0];
+			var mEnterThresholds = [0];
+			var mResetThresholds = [0];
+			mSegments.forEach(function (seg) {
+				var segDur = seg.end - seg.start;
+				mOffsets.push(seg.index === mTotal - 1 ? 1 : seg.end / mTotalUnits);
+				mEnterThresholds.push((seg.start + segDur * 0.65) / mTotalUnits);
+				mResetThresholds.push(seg.start / mTotalUnits);
+			});
 
 			mainlandSlides.forEach(function (ms) {
 				resetMainlandSlide(ms);
 			});
-			playMainlandHeroReveal(hSlides[0]);
-
-			var hTotal = hSlides.length;
-			var hOffsets = [];
-			for (var hi = 0; hi < hTotal; hi++) {
-				hOffsets.push(hTotal > 1 ? hi / (hTotal - 1) : 0);
+			if (footerEl) {
+				resetSceneReveal(footerEl);
 			}
+			playMainlandHeroReveal(mCurtains[0]);
 
-			state.scenes = hSlides;
-			state.desktopOffsets = hOffsets;
+			state.scenes = mCurtains;
+			state.desktopOffsets = mOffsets;
 
 			var lastMainlandIdx = 0;
-			var heroBgEl = hSlides[0] ? hSlides[0].querySelector('.gw-mainland-hero-img, .g-01e83bf') : null;
+			var heroBgEl = mCurtains[0] ? mCurtains[0].querySelector('.gw-mainland-hero-img, .g-01e83bf') : null;
 			if (heroBgEl) {
-				gsap.set(heroBgEl, { scale: 1.03, xPercent: 0 });
+				gsap.set(heroBgEl, { scale: 1.02, yPercent: 0 });
 			}
 
-			var hTl = gsap.timeline({
+			var mTl = gsap.timeline({
 				scrollTrigger: {
-					trigger: hStage,
+					trigger: mStage,
 					start: 'top top',
 					end: function () {
-						if (mainlandIsMobile) {
-							return '+=' + ((hTotal - 1) * 100) + '%';
-						}
-						return '+=' + Math.round((hTotal - 1) * Math.max(window.innerWidth, 420) * 1.05);
+						return '+=' + Math.round((mTotal - 1) * (mainlandIsMobile ? 105 : 120)) + '%';
 					},
 					pin: true,
 					pinSpacing: true,
-					scrub: mainlandIsMobile ? 0.25 : 0.75,
+					scrub: mainlandIsMobile ? 0.35 : 0.85,
 					anticipatePin: 1,
 					invalidateOnRefresh: true,
-					snap: hTotal > 1 ? {
-						snapTo: hOffsets,
-						duration: { min: 0.22, max: 0.45 },
-						delay: mainlandIsMobile ? 0.04 : 0.08,
+					snap: (mainlandIsMobile && mTotal > 1) ? {
+						snapTo: mOffsets,
+						duration: { min: 0.20, max: 0.42 },
+						delay: 0.05,
 						ease: 'power2.out'
 					} : false
 				}
 			});
 
-			hTl.eventCallback('onUpdate', function () {
-				var tp = hTl.progress();
-				var activeIdx = Math.min(hTotal - 1, Math.max(0, Math.round(tp * (hTotal - 1))));
+			mTl.eventCallback('onUpdate', function () {
+				var tp = mTl.progress();
+				var activeIdx = 0;
 
-				hSlides.forEach(function (slideEl, idx) {
+				for (var k = 1; k < mEnterThresholds.length; k++) {
+					if (tp >= mEnterThresholds[k]) {
+						activeIdx = k;
+					}
+				}
+
+				mCurtains.forEach(function (slideEl, idx) {
 					if (idx !== activeIdx) {
 						pauseMainlandVideo(slideEl);
 					}
-					if (Math.abs(idx - activeIdx) >= 2 && slideEl.dataset.gwNeedsReset === '1') {
+					if (idx >= 1 && tp <= mResetThresholds[idx] && slideEl.dataset.gwNeedsReset === '1') {
 						slideEl.dataset.gwNeedsReset = '0';
 						if (slideEl.classList.contains('gw-mainland-slide') || slideEl.classList.contains('g-f11a6ca')) {
 							resetMainlandSlide(slideEl);
@@ -1643,7 +1673,7 @@
 
 				if (activeIdx !== lastMainlandIdx) {
 					lastMainlandIdx = activeIdx;
-					var activeSlide = hSlides[activeIdx];
+					var activeSlide = mCurtains[activeIdx];
 					if (activeSlide) {
 						activeSlide.dataset.gwNeedsReset = '1';
 						if (activeSlide.classList.contains('gw-mainland-slide') || activeSlide.classList.contains('g-f11a6ca')) {
@@ -1656,109 +1686,26 @@
 					}
 				}
 
-				var depthNavEl = document.querySelector('.gw-depth-nav');
-				if (depthNavEl) {
-					depthNavEl.classList.toggle('is-on-light', !!(footerEl && activeIdx === hTotal - 1) || isElementOnLightSurface(hSlides[activeIdx]));
-				}
-
 				if (state.setDotCallback) {
 					state.setDotCallback(activeIdx);
 				}
 			});
 
-			state.masterTrigger = hTl.scrollTrigger;
-
-			if (mainlandIsMobile && hTotal > 1) {
-				var segDur = 1 / (hTotal - 1);
-				for (var mIdx = 1; mIdx < hTotal; mIdx++) {
-					var tAt = (mIdx - 1) * segDur;
-					hTl.to(hSlides[mIdx], { xPercent: 0, ease: 'none', duration: segDur }, tAt);
-					hTl.to(hSlides[mIdx - 1], { scale: 0.95, opacity: 0.42, ease: 'none', duration: segDur }, tAt);
-				}
-				if (heroBgEl) {
-					hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: segDur }, 0);
-				}
-
-				var goToMainlandSlide = function (targetIdx) {
-					var st = hTl.scrollTrigger;
-					if (!st) return;
-					var clamped = Math.max(0, Math.min(hTotal - 1, targetIdx));
-					var targetY = st.start + (st.end - st.start) * hOffsets[clamped];
-					if (lenis && typeof lenis.scrollTo === 'function') {
-						lenis.scrollTo(targetY, { duration: 0.6 });
-					} else {
-						window.scrollTo({ top: targetY, behavior: 'smooth' });
-					}
-				};
-
-				if (exploreCue) {
-					exploreCue.addEventListener('click', function (e) {
-						e.preventDefault();
-						goToMainlandSlide(1);
-					});
-				}
-
-				var touchStartX = 0;
-				var touchStartY = 0;
-				var touchLockedHoriz = false;
-
-				hStage.addEventListener('touchstart', function (e) {
-					if (!e.touches || !e.touches.length) return;
-					touchStartX = e.touches[0].clientX;
-					touchStartY = e.touches[0].clientY;
-					touchLockedHoriz = false;
-				}, { passive: true });
-
-				hStage.addEventListener('touchmove', function (e) {
-					if (!e.touches || !e.touches.length) return;
-					var dx = e.touches[0].clientX - touchStartX;
-					var dy = e.touches[0].clientY - touchStartY;
-					if (!touchLockedHoriz && Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.15) {
-						touchLockedHoriz = true;
-					}
-					if (touchLockedHoriz) {
-						e.preventDefault();
-					}
-				}, { passive: false });
-
-				hStage.addEventListener('touchend', function (e) {
-					if (!e.changedTouches || !e.changedTouches.length) return;
-					var dx = e.changedTouches[0].clientX - touchStartX;
-					var dy = e.changedTouches[0].clientY - touchStartY;
-					if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
-						var curIdx = Math.round(hTl.progress() * (hTotal - 1));
-						goToMainlandSlide(dx < 0 ? curIdx + 1 : curIdx - 1);
-					}
-					touchLockedHoriz = false;
-				}, { passive: true });
-			} else {
-				hTl.to(hTrack, {
-					x: function () {
-						return -Math.max(0, hTrack.scrollWidth - window.innerWidth);
-					},
+			state.masterTrigger = mTl.scrollTrigger;
+			mTl.to({}, { duration: 0.22 }, 0);
+			if (heroBgEl && mSegments.length) {
+				mTl.to(heroBgEl, {
+					scale: 1.09,
+					yPercent: -3,
 					ease: 'none',
-					duration: 1
-				}, 0);
-
-				if (heroBgEl && hTotal > 1) {
-					hTl.to(heroBgEl, { xPercent: -4, scale: 1.08, ease: 'none', duration: 1 / (hTotal - 1) }, 0);
-				}
-
-				if (exploreCue) {
-					exploreCue.style.cursor = 'pointer';
-					exploreCue.addEventListener('click', function (e) {
-						e.preventDefault();
-						var st = hTl.scrollTrigger;
-						if (!st || hTotal < 2) return;
-						var targetY = st.start + (st.end - st.start) * hOffsets[1];
-						if (lenis && typeof lenis.scrollTo === 'function') {
-							lenis.scrollTo(targetY, { duration: 0.9 });
-						} else {
-							window.scrollTo({ top: targetY, behavior: 'smooth' });
-						}
-					});
-				}
+					duration: mSegments[0].end - mSegments[0].start
+				}, mSegments[0].start);
 			}
+			mSegments.forEach(function (seg) {
+				mTl.to(seg.el, { yPercent: 0, ease: 'none', duration: seg.end - seg.start }, seg.start);
+			});
+			var mLastEnd = mSegments.length ? mSegments[mSegments.length - 1].end : 0.22;
+			mTl.to({}, { duration: Math.max(0.05, mTotalUnits - mLastEnd) }, mLastEnd);
 
 			return state;
 		}
