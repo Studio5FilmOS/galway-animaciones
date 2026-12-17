@@ -58,6 +58,104 @@
 		window.addEventListener('touchstart', tryPlayAutoVideos, { once: true, passive: true });
 	}
 
+	function swapResponsiveImg(el, newUrl) {
+		if (!el || !newUrl) return;
+		var imgs = [];
+		if (el.tagName && el.tagName.toLowerCase() === 'img') {
+			imgs.push(el);
+		} else if (el.querySelectorAll) {
+			el.querySelectorAll('img').forEach(function (i) { imgs.push(i); });
+		}
+		imgs.forEach(function (img) {
+			img.removeAttribute('srcset');
+			img.removeAttribute('sizes');
+			img.removeAttribute('data-srcset');
+			img.loading = 'eager';
+			img.src = newUrl;
+		});
+	}
+
+	function swapResponsiveVideo(videoEl, newUrl, autoStart) {
+		if (!videoEl || !newUrl) return;
+		videoEl.removeAttribute('poster');
+		videoEl.preload = 'auto';
+		prepMobileVideo(videoEl);
+		var sources = videoEl.querySelectorAll('source');
+		if (sources.length) {
+			sources.forEach(function (srcEl) {
+				srcEl.src = newUrl + '#t=0.001';
+			});
+		}
+		videoEl.src = newUrl + '#t=0.001';
+		videoEl.load();
+		if (autoStart) {
+			var p = videoEl.play();
+			if (p && typeof p.catch === 'function') p.catch(function () {});
+		}
+	}
+
+	function initMobileVerticalMedia() {
+		if (window.innerWidth >= 1025 || typeof galwayAnimConfig === 'undefined' || !galwayAnimConfig.mobileMediaBase) {
+			return;
+		}
+		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
+		var ver = '2.39.0';
+
+		// Home Hero video vertical (9:16)
+		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
+		if (homeHeroVid) {
+			swapResponsiveVideo(homeHeroVid, base + 'home-hero-vertical.mp4?ver=' + ver, true);
+		}
+
+		// Home Iguana Manifesto video vertical (9:16)
+		var iguanaScene = document.querySelector('[data-id="1e464eb1"]');
+		var iguanaVid = iguanaScene ? iguanaScene.querySelector('video') : document.querySelector('[data-id="7a3f74f3"] video');
+		if (iguanaVid) {
+			swapResponsiveVideo(iguanaVid, base + 'home-iguana-vertical.mp4?ver=' + ver, false);
+			var iguanaBg = iguanaScene ? iguanaScene.querySelector('.gw-parallax-bg') : null;
+			if (iguanaBg) {
+				iguanaVid.addEventListener('loadeddata', function () {
+					iguanaBg.style.opacity = '0';
+				}, { once: true });
+			}
+		}
+
+		// The Islands Hero aéreo vertical
+		document.querySelectorAll('.gw-islands-hero-img').forEach(function (el) {
+			swapResponsiveImg(el, base + 'islands-hero-vertical.webp?ver=' + ver);
+		});
+
+		// The Islands 3 capas volcánicas verticales
+		var volcanoImgs = [
+			{ sel: '[data-interaction-id="686ea3a4"], [id="667"]', file: 'volcano-1-vertical.webp' },
+			{ sel: '[data-interaction-id="7e18b44f"], [id="668"]', file: 'volcano-2-vertical.webp' },
+			{ sel: '[data-interaction-id="2c034be4"], [id="669"]', file: 'volcano-3-vertical.webp' }
+		];
+		var swappedVolcano = 0;
+		volcanoImgs.forEach(function (item) {
+			var found = document.querySelectorAll(item.sel);
+			if (found.length) {
+				swappedVolcano++;
+				found.forEach(function (el) {
+					swapResponsiveImg(el, base + item.file + '?ver=' + ver);
+				});
+			}
+		});
+		if (swappedVolcano === 0) {
+			var fallbackLayers = document.querySelectorAll('.gw-volcano-layer');
+			volcanoImgs.forEach(function (item, idx) {
+				if (fallbackLayers[idx]) {
+					swapResponsiveImg(fallbackLayers[idx], base + item.file + '?ver=' + ver);
+				}
+			});
+		}
+
+		// Mainland Ecuador Hero vertical
+		document.querySelectorAll('.gw-mainland-hero-img').forEach(function (el) {
+			swapResponsiveImg(el, base + 'mainland-hero-vertical.webp?ver=' + ver);
+		});
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
 		if (isElementorEditor()) {
 			return;
@@ -117,7 +215,8 @@
 		// 3c. Video unificado en loop al pasar el mouse sobre las 3 columnas (MAINLAND ECUADOR)
 		initMainlandMediaHover();
 
-		// 3d. Garantizar atributos playsinline/muted y desbloqueo de reproducción móvil
+		// 3d. Reemplazar activos por versión vertical dedicada en móvil (<1025px) y desbloquear video móvil
+		initMobileVerticalMedia();
 		initMobileVideoUnlock();
 
 		// 3e. Vincular widget o enlace verificado de WeTravel en Traveler Experiences

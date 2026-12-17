@@ -3966,6 +3966,33 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		display: flex !important;
 		flex-direction: column !important;
 		justify-content: center !important;
+		background-color: #03263d !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1e464eb1"] video,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7a3f74f3"] video {
+		position: absolute !important;
+		inset: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		object-fit: cover !important;
+		object-position: center center !important;
+		z-index: 1 !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1e464eb1"] .gw-parallax-bg img {
+		object-fit: cover !important;
+		object-position: center center !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-hero-img,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-mainland-hero-img img,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-img,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-islands-hero-img img,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-layer,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-layer img {
+		object-fit: cover !important;
+		object-position: center center !important;
 	}
 
 	/* Traveler Experiences Reviews (HOME): compacto para entrar íntegro en 1 pantalla 100dvh */
@@ -4047,57 +4074,70 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		box-sizing: border-box !important;
 	}
 
-	/* About Us (487): entra íntegro en 1 pantalla móvil sin scroll interno ni desborde */
+	/* About Us (487): centrar a Roberta y Cristina en pantalla y alinear cada texto bajo su columna */
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"],
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="14b72820"] {
 		min-height: 100dvh !important;
 		height: 100dvh !important;
-		padding: 80px 20px 24px !important;
-		justify-content: flex-start !important;
-		gap: 0.7rem !important;
+		padding: 74px 18px 22px !important;
+		justify-content: space-between !important;
+		gap: 0.6rem !important;
 		overflow: hidden !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] .gw-parallax-bg,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] .gw-parallax-bg img {
+		object-fit: cover !important;
+		object-position: 56% 18% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] [data-id="16d5aeb9"] {
 		margin-top: 0 !important;
-		margin-bottom: 0.25rem !important;
-		font-size: 0.76rem !important;
+		margin-bottom: 0.15rem !important;
+		font-size: 0.72rem !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] [data-id="4b57cfd2"] {
-		font-size: clamp(1.85rem, 7.2vw, 2.35rem) !important;
+		font-size: clamp(1.45rem, 6vw, 1.95rem) !important;
 		line-height: 1.05 !important;
-		margin-bottom: 0.35rem !important;
+		margin-bottom: 0 !important;
+		max-width: 100% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] {
-		flex-direction: column !important;
-		align-items: flex-start !important;
-		justify-content: flex-start !important;
-		gap: 1.05rem !important;
+		display: grid !important;
+		grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+		align-items: start !important;
+		justify-content: stretch !important;
+		gap: 14px !important;
+		width: 100% !important;
+		margin-top: auto !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="16f6b2f9"],
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1fcf7a66"] {
 		max-width: 100% !important;
 		width: 100% !important;
-		gap: 0.28rem !important;
+		min-width: 0 !important;
+		gap: 0.25rem !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"] h3,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] h2,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] h3 {
-		font-size: 1.32rem !important;
-		line-height: 1.1 !important;
+		font-size: 1.06rem !important;
+		line-height: 1.12 !important;
+		margin: 0 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49ca067e"] p {
-		font-size: 0.84rem !important;
-		line-height: 1.44 !important;
+		font-size: 0.74rem !important;
+		line-height: 1.38 !important;
+		margin: 0 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="14b72820"].gw-ken-burns::after {
-		background: linear-gradient(180deg, rgba(2, 18, 34, 0.35) 0%, rgba(2, 18, 34, 0.48) 42%, rgba(2, 18, 34, 0.86) 100%) !important;
+		background: linear-gradient(180deg, rgba(2, 18, 34, 0.56) 0%, rgba(2, 18, 34, 0.08) 28%, rgba(2, 18, 34, 0.12) 54%, rgba(2, 18, 34, 0.88) 78%, rgba(2, 18, 34, 0.94) 100%) !important;
 	}
 
 	/* Journeys (632): Escenas compartidas 2 en 2 ocupando pantalla completa vertical (50% + 50% sin línea blanca) */
@@ -4134,6 +4174,42 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		min-height: 100dvh !important;
 		height: 100dvh !important;
 		padding: 78px 22px 36px !important;
+	}
+
+	/* Journeys (632): enfoque focal por tarjeta para centrar animal/yate/sujeto en móvil */
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="42aed402"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="42aed402"] .gw-journey-photo img {
+		object-position: 66% 50% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6ec73fbe"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6ec73fbe"] .gw-journey-photo img {
+		object-position: 60% 55% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25de8ec3"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25de8ec3"] .gw-journey-photo img {
+		object-position: 43% 50% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo img {
+		object-position: 47% 50% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo img {
+		object-position: 63% 52% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3db8b9f6"] .gw-journey-photo,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3db8b9f6"] .gw-journey-photo img {
+		object-position: 64% 50% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7ccbb6a0"] .gw-parallax-bg,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7ccbb6a0"] .gw-parallax-bg img {
+		object-position: 73% 55% !important;
 	}
 
 	/* Plan Your Trip (593): Cuestionario 3 pasos + Lobo Marino responsivo */
@@ -4393,16 +4469,16 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		min-height: 100vh !important;
 		min-height: 100dvh !important;
 		height: 100dvh !important;
-		background: linear-gradient(180deg, #0d4a7a 0%, #155c8e 26%, #144970 72%, #052c4a 100%) !important;
+		background: #042b47 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-hero-scene .e-background-video__media,
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-hero-scene .e-background-video-container video,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="37582863"] video {
-		object-fit: contain !important;
-		object-position: center 45% !important;
-		-webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
-		mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+		object-fit: cover !important;
+		object-position: center center !important;
+		-webkit-mask-image: none !important;
+		mask-image: none !important;
 	}
 
 	.gw-galapagos-svg {
