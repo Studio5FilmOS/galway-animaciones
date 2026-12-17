@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.37.0
+ * Version: 2.38.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.37.0' );
+define( 'GALWAY_ANIM_VERSION', '2.38.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
@@ -1116,8 +1116,7 @@ function galway_anim_render_global_chrome() {
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-education.webp', 'en' => 'EDUCATION', 'es' => 'EDUCACIÓN', 'url' => $journeys_url ),
 		),
 		'the-islands' => array(
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-volcano-magma.webp', 'en' => 'VOLCANIC ORIGIN', 'es' => 'ORIGEN VOLCÁNICO', 'url' => $islands_url ),
-			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/islands-hero.webp', 'en' => 'ISLAND EXPLORER', 'es' => 'EXPLORAR ISLAS', 'url' => $islands_url ),
+			array( 'img' => GALWAY_ANIM_URL . 'assets/img/islands-map-preview.webp', 'en' => 'INTERACTIVE MAP', 'es' => 'MAPA INTERACTIVO', 'url' => $islands_url . '#interactive-map' ),
 		),
 		'mainland-ecuador' => array(
 			array( 'img' => 'https://www.galway.com.ec/wp-content/uploads/2026/12/mainland-quito-2.webp', 'en' => 'QUITO', 'es' => 'QUITO', 'url' => $mainland_url ),

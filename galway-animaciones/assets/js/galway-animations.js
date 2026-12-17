@@ -138,6 +138,11 @@
 		if (typeof syncGlobalChrome === 'function') {
 			syncGlobalChrome();
 		}
+		if (window.location.hash === '#interactive-map' && stageInfo && typeof stageInfo.scrollToScene === 'function' && stageInfo.scenes && stageInfo.scenes.length >= 3) {
+			setTimeout(function () {
+				stageInfo.scrollToScene(2);
+			}, 260);
+		}
 
 		// 7. Audio ambiental (Superficie / Submarino) con crossfade suave
 		initAmbientAudio(stageInfo);
@@ -364,6 +369,7 @@
 			'EDUCATION': 'EDUCACIÓN',
 			'VOLCANIC ORIGIN': 'ORIGEN VOLCÁNICO',
 			'ISLAND EXPLORER': 'EXPLORAR ISLAS',
+			'INTERACTIVE MAP': 'MAPA INTERACTIVO',
 			'OUR TEAM': 'NUESTRO EQUIPO',
 			'SINCE 2006': 'DESDE 2006'
 		};
@@ -416,6 +422,13 @@
 					el.innerHTML = mapEs;
 				} else {
 					el.innerHTML = el.dataset.gwOrigHtml;
+				}
+			});
+
+			document.querySelectorAll('.gw-gm-mobile-tab').forEach(function (tabBtn) {
+				var tabKey = tabBtn.getAttribute('data-gw-tab');
+				if (tabKey && navDict[tabKey]) {
+					tabBtn.textContent = navDict[tabKey][keyLang];
 				}
 			});
 		}
@@ -803,6 +816,37 @@
 			}
 		});
 
+		if (previewWrap && !previewWrap.querySelector('.gw-gm-mobile-tabs')) {
+			var mobileTabs = document.createElement('div');
+			mobileTabs.className = 'gw-gm-mobile-tabs notranslate';
+			mobileTabs.setAttribute('translate', 'no');
+			var tabDefs = [
+				{ key: 'home', en: 'HOME', es: 'INICIO' },
+				{ key: 'journeys', en: 'JOURNEYS', es: 'VIAJES' },
+				{ key: 'the-islands', en: 'THE ISLANDS', es: 'LAS ISLAS' },
+				{ key: 'mainland-ecuador', en: 'MAINLAND', es: 'CONTINENTAL' },
+				{ key: 'about-us', en: 'ABOUT US', es: 'NOSOTROS' }
+			];
+			var curLang = 'en';
+			try {
+				curLang = window.localStorage.getItem('gw_lang') === 'es' ? 'es' : 'en';
+			} catch (e) {}
+			tabDefs.forEach(function (td) {
+				var tBtn = document.createElement('button');
+				tBtn.type = 'button';
+				tBtn.className = 'gw-gm-mobile-tab';
+				tBtn.setAttribute('data-gw-tab', td.key);
+				tBtn.textContent = curLang === 'es' ? td.es : td.en;
+				tBtn.addEventListener('click', function (e) {
+					e.preventDefault();
+					e.stopPropagation();
+					showPreview(td.key);
+				});
+				mobileTabs.appendChild(tBtn);
+			});
+			previewWrap.insertBefore(mobileTabs, previewWrap.firstChild);
+		}
+
 		function clearPreview() {
 			overlay.classList.remove('is-preview-open', 'journeys-active');
 			previewPanels.forEach(function (panel) {
@@ -811,6 +855,11 @@
 			navLinks.forEach(function (lnk) {
 				lnk.classList.remove('is-previewed');
 			});
+			if (previewWrap) {
+				previewWrap.querySelectorAll('.gw-gm-mobile-tab').forEach(function (tb) {
+					tb.classList.remove('is-active');
+				});
+			}
 		}
 
 		function showPreview(navKey) {
@@ -827,11 +876,17 @@
 			navLinks.forEach(function (lnk) {
 				lnk.classList.toggle('is-previewed', lnk.getAttribute('data-gw-nav') === navKey);
 			});
+			if (previewWrap) {
+				previewWrap.querySelectorAll('.gw-gm-mobile-tab').forEach(function (tb) {
+					tb.classList.toggle('is-active', tb.getAttribute('data-gw-tab') === navKey);
+				});
+			}
 			overlay.classList.toggle('is-preview-open', foundPanel);
 			overlay.classList.toggle('journeys-active', foundPanel);
 		}
 
 		function scheduleClearPreview() {
+			if (window.innerWidth <= 1080) return;
 			if (previewHideTimer) clearTimeout(previewHideTimer);
 			previewHideTimer = setTimeout(clearPreview, 140);
 		}
@@ -872,6 +927,9 @@
 			overlay.classList.add('is-open');
 			overlay.setAttribute('aria-hidden', 'false');
 			document.body.classList.add('gw-menu-open');
+			if (window.innerWidth <= 1080) {
+				showPreview(activeKey || 'the-islands');
+			}
 			if (lenis) lenis.stop();
 		}
 
