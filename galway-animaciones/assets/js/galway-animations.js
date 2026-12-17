@@ -451,7 +451,17 @@
 			return;
 		}
 
+		if (switcher && typeof switcher.classList !== 'undefined') {
+			switcher.classList.add('notranslate');
+			switcher.setAttribute('translate', 'no');
+		}
 		buttons.forEach(function (btn) {
+			btn.classList.add('notranslate');
+			btn.setAttribute('translate', 'no');
+			if (btn.parentElement) {
+				btn.parentElement.classList.add('notranslate');
+				btn.parentElement.setAttribute('translate', 'no');
+			}
 			if (!btn.getAttribute('data-gw-lang')) {
 				if (btn.classList.contains('gw-tpl-lang-en') || btn.classList.contains('g-fe6727f') || /^\s*en\s*$/i.test(btn.textContent || '')) {
 					btn.setAttribute('data-gw-lang', 'en');
@@ -459,6 +469,8 @@
 					btn.setAttribute('data-gw-lang', 'es');
 				}
 			}
+			if (btn.getAttribute('data-gw-lang') === 'en') btn.textContent = 'EN';
+			if (btn.getAttribute('data-gw-lang') === 'es') btn.textContent = 'ES';
 		});
 
 		// Proteger textos de marca y nombres propios contra traducción automática
@@ -1551,14 +1563,19 @@
 				mCurtains.push(footerEl);
 			}
 
+			if (lenis && lenis.options) {
+				lenis.options.wheelMultiplier = 0.45;
+				lenis.options.duration = 1.75;
+			}
+
 			var mTotal = mCurtains.length;
 			var mSegments = [];
-			var mCursor = 0.22;
+			var mCursor = 0.35;
 
 			for (var mi = 1; mi < mTotal; mi++) {
 				var msStart = mCursor;
-				var msDur = 0.52;
-				var mhDur = (mi === mTotal - 1) ? 0.12 : 0.44;
+				var msDur = 0.45;
+				var mhDur = (mi === mTotal - 1) ? 0.18 : 0.85;
 				mSegments.push({
 					index: mi,
 					el: mCurtains[mi],
@@ -1574,7 +1591,7 @@
 			var mResetThresholds = [0];
 			mSegments.forEach(function (seg) {
 				var segDur = seg.end - seg.start;
-				mOffsets.push(seg.index === mTotal - 1 ? 1 : seg.end / mTotalUnits);
+				mOffsets.push(seg.index === mTotal - 1 ? 1 : (seg.end + (seg.index === mTotal - 1 ? 0 : 0.14)) / mTotalUnits);
 				mEnterThresholds.push((seg.start + segDur * 0.65) / mTotalUnits);
 				mResetThresholds.push(seg.start / mTotalUnits);
 			});
@@ -1601,17 +1618,17 @@
 					trigger: mStage,
 					start: 'top top',
 					end: function () {
-						return '+=' + Math.round((mTotal - 1) * (mainlandIsMobile ? 105 : 120)) + '%';
+						return '+=' + Math.round((mTotal - 1) * (mainlandIsMobile ? 135 : 195)) + '%';
 					},
 					pin: true,
 					pinSpacing: true,
-					scrub: mainlandIsMobile ? 0.35 : 0.85,
+					scrub: mainlandIsMobile ? 0.55 : 1.25,
 					anticipatePin: 1,
 					invalidateOnRefresh: true,
 					snap: (mainlandIsMobile && mTotal > 1) ? {
 						snapTo: mOffsets,
-						duration: { min: 0.20, max: 0.42 },
-						delay: 0.05,
+						duration: { min: 0.28, max: 0.55 },
+						delay: 0.10,
 						ease: 'power2.out'
 					} : false
 				}
@@ -1662,7 +1679,7 @@
 			});
 
 			state.masterTrigger = mTl.scrollTrigger;
-			mTl.to({}, { duration: 0.22 }, 0);
+			mTl.to({}, { duration: 0.35 }, 0);
 			if (heroBgEl && mSegments.length) {
 				mTl.to(heroBgEl, {
 					scale: 1.09,
@@ -1674,7 +1691,7 @@
 			mSegments.forEach(function (seg) {
 				mTl.to(seg.el, { yPercent: 0, ease: 'none', duration: seg.end - seg.start }, seg.start);
 			});
-			var mLastEnd = mSegments.length ? mSegments[mSegments.length - 1].end : 0.22;
+			var mLastEnd = mSegments.length ? mSegments[mSegments.length - 1].end : 0.35;
 			mTl.to({}, { duration: Math.max(0.05, mTotalUnits - mLastEnd) }, mLastEnd);
 
 			return state;

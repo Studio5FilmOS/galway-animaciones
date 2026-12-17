@@ -150,7 +150,7 @@ body.admin-bar .gw-stage > .g-ede2985 {
 	justify-content: center !important;
 	gap: clamp(1rem, 2.5vh, 2rem) !important;
 	overflow: hidden !important;
-	z-index: 5 !important;
+	z-index: 30 !important;
 	will-change: transform;
 }
 
@@ -244,15 +244,19 @@ body.admin-bar .gw-global-header {
 	.gw-global-header::before {
 		content: "";
 		position: absolute;
-		inset: 0 0 -4px 0;
+		inset: 0 0 -20px 0;
 		z-index: -1;
 		pointer-events: none;
-		background: linear-gradient(180deg, rgba(4, 29, 52, 0.30) 0%, rgba(4, 29, 52, 0) 100%);
+		background: linear-gradient(180deg, rgba(4, 29, 52, 0.90) 0%, rgba(4, 29, 52, 0.68) 58%, rgba(4, 29, 52, 0) 100%);
+		backdrop-filter: blur(10px);
+		-webkit-backdrop-filter: blur(10px);
+		-webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
+		mask-image: linear-gradient(180deg, #000 0%, #000 66%, transparent 100%);
 		transition: background 0.35s ease;
 	}
 
 	.gw-global-header.is-on-light::before {
-		background: linear-gradient(180deg, rgba(242, 239, 231, 0.72) 0%, rgba(242, 239, 231, 0) 100%);
+		background: linear-gradient(180deg, rgba(244, 240, 232, 0.96) 0%, rgba(244, 240, 232, 0.86) 62%, rgba(244, 240, 232, 0) 100%);
 	}
 }
 
@@ -3867,7 +3871,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		object-position: center center !important;
 	}
 
-	/* Traveler Experiences Reviews (HOME): compacto para entrar íntegro en 1 pantalla 100dvh */
+	/* Traveler Experiences Reviews (HOME): compacto y con espacio libre bajo el header fijo móvil */
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="29d2969a"],
 	body.galway-anim-enabled:not(.elementor-editor-active) .elementor-element-29d2969a {
 		min-height: 100dvh !important;
@@ -3875,15 +3879,16 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		max-width: 100% !important;
 		box-sizing: border-box !important;
 		justify-content: flex-start !important;
-		padding: 64px 16px 24px !important;
-		gap: 0.5rem !important;
+		padding: 84px 16px 28px !important;
+		gap: 0.45rem !important;
 		background-image: linear-gradient(180deg, rgba(244, 240, 232, 0.96) 0%, rgba(244, 240, 232, 0.92) 78%, rgba(244, 240, 232, 0.78) 100%), url("https://www.galway.com.ec/wp-content/uploads/2026/11/traveler-experiences.webp") !important;
 		background-position: center bottom !important;
 		background-size: cover !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="49b396e1"] {
-		width: 52px !important;
+		width: 44px !important;
+		margin-top: 0 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1f819759"] {
@@ -4027,12 +4032,27 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 		border-bottom: none !important;
 	}
 
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-band,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f {
+		align-items: flex-end !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-band::after,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f::after {
+		background: linear-gradient(180deg, rgba(4, 42, 66, 0.18) 0%, rgba(4, 42, 66, 0.08) 38%, rgba(4, 42, 66, 0.74) 70%, rgba(4, 42, 66, 0.93) 100%) !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-band.gw-tone-teal::after,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f.gw-tone-teal::after {
+		background: linear-gradient(180deg, rgba(6, 56, 68, 0.18) 0%, rgba(6, 56, 68, 0.08) 38%, rgba(6, 56, 68, 0.74) 70%, rgba(6, 56, 68, 0.93) 100%) !important;
+	}
+
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-content,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-04a6590 {
 		flex-direction: column !important;
 		align-items: flex-start !important;
-		padding: 18px 20px !important;
-		gap: 8px !important;
+		padding: 16px 20px 18px !important;
+		gap: 6px !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-content > *,
@@ -4045,38 +4065,38 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-1fda889.is-video-activ
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7ccbb6a0"] {
 		min-height: 100dvh !important;
 		height: 100dvh !important;
-		padding: 78px 22px 36px !important;
+		padding: 84px 22px 36px !important;
 	}
 
-	/* Journeys (632): enfoque focal por tarjeta para centrar animal/yate/sujeto en móvil */
+	/* Journeys (632): enfoque focal calculado por ancho real para no recortar cabezas/animales */
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="42aed402"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="42aed402"] .gw-journey-photo img {
-		object-position: 66% 50% !important;
+		object-position: 71% 50% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6ec73fbe"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6ec73fbe"] .gw-journey-photo img {
-		object-position: 60% 55% !important;
+		object-position: 67% 50% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25de8ec3"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25de8ec3"] .gw-journey-photo img {
-		object-position: 43% 50% !important;
+		object-position: 57% 50% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo img {
-		object-position: 47% 50% !important;
+		object-position: 54% 25% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo img {
-		object-position: 63% 52% !important;
+		object-position: 64% 50% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3db8b9f6"] .gw-journey-photo,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3db8b9f6"] .gw-journey-photo img {
-		object-position: 64% 50% !important;
+		object-position: 66% 50% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7ccbb6a0"] .gw-parallax-bg,
