@@ -473,8 +473,8 @@
 			if (btn.getAttribute('data-gw-lang') === 'es') btn.textContent = 'ES';
 		});
 
-		// Proteger textos de marca y nombres propios contra traducción automática
-		var noTransSelectors = '[data-id="51333e66"], [data-id="94ff9fd"], [data-id="40c85c2"], [data-id="78e51505"], [data-id="fd80fb1"], [data-id="3353134a"], [data-id="324d5b5a"], [data-id="54c519cc"], [data-id="6b8178d1"]';
+		// Proteger textos de marca, nombres propios, teléfonos y correos contra traducción automática
+		var noTransSelectors = '[data-id="51333e66"], [data-id="94ff9fd"], [data-id="68d25d5e"], [data-id="40c85c2"], [data-id="78e51505"], [data-id="a8e8566"], [data-id="fd80fb1"], [data-id="3353134a"], [data-id="fc0b3aa"], [data-id="38fa592d"], [data-id="1fe00e99"], [data-id="319b194b"], [data-id="324d5b5a"], [data-id="54c519cc"], [data-id="6b8178d1"], a[href^="mailto:"], a[href*="wa.me"], .gw-footer-scene a';
 		document.querySelectorAll(noTransSelectors).forEach(function (el) {
 			el.classList.add('notranslate');
 			el.setAttribute('translate', 'no');
