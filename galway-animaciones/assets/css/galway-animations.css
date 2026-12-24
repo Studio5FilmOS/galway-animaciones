@@ -4572,26 +4572,33 @@ font[style] {
 
 /* 14. Correcciones Globales & Flujo V2.51.0 */
 
-/* Menu Overlay: compacto, desglose por hover a la altura exacta de las 3 rayitas */
+/* Menu Overlay: menú vertical compacto justo debajo del header, alineado con las 3 rayitas */
 .gw-global-menu {
+	z-index: 9490 !important;
 	align-items: flex-start !important;
 	justify-content: flex-end !important;
-	padding: 14px 48px 24px !important;
-	background: rgba(2, 16, 30, 0.12) !important;
+	padding: 64px 56px 24px !important;
+	background: rgba(2, 16, 30, 0.10) !important;
 	backdrop-filter: none !important;
 	-webkit-backdrop-filter: none !important;
 }
 
 body.admin-bar .gw-global-menu {
-	padding-top: 46px !important;
+	padding-top: 96px !important;
 }
 
 @media (min-width: 1025px) {
+	.gw-global-menu.gw-is-template .elementor {
+		width: auto !important;
+		max-width: 100% !important;
+		margin-left: auto !important;
+	}
+
 	.gw-global-menu .gw-gm-stage,
 	.gw-global-menu.gw-is-template .gw-gm-tpl-stage,
 	.gw-global-menu.gw-is-template [data-id="4280ea8b"] {
 		width: auto !important;
-		max-width: calc(100vw - 64px) !important;
+		max-width: calc(100vw - 112px) !important;
 		margin: 0 !important;
 		padding: 0 !important;
 		display: flex !important;
@@ -4733,7 +4740,16 @@ body.admin-bar .gw-global-menu {
 	.gw-global-menu {
 		align-items: flex-start !important;
 		justify-content: flex-end !important;
-		padding: 12px 20px !important;
+		padding: 66px 24px 24px !important;
+	}
+
+	body.admin-bar .gw-global-menu {
+		padding-top: 112px !important;
+	}
+
+	.gw-global-menu.gw-is-template .elementor {
+		width: auto !important;
+		margin-left: auto !important;
 	}
 
 	.gw-global-menu.gw-is-template .gw-gm-tpl-stage,
