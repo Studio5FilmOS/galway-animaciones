@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.40.0';
+		var ver = '2.51.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -107,22 +107,17 @@
 			swapResponsiveVideo(homeHeroVid, base + 'home-hero-vertical.mp4?ver=' + ver, true);
 		}
 
-		// Home Iguana Manifesto video vertical (9:16)
-		var iguanaScene = document.querySelector('[data-id="1e464eb1"]');
-		var iguanaVid = iguanaScene ? iguanaScene.querySelector('video') : document.querySelector('[data-id="7a3f74f3"] video');
-		if (iguanaVid) {
-			swapResponsiveVideo(iguanaVid, base + 'home-iguana-vertical.mp4?ver=' + ver, false);
-			var iguanaBg = iguanaScene ? iguanaScene.querySelector('.gw-parallax-bg') : null;
-			if (iguanaBg) {
-				iguanaVid.addEventListener('loadeddata', function () {
-					iguanaBg.style.opacity = '0';
-				}, { once: true });
-			}
-		}
+		// Journeys Hero portada vertical (9:16)
+		document.querySelectorAll('[data-interaction-id="954726c3"], [data-interaction-id="51a44e51"]').forEach(function (el) {
+			swapResponsiveImg(el, base + 'journeys-hero-vertical.webp?ver=' + ver);
+		});
 
-		// The Islands Hero aéreo vertical
+		// The Islands Hero aéreo vertical (si existiera) y Bartolomé CTA finale
 		document.querySelectorAll('.gw-islands-hero-img').forEach(function (el) {
 			swapResponsiveImg(el, base + 'islands-hero-vertical.webp?ver=' + ver);
+		});
+		document.querySelectorAll('[data-interaction-id="25970770"]').forEach(function (el) {
+			swapResponsiveImg(el, base + 'islands-bartolome-vertical.webp?ver=' + ver);
 		});
 
 		// The Islands 3 capas volcánicas verticales
@@ -150,9 +145,9 @@
 			});
 		}
 
-		// Mainland Ecuador Hero vertical
+		// Mainland Ecuador Hero Cotopaxi vertical
 		document.querySelectorAll('.gw-mainland-hero-img').forEach(function (el) {
-			swapResponsiveImg(el, base + 'mainland-hero-vertical.webp?ver=' + ver);
+			swapResponsiveImg(el, base + 'mainland-hero-cotopaxi-vertical.webp?ver=' + ver);
 		});
 	}
 
@@ -190,7 +185,7 @@
 			gsap.registerPlugin(ScrollTrigger);
 		}
 
-		var stageInfo = { scenes: [], desktopOffsets: null, masterTrigger: null, activeSceneEl: null, setDotCallback: null, setOceanAudioCallback: null, scrollToScene: null };
+		var stageInfo = { scenes: [], desktopOffsets: null, masterTrigger: null, activeSceneEl: null, activeIndex: 0, setDotCallback: null, setOceanAudioCallback: null, scrollToScene: null };
 
 		// 1b. Header y barra inferior global con cristal traslúcido al hacer scroll
 		initFixedHeader(lenis, function () {
@@ -203,8 +198,10 @@
 		// 1d. Contact Us clicable (WhatsApp, Email, Maps) + botón subir al inicio suave
 		initInteractiveContacts(lenis);
 
-		// 2. Menú Sánduche Overlay + Panel de vista previa
-		initMenuOverlay(lenis);
+		// 2. Menú Sánduche Overlay + Panel de vista previa (apertura por hover + deep-links exactos)
+		initMenuOverlay(lenis, function () {
+			return stageInfo;
+		});
 
 		// 3. Envío AJAX del formulario [galway_trip_quiz]
 		initTripQuiz();
@@ -232,15 +229,19 @@
 		// 5. Entorno submarino (burbujas/partículas) + nado sutil del lobo marino
 		initOceanScene();
 
-		// 6. Indicador lateral de escenas
+		// 6. Indicador lateral de escenas + navegación estricta de 1 sección por scroll
 		initDepthNavigation(lenis, stageInfo);
+		initStepScrollController(lenis, stageInfo);
 		if (typeof syncGlobalChrome === 'function') {
 			syncGlobalChrome();
 		}
-		if (window.location.hash === '#interactive-map' && stageInfo && typeof stageInfo.scrollToScene === 'function' && stageInfo.scenes && stageInfo.scenes.length >= 3) {
-			setTimeout(function () {
-				stageInfo.scrollToScene(2);
-			}, 260);
+		if (window.location.hash && stageInfo && typeof stageInfo.scrollToScene === 'function' && stageInfo.scenes && stageInfo.scenes.length) {
+			var initialHashIdx = resolveSceneIndexByHash(window.location.hash, stageInfo);
+			if (initialHashIdx > 0) {
+				setTimeout(function () {
+					stageInfo.scrollToScene(initialHashIdx);
+				}, 280);
+			}
 		}
 
 		// 7. Audio ambiental (Superficie / Submarino) con crossfade suave
@@ -473,8 +474,8 @@
 			if (btn.getAttribute('data-gw-lang') === 'es') btn.textContent = 'ES';
 		});
 
-		// Proteger textos de marca, nombres propios, teléfonos y correos contra traducción automática
-		var noTransSelectors = '[data-id="51333e66"], [data-id="94ff9fd"], [data-id="68d25d5e"], [data-id="40c85c2"], [data-id="78e51505"], [data-id="a8e8566"], [data-id="fd80fb1"], [data-id="3353134a"], [data-id="fc0b3aa"], [data-id="38fa592d"], [data-id="1fe00e99"], [data-id="319b194b"], [data-id="324d5b5a"], [data-id="54c519cc"], [data-id="6b8178d1"], a[href^="mailto:"], a[href*="wa.me"], .gw-footer-scene a';
+		// Proteger textos de marca, correos y enlaces contra traducción automática (manteniendo PHONE traducible)
+		var noTransSelectors = '[data-id="68d25d5e"], [data-id="a8e8566"], [data-id="fc0b3aa"], [data-id="319b194b"], [data-id="6b8178d1"], a[href^="mailto:"], a[href*="wa.me"], .gw-footer-scene a';
 		document.querySelectorAll(noTransSelectors).forEach(function (el) {
 			el.classList.add('notranslate');
 			el.setAttribute('translate', 'no');
@@ -490,11 +491,14 @@
 			'about-us': { en: 'ABOUT US', es: 'NOSOTROS' }
 		};
 		var cardLabelMap = {
+			'SEA LIONS': 'LOBOS MARINOS',
 			'EXPLORE': 'EXPLORA',
 			'DISCOVER': 'DESCUBRE',
 			'LEARN': 'APRENDE',
+			'LIVEABOARD': 'LIVEABOARD',
 			'ON-BOARD': 'A BORDO',
 			'ISLAND HOPPING': 'ISLAND<br>HOPPING',
+			'SCUBA DIVING': 'BUCEO',
 			'DIVING': 'BUCEO',
 			'EDUCATION': 'EDUCACIÓN',
 			'VOLCANIC ORIGIN': 'ORIGEN VOLCÁNICO',
@@ -891,10 +895,59 @@
 		}, true);
 	}
 
+	function resolveSceneIndexByHash(rawHash, stageInfo) {
+		var clean = String(rawHash || '').replace(/^#/, '').trim().toLowerCase();
+		if (!clean || !stageInfo || !stageInfo.scenes || !stageInfo.scenes.length) {
+			return -1;
+		}
+		var scenes = stageInfo.scenes;
+		if (clean === 'hero' || clean === 'top' || clean === 'team' || clean === 'volcanic-origin') {
+			return 0;
+		}
+		if (clean === 'footer' || clean === 'contact') {
+			return scenes.length - 1;
+		}
+		var aliasMap = {
+			iguana: ['1e464eb1'],
+			reviews: ['29d2969a'],
+			liveaboard: ['2a3800e5', '42aed402'],
+			onboard: ['2a3800e5', '42aed402'],
+			'on-board': ['2a3800e5', '42aed402'],
+			'island-hopping': ['2a3800e5', '6ec73fbe'],
+			'scuba-diving': ['37c84bf8', '25de8ec3'],
+			diving: ['37c84bf8', '25de8ec3'],
+			'land-based': ['37c84bf8', '1855f8f0'],
+			combo: ['382081c', '60d0489b'],
+			education: ['382081c', '3db8b9f6'],
+			'interactive-map': ['81282e0'],
+			bartolome: ['bfb07ade'],
+			cuenca: ['5c17ec64'],
+			quito: ['7ced049d'],
+			papallacta: ['2e3e6bcc'],
+			amazonia: ['542b00f6'],
+			mindo: ['5c209cd1'],
+			otavalo: ['3fe9efa2']
+		};
+		var targetIds = aliasMap[clean] || [clean];
+		for (var i = 0; i < scenes.length; i++) {
+			var sc = scenes[i];
+			var sid = (sc.getAttribute('data-id') || '').toLowerCase();
+			if (targetIds.indexOf(sid) !== -1 || sc.id === clean) {
+				return i;
+			}
+			for (var t = 0; t < targetIds.length; t++) {
+				if (sc.querySelector('[data-id="' + targetIds[t] + '"], #' + targetIds[t])) {
+					return i;
+				}
+			}
+		}
+		return -1;
+	}
+
 	/**
-	 * Controla el Menú Sánduche Overlay unificado y marca en bold la página activa.
+	 * Controla el Menú Sánduche Overlay unificado (abre por hover en desktop y soporta deep-links por sección).
 	 */
-	function initMenuOverlay(lenis) {
+	function initMenuOverlay(lenis, getStageInfo) {
 		var overlay = document.querySelector('.gw-global-menu') || document.querySelector('.gw-menu-overlay, .g-e1203d2');
 		var toggles = document.querySelectorAll('.gw-menu-toggle, .g-22674b6, .gw-tpl-menu-open, .g-6f61ae0');
 		var closeBtns = document.querySelectorAll('.gw-menu-close, .g-9e390e4, .gw-tpl-menu-close, .g-6a38baf');
@@ -1013,8 +1066,18 @@
 			menuStage.addEventListener('mouseleave', scheduleClearPreview);
 		}
 
+		var menuHoverCloseTimer = null;
+
+		function cancelMenuClose() {
+			if (menuHoverCloseTimer) {
+				clearTimeout(menuHoverCloseTimer);
+				menuHoverCloseTimer = null;
+			}
+		}
+
 		function openMenu(e) {
 			if (e) e.preventDefault();
+			cancelMenuClose();
 			clearPreview();
 			overlay.classList.add('is-open');
 			overlay.setAttribute('aria-hidden', 'false');
@@ -1024,6 +1087,7 @@
 
 		function closeMenu(e) {
 			if (e) e.preventDefault();
+			cancelMenuClose();
 			overlay.classList.remove('is-open');
 			clearPreview();
 			overlay.setAttribute('aria-hidden', 'true');
@@ -1031,13 +1095,73 @@
 			if (lenis) lenis.start();
 		}
 
+		function scheduleMenuClose() {
+			if (window.innerWidth < 1025) return;
+			cancelMenuClose();
+			menuHoverCloseTimer = setTimeout(function () {
+				closeMenu();
+			}, 260);
+		}
+
 		toggles.forEach(function (btn) {
+			btn.addEventListener('mouseenter', function () {
+				if (window.innerWidth >= 1025) {
+					openMenu();
+				}
+			});
+			btn.addEventListener('mouseleave', scheduleMenuClose);
 			btn.addEventListener('click', function (e) {
+				if (window.innerWidth >= 1025) {
+					if (!overlay.classList.contains('is-open')) {
+						openMenu(e);
+					}
+					return;
+				}
 				if (overlay.classList.contains('is-open')) {
 					closeMenu(e);
 				} else {
 					openMenu(e);
 				}
+			});
+		});
+
+		var navCol = overlay.querySelector('.gw-gm-nav, .gw-tpl-menu-nav, .g-b317ca5');
+		if (navCol) {
+			navCol.addEventListener('mouseenter', cancelMenuClose);
+			navCol.addEventListener('mouseleave', function () {
+				scheduleClearPreview();
+				scheduleMenuClose();
+			});
+		}
+
+		if (previewWrap) {
+			previewWrap.addEventListener('mouseenter', cancelMenuClose);
+			previewWrap.addEventListener('mouseleave', function () {
+				scheduleClearPreview();
+				scheduleMenuClose();
+			});
+		}
+
+		overlay.querySelectorAll('a[href]').forEach(function (anchor) {
+			anchor.addEventListener('click', function (e) {
+				var href = anchor.getAttribute('href') || '';
+				if (!href || href === '#') return;
+				try {
+					var targetUrl = new URL(href, window.location.origin);
+					var curPath = (window.location.pathname || '/').replace(/\/$/, '') || '/';
+					var tgtPath = (targetUrl.pathname || '/').replace(/\/$/, '') || '/';
+					if (curPath === tgtPath && targetUrl.hash) {
+						var st = typeof getStageInfo === 'function' ? getStageInfo() : null;
+						var sIdx = resolveSceneIndexByHash(targetUrl.hash, st);
+						if (sIdx >= 0 && st && typeof st.scrollToScene === 'function') {
+							e.preventDefault();
+							closeMenu();
+							setTimeout(function () {
+								st.scrollToScene(sIdx);
+							}, 80);
+						}
+					}
+				} catch (err) {}
 			});
 		});
 
@@ -1618,17 +1742,17 @@
 					trigger: mStage,
 					start: 'top top',
 					end: function () {
-						return '+=' + Math.round((mTotal - 1) * (mainlandIsMobile ? 135 : 195)) + '%';
+						return '+=' + Math.round((mTotal - 1) * (mainlandIsMobile ? 120 : 140)) + '%';
 					},
 					pin: true,
 					pinSpacing: true,
-					scrub: mainlandIsMobile ? 0.55 : 1.25,
+					scrub: 0.22,
 					anticipatePin: 1,
 					invalidateOnRefresh: true,
-					snap: (mainlandIsMobile && mTotal > 1) ? {
+					snap: mTotal > 1 ? {
 						snapTo: mOffsets,
-						duration: { min: 0.28, max: 0.55 },
-						delay: 0.10,
+						duration: { min: 0.22, max: 0.45 },
+						delay: 0.06,
 						ease: 'power2.out'
 					} : false
 				}
@@ -1722,120 +1846,134 @@
 		}
 		state.scenes = curtains;
 
-		// Caso D: Página THE ISLANDS (Hero 4 frases + Evolución Volcánica + Mapa SVG + Footer)
-		var islandsHero = document.querySelector('.gw-islands-hero, .g-4f5ca03');
+		// Caso D: Página THE ISLANDS (Hero 3 etapas en loop -> Mapa Interactivo -> Bartolomé CTA -> Footer)
 		var volcanoScene = document.querySelector('.gw-volcano-scene, .g-3273024');
-		if (islandsHero && volcanoScene) {
-			var heroImg = islandsHero.querySelector('.gw-islands-hero-img, .g-a173e0d');
-			var heroPhrases = Array.prototype.slice.call(islandsHero.querySelectorAll('.gw-islands-hero-phrases > *, .g-43438ca > *'));
-			var heroDotsWrap = islandsHero.querySelector('.gw-islands-dots, .g-f19a2dd');
-			var heroStepDots = [];
-			if (heroDotsWrap) {
-				if (!heroDotsWrap.children.length) {
-					for (var dIdx = 0; dIdx < Math.max(1, heroPhrases.length); dIdx++) {
-						var sDot = document.createElement('span');
-						sDot.className = 'gw-islands-step-dot' + (dIdx === 0 ? ' is-active' : '');
-						heroDotsWrap.appendChild(sDot);
-						heroStepDots.push(sDot);
-					}
-				} else {
-					heroStepDots = Array.prototype.slice.call(heroDotsWrap.children);
-				}
-			}
-
+		if (volcanoScene) {
 			var volcanoLayers = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-layer, .g-83b3b9d'));
 			var volcanoSteps = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-step, .g-9aa2a44'));
+			var currentLoopStage = 0;
+			var loopTimer = null;
 
-			heroPhrases.forEach(function (el, idx) {
-				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 28 });
-			});
-			if (heroImg) gsap.set(heroImg, { scale: 1 });
-
-			volcanoLayers.forEach(function (el, idx) {
-				gsap.set(el, {
-					opacity: idx === 0 ? 1 : 0,
-					scale: idx === 0 ? 1.04 : (idx === 1 ? 1.04 : 1.03),
-					y: idx === 2 ? 18 : 0
+			function applyVolcanoLoopStage(stageIdx) {
+				currentLoopStage = stageIdx % Math.max(1, volcanoLayers.length);
+				volcanoScene.classList.toggle('is-magma-active', currentLoopStage === 1);
+				volcanoLayers.forEach(function (el, idx) {
+					var isAct = idx === currentLoopStage;
+					el.classList.toggle('is-loop-active', isAct);
+					gsap.to(el, {
+						opacity: isAct ? 1 : 0,
+						scale: isAct ? 1.06 : 1,
+						duration: 1.05,
+						ease: 'power2.inOut',
+						overwrite: 'auto'
+					});
 				});
-			});
-			volcanoSteps.forEach(function (el, idx) {
-				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 32 });
-			});
-			if (footerEl) {
-				resetSceneReveal(footerEl);
+				volcanoSteps.forEach(function (el, idx) {
+					var isAct = idx === currentLoopStage;
+					gsap.to(el, {
+						opacity: isAct ? 1 : 0,
+						y: isAct ? 0 : -16,
+						duration: 0.72,
+						ease: 'power2.out',
+						overwrite: 'auto'
+					});
+				});
 			}
 
-			var singlePhraseHero = heroPhrases.length <= 1;
-			var islandsIsMobile = window.innerWidth < 1025;
+			volcanoLayers.forEach(function (el, idx) {
+				gsap.set(el, { opacity: idx === 0 ? 1 : 0, scale: idx === 0 ? 1.02 : 1, y: 0 });
+			});
+			volcanoSteps.forEach(function (el, idx) {
+				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 18 });
+			});
+			applyVolcanoLoopStage(0);
 
-			state.desktopOffsets = singlePhraseHero ? [0.01, 0.24, 0.78, 1.0] : [0.01, 0.36, 0.82, 1.0];
+			function startVolcanoLoop() {
+				if (loopTimer || volcanoLayers.length < 2) return;
+				loopTimer = setInterval(function () {
+					applyVolcanoLoopStage(currentLoopStage + 1);
+				}, 3800);
+			}
+
+			function stopVolcanoLoop() {
+				if (loopTimer) {
+					clearInterval(loopTimer);
+					loopTimer = null;
+				}
+			}
+			startVolcanoLoop();
+
+			var isTotal = curtains.length;
+			var isSegments = [];
+			var isCursor = 0.16;
+			for (var ii = 1; ii < isTotal; ii++) {
+				var isStart = isCursor;
+				var isDur = 0.45;
+				var isHold = (ii === isTotal - 1) ? 0.08 : 0.45;
+				isSegments.push({ index: ii, el: curtains[ii], start: isStart, end: isStart + isDur });
+				isCursor += isDur + isHold;
+			}
+			var isTotalUnits = isCursor;
+			var isOffsets = [0];
+			var isEnterThresholds = [0];
+			var isResetThresholds = [0];
+			isSegments.forEach(function (seg) {
+				var segDur = seg.end - seg.start;
+				isOffsets.push(seg.index === isTotal - 1 ? 1 : (seg.end + 0.04) / isTotalUnits);
+				isEnterThresholds.push((seg.start + segDur * 0.65) / isTotalUnits);
+				isResetThresholds.push(seg.start / isTotalUnits);
+				if (seg.el !== volcanoScene) {
+					resetSceneReveal(seg.el);
+				}
+			});
+			state.desktopOffsets = isOffsets;
+
 			var lastIslandsSceneIdx = 0;
-
 			var isTl = gsap.timeline({
 				scrollTrigger: {
 					trigger: stage,
 					start: 'top top',
-					end: singlePhraseHero
-						? (islandsIsMobile ? '+=260%' : '+=380%')
-						: (islandsIsMobile ? '+=400%' : '+=640%'),
+					end: '+=' + Math.round((isTotal - 1) * 145) + '%',
 					pin: true,
 					pinSpacing: true,
-					scrub: islandsIsMobile ? 0.3 : 0.85,
+					scrub: 0.22,
 					anticipatePin: 1,
-					snap: islandsIsMobile ? {
-						snapTo: singlePhraseHero ? [0, 0.23, 0.45, 0.62, 0.78, 1] : [0, 0.14, 0.26, 0.48, 0.66, 0.80, 1],
-						duration: { min: 0.2, max: 0.45 },
-						delay: 0.05,
+					snap: isTotal > 1 ? {
+						snapTo: isOffsets,
+						duration: { min: 0.22, max: 0.45 },
+						delay: 0.06,
 						ease: 'power2.out'
 					} : false
 				}
 			});
 
-			function setHeroStepDot(activeStep) {
-				heroStepDots.forEach(function (d, i) {
-					d.classList.toggle('is-active', i === activeStep);
-				});
-			}
-
 			isTl.eventCallback('onUpdate', function () {
 				var tp = isTl.progress();
-
-				if (singlePhraseHero) {
-					setHeroStepDot(0);
-					volcanoScene.classList.toggle('is-magma-active', tp >= 0.32 && tp <= 0.66);
-				} else {
-					var hStep = 0;
-					if (tp < 0.05) hStep = 0;
-					else if (tp < 0.125) hStep = 1;
-					else if (tp < 0.20) hStep = 2;
-					else hStep = 3;
-					setHeroStepDot(Math.min(hStep, Math.max(0, heroStepDots.length - 1)));
-					volcanoScene.classList.toggle('is-magma-active', tp >= 0.42 && tp <= 0.68);
-				}
-
-				if (footerEl && tp <= 0.88 && footerEl.dataset.gwNeedsReset === '1') {
-					footerEl.dataset.gwNeedsReset = '0';
-					resetSceneReveal(footerEl);
-				}
-
 				var activeScIdx = 0;
-				if (singlePhraseHero) {
-					if (tp < 0.18) activeScIdx = 0;
-					else if (tp < 0.70) activeScIdx = 1;
-					else if (tp < 0.90) activeScIdx = 2;
-					else activeScIdx = 3;
+
+				for (var r = 1; r < isResetThresholds.length; r++) {
+					if (tp <= isResetThresholds[r] && curtains[r].dataset.gwNeedsReset === '1') {
+						curtains[r].dataset.gwNeedsReset = '0';
+						resetSceneReveal(curtains[r]);
+					}
+				}
+				for (var k = 1; k < isEnterThresholds.length; k++) {
+					if (tp >= isEnterThresholds[k]) {
+						activeScIdx = k;
+					}
+				}
+
+				if (activeScIdx === 0) {
+					startVolcanoLoop();
 				} else {
-					if (tp < 0.30) activeScIdx = 0;
-					else if (tp < 0.72) activeScIdx = 1;
-					else if (tp < 0.93) activeScIdx = 2;
-					else activeScIdx = 3;
+					stopVolcanoLoop();
 				}
 
 				if (activeScIdx !== lastIslandsSceneIdx) {
 					lastIslandsSceneIdx = activeScIdx;
-					if (activeScIdx === 3 && footerEl) {
-						footerEl.dataset.gwNeedsReset = '1';
-						playSceneReveal(footerEl);
+					if (activeScIdx >= 1 && curtains[activeScIdx]) {
+						curtains[activeScIdx].dataset.gwNeedsReset = '1';
+						playSceneReveal(curtains[activeScIdx]);
 					}
 				}
 
@@ -1845,101 +1983,27 @@
 			});
 
 			state.masterTrigger = isTl.scrollTrigger;
-
-			if (singlePhraseHero) {
-				if (heroImg) {
-					isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.20 }, 0);
-				}
-				if (curtains[1]) {
-					isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.11 }, 0.11);
-				}
-				if (volcanoLayers[0]) {
-					isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.22);
-				}
-				if (volcanoSteps[0] && volcanoSteps[1]) {
-					isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.06, ease: 'power2.in' }, 0.29);
-					if (volcanoLayers[1]) {
-						isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.10, ease: 'power1.inOut' }, 0.30);
-					}
-					isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.34);
-				}
-				if (volcanoSteps[1] && volcanoSteps[2]) {
-					isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.06, ease: 'power2.in' }, 0.47);
-					if (volcanoLayers[2]) {
-						isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.10, ease: 'power1.inOut' }, 0.48);
-					}
-					isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.06, ease: 'power2.out' }, 0.52);
-				}
-				if (curtains[2]) {
-					isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.10 }, 0.67);
-				}
-				isTl.to({}, { duration: 0.11 }, 0.77);
-				if (curtains[3]) {
-					isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.09 }, 0.88);
-				}
-				isTl.to({}, { duration: 0.03 }, 0.97);
-			} else {
-				if (heroImg) {
-					isTl.to(heroImg, { scale: 1.09, ease: 'none', duration: 0.30 }, 0);
-				}
-				isTl.to({}, { duration: 0.03 }, 0);
-				if (heroPhrases[0] && heroPhrases[1]) {
-					isTl.to(heroPhrases[0], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.03);
-					isTl.to(heroPhrases[1], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.045);
-				}
-				if (heroPhrases[1] && heroPhrases[2]) {
-					isTl.to(heroPhrases[1], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.105);
-					isTl.to(heroPhrases[2], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.12);
-				}
-				if (heroPhrases[2] && heroPhrases[3]) {
-					isTl.to(heroPhrases[2], { opacity: 0, y: -24, duration: 0.035, ease: 'power2.in' }, 0.18);
-					isTl.to(heroPhrases[3], { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, 0.195);
-				}
-
-				if (curtains[1]) {
-					isTl.to(curtains[1], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.26);
-				}
-				if (volcanoLayers[0]) {
-					isTl.to(volcanoLayers[0], { scale: 1, ease: 'none', duration: 0.10 }, 0.34);
-				}
-				if (volcanoSteps[0] && volcanoSteps[1]) {
-					isTl.to(volcanoSteps[0], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.39);
-					if (volcanoLayers[1]) {
-						isTl.to(volcanoLayers[1], { opacity: 1, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.40);
-					}
-					isTl.to(volcanoSteps[1], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.435);
-				}
-				if (volcanoSteps[1] && volcanoSteps[2]) {
-					isTl.to(volcanoSteps[1], { opacity: 0, y: -28, duration: 0.055, ease: 'power2.in' }, 0.54);
-					if (volcanoLayers[2]) {
-						isTl.to(volcanoLayers[2], { opacity: 1, y: 0, scale: 1, duration: 0.09, ease: 'power1.inOut' }, 0.55);
-					}
-					isTl.to(volcanoSteps[2], { opacity: 1, y: 0, duration: 0.055, ease: 'power2.out' }, 0.585);
-				}
-
-				if (curtains[2]) {
-					isTl.to(curtains[2], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.68);
-				}
-				isTl.to({}, { duration: 0.12 }, 0.76);
-				if (curtains[3]) {
-					isTl.to(curtains[3], { yPercent: 0, ease: 'none', duration: 0.08 }, 0.88);
-				}
-				isTl.to({}, { duration: 0.04 }, 0.96);
-			}
+			isTl.to({}, { duration: 0.16 }, 0);
+			isSegments.forEach(function (seg) {
+				isTl.to(seg.el, { yPercent: 0, ease: 'none', duration: seg.end - seg.start }, seg.start);
+			});
+			var isLastEnd = isSegments.length ? isSegments[isSegments.length - 1].end : 0.16;
+			isTl.to({}, { duration: Math.max(0.05, isTotalUnits - isLastEnd) }, isLastEnd);
 
 			return state;
 		}
 
-		// Caso C: Página multi-escena genérica (ej. Journeys con tarjetas 2 en 2 + Footer)
-		if (!pillarsWrap) {
+		// Caso C y B: Escenarios multi-cortina (Journeys con pares 2 en 2 + Footer, y Home 4 escenas: Hero -> Iguana estática -> Reviews -> Footer)
+		var isHomeStage = !!document.querySelector('[data-id="37582863"]');
+		if (!isHomeStage) {
 			var totalCurtains = curtains.length;
 			var segments = [];
-			var cursor = 0.25;
+			var cursor = 0.20;
 
 			for (var cIdx = 1; cIdx < totalCurtains; cIdx++) {
 				var sStart = cursor;
-				var sDur = 0.55;
-				var hDur = (cIdx === totalCurtains - 1) ? 0.10 : 0.45;
+				var sDur = 0.45;
+				var hDur = (cIdx === totalCurtains - 1) ? 0.08 : 0.45;
 				segments.push({
 					index: cIdx,
 					el: curtains[cIdx],
@@ -1955,8 +2019,8 @@
 			var resetThresholds = [0];
 			segments.forEach(function (seg) {
 				var segDur = seg.end - seg.start;
-				genOffsets.push(seg.index === totalCurtains - 1 ? 1 : seg.end / totalUnits);
-				enterThresholds.push((seg.start + segDur * 0.72) / totalUnits);
+				genOffsets.push(seg.index === totalCurtains - 1 ? 1 : (seg.end + 0.04) / totalUnits);
+				enterThresholds.push((seg.start + segDur * 0.65) / totalUnits);
 				resetThresholds.push(seg.start / totalUnits);
 				resetSceneReveal(seg.el);
 			});
@@ -1972,8 +2036,14 @@
 					end: '+=' + Math.round((totalCurtains - 1) * 145) + '%',
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.95,
-					anticipatePin: 1
+					scrub: 0.22,
+					anticipatePin: 1,
+					snap: totalCurtains > 1 ? {
+						snapTo: genOffsets,
+						duration: { min: 0.22, max: 0.45 },
+						delay: 0.06,
+						ease: 'power2.out'
+					} : false
 				}
 			});
 
@@ -2008,95 +2078,73 @@
 			});
 
 			state.masterTrigger = genTl.scrollTrigger;
-			genTl.to({}, { duration: 0.25 }, 0);
+			genTl.to({}, { duration: 0.20 }, 0);
 			segments.forEach(function (seg) {
 				genTl.to(seg.el, { yPercent: 0, ease: 'none', duration: seg.end - seg.start }, seg.start);
 			});
-			genTl.to({}, { duration: Math.max(0.05, totalUnits - (segments.length ? segments[segments.length - 1].end : 0.25)) }, segments.length ? segments[segments.length - 1].end : 0.25);
+			genTl.to({}, { duration: Math.max(0.05, totalUnits - (segments.length ? segments[segments.length - 1].end : 0.20)) }, segments.length ? segments[segments.length - 1].end : 0.20);
 
 			return state;
 		}
 
-		// Caso B: Escenario Maestro Home (5 cortinas: Hero, Pilares por hover, Iguana, Reviews, Footer)
-		state.desktopOffsets = [0, 0.28, 0.58, 0.83, 1.0];
-		var lastHomeIdx = 0;
-
-		if (pillarsWrap && pillars.length) {
-			pillars.forEach(function (pillar, idx) {
-				pillar.style.cursor = 'pointer';
-				pillar.addEventListener('mouseenter', function () {
-					setActivePillar(idx);
-				});
-				pillar.addEventListener('click', function () {
-					if (window.innerWidth < 1025) {
-						setActivePillar(currentPillar === idx ? -1 : idx);
-					}
-				});
-			});
-			pillarsWrap.addEventListener('mouseleave', function () {
-				setActivePillar(-1);
-			});
+		// Caso B: Escenario Maestro Home (4 cortinas exactas: Hero -> Iguana Amarilla Estática -> Traveler Experiences -> Footer)
+		var homeCount = curtains.length;
+		var homeSegments = [];
+		var homeCursor = 0.16;
+		for (var hi = 1; hi < homeCount; hi++) {
+			var hsStart = homeCursor;
+			var hsDur = 0.45;
+			var hhDur = (hi === homeCount - 1) ? 0.08 : 0.45;
+			homeSegments.push({ index: hi, el: curtains[hi], start: hsStart, end: hsStart + hsDur });
+			homeCursor += hsDur + hhDur;
 		}
+		var homeUnits = homeCursor;
+		var homeOffsets = [0];
+		var homeEnterThresh = [0];
+		var homeResetThresh = [0];
+		homeSegments.forEach(function (seg) {
+			var segDur = seg.end - seg.start;
+			homeOffsets.push(seg.index === homeCount - 1 ? 1 : (seg.end + 0.04) / homeUnits);
+			homeEnterThresh.push((seg.start + segDur * 0.65) / homeUnits);
+			homeResetThresh.push(seg.start / homeUnits);
+			if (seg.el.getAttribute('data-id') !== '1e464eb1') {
+				resetSceneReveal(seg.el);
+			}
+		});
+		state.desktopOffsets = homeOffsets;
 
-		var heroScene = allScenes[0];
-		var heroVideo = heroScene ? heroScene.querySelector('video, .elementor-background-video-container') : null;
+		var lastHomeIdx = 0;
+		var heroScene = curtains[0];
 		var heroVideoEl = heroScene ? heroScene.querySelector('video') : null;
 		if (heroScene) {
 			playSceneReveal(heroScene);
-		}
-		if (curtains[2]) resetSceneReveal(curtains[2]);
-		if (curtains[3]) resetSceneReveal(curtains[3]);
-		if (curtains[4]) resetSceneReveal(curtains[4]);
-
-		var iguanaBg = document.querySelector('.gw-parallax-bg, .g-f7a815f');
-		if (iguanaBg) {
-			gsap.set(iguanaBg, { yPercent: -10, scale: 1.12 });
-		}
-
-		var iguanaVideoEl = allScenes[2] ? allScenes[2].querySelector('video') : null;
-		if (iguanaVideoEl) {
-			iguanaVideoEl.muted = true;
-			iguanaVideoEl.loop = true;
-			iguanaVideoEl.playsInline = true;
-			iguanaVideoEl.pause();
 		}
 
 		var tl = gsap.timeline({
 			scrollTrigger: {
 				trigger: stage,
 				start: 'top top',
-				end: '+=520%',
+				end: '+=' + Math.round((homeCount - 1) * 145) + '%',
 				pin: true,
 				pinSpacing: true,
-				scrub: 0.95,
-				anticipatePin: 1
+				scrub: 0.22,
+				anticipatePin: 1,
+				snap: homeCount > 1 ? {
+					snapTo: homeOffsets,
+					duration: { min: 0.22, max: 0.45 },
+					delay: 0.06,
+					ease: 'power2.out'
+				} : false
 			}
 		});
-
-		var homeResetMap = [
-			{ idx: 2, threshold: 0.36 },
-			{ idx: 3, threshold: 0.64 },
-			{ idx: 4, threshold: 0.88 }
-		];
 
 		tl.eventCallback('onUpdate', function () {
 			var tp = tl.progress();
 
-			// En desktop los pilares los controla el hover; en móvil alternan automáticamente por scroll dentro de la cortina
-			if (pillars.length) {
-				if (tp < 0.08 || tp > 0.54) {
-					setActivePillar(-1);
-				} else if (window.innerWidth < 1025) {
-					var pProg = Math.min(1, Math.max(0, (tp - 0.14) / 0.30));
-					setActivePillar(pProg < 0.34 ? 0 : (pProg < 0.68 ? 1 : 2));
-				}
-			}
-
-			// Pausar video del Hero fuera de vista
 			if (heroVideoEl) {
 				heroVideoEl.muted = true;
 				heroVideoEl.playsInline = true;
-				if (tp < 0.24) {
+				if (tp < 0.26) {
 					if (heroVideoEl.paused) {
 						var hp = heroVideoEl.play();
 						if (hp && typeof hp.catch === 'function') hp.catch(function () {});
@@ -2106,91 +2154,46 @@
 				}
 			}
 
-			// Reproducir video de Iguana solo al llegar con el scroll y pausar al salir
-			if (iguanaVideoEl) {
-				if (tp >= 0.34 && tp < 0.80) {
-					if (iguanaVideoEl.paused) {
-						var ip = iguanaVideoEl.play();
-						if (ip && typeof ip.catch === 'function') ip.catch(function () {});
-					}
-				} else if (!iguanaVideoEl.paused) {
-					iguanaVideoEl.pause();
+			for (var r = 1; r < homeResetThresh.length; r++) {
+				var elReset = curtains[r];
+				if (elReset && elReset.getAttribute('data-id') !== '1e464eb1' && tp <= homeResetThresh[r] && elReset.dataset.gwNeedsReset === '1') {
+					elReset.dataset.gwNeedsReset = '0';
+					resetSceneReveal(elReset);
 				}
 			}
 
-			homeResetMap.forEach(function (item) {
-				var el = curtains[item.idx];
-				if (el && tp <= item.threshold && el.dataset.gwNeedsReset === '1') {
-					el.dataset.gwNeedsReset = '0';
-					resetSceneReveal(el);
-				}
-			});
-
 			var homeActiveIdx = 0;
-			if (tp < 0.14) homeActiveIdx = 0;
-			else if (tp < 0.47) homeActiveIdx = 1;
-			else if (tp < 0.74) homeActiveIdx = 2;
-			else if (tp < 0.93) homeActiveIdx = 3;
-			else homeActiveIdx = 4;
+			for (var k = 1; k < homeEnterThresh.length; k++) {
+				if (tp >= homeEnterThresh[k]) {
+					homeActiveIdx = k;
+				}
+			}
 
 			if (homeActiveIdx !== lastHomeIdx) {
 				lastHomeIdx = homeActiveIdx;
-				if (homeActiveIdx !== 1 && curtains[homeActiveIdx]) {
-					if (homeActiveIdx >= 2) {
-						curtains[homeActiveIdx].dataset.gwNeedsReset = '1';
+				var activeHomeScene = curtains[homeActiveIdx];
+				if (activeHomeScene) {
+					if (homeActiveIdx >= 1) {
+						activeHomeScene.dataset.gwNeedsReset = '1';
 					}
-					playSceneReveal(curtains[homeActiveIdx]);
+					if (activeHomeScene.getAttribute('data-id') !== '1e464eb1') {
+						playSceneReveal(activeHomeScene);
+					}
 				}
 			}
 
-			// Actualizar indicador lateral de escenas
 			if (state.setDotCallback) {
 				state.setDotCallback(homeActiveIdx);
 			}
 		});
 
 		state.masterTrigger = tl.scrollTrigger;
-
-		// 0.00 -> 0.06: Pausa inicial en Hero (protege boton PLAN YOUR TRIP y WhatsApp al cargar)
-		tl.to({}, { duration: 0.06 }, 0);
-
-		// 0.06 -> 0.22: Escena 2 (Pilares) se monta encima del Hero
-		if (allScenes[1]) {
-			tl.to(allScenes[1], { yPercent: 0, ease: 'none', duration: 0.16 }, 0.06);
-		}
-		if (heroVideo) {
-			tl.to(heroVideo, { scale: 1.06, ease: 'none', duration: 0.16 }, 0.06);
-		}
-
-		// 0.22 -> 0.36: Pausa cómoda en Pilares para interactuar con el mouse sobre las 3 columnas
-		tl.to({}, { duration: 0.14 }, 0.22);
-
-		// 0.36 -> 0.52: Escena 3 (Iguana Manifesto) se monta encima de Pilares con parallax suave
-		if (allScenes[2]) {
-			tl.to(allScenes[2], { yPercent: 0, ease: 'none', duration: 0.16 }, 0.36);
-		}
-		if (iguanaBg) {
-			tl.to(iguanaBg, { yPercent: 0, scale: 1, ease: 'none', duration: 0.16 }, 0.36);
-		}
-
-		// 0.52 -> 0.64: Pausa en Iguana Manifesto
-		tl.to({}, { duration: 0.12 }, 0.52);
-
-		// 0.64 -> 0.78: Escena 4 (Traveler Experiences) se monta encima de Iguana
-		if (allScenes[3]) {
-			tl.to(allScenes[3], { yPercent: 0, ease: 'none', duration: 0.14 }, 0.64);
-		}
-
-		// 0.78 -> 0.85: Pausa limpia para leer Traveler Experiences
-		tl.to({}, { duration: 0.07 }, 0.78);
-
-		// 0.85 -> 0.96: Escena 5 (Footer) se monta completamente sobre Traveler Experiences
-		if (footerEl) {
-			tl.to(footerEl, { yPercent: 0, ease: 'none', duration: 0.11 }, 0.85);
-		}
-
-		// 0.96 -> 1.00: Respiro final con Footer asentado al 100%
-		tl.to({}, { duration: 0.04 }, 0.96);
+		tl.to({}, { duration: 0.16 }, 0);
+		homeSegments.forEach(function (seg) {
+			tl.to(seg.el, { yPercent: 0, ease: 'none', duration: seg.end - seg.start }, seg.start);
+		});
+		var homeLastEnd = homeSegments.length ? homeSegments[homeSegments.length - 1].end : 0.16;
+		tl.to({}, { duration: Math.max(0.05, homeUnits - homeLastEnd) }, homeLastEnd);
 
 		return state;
 	}
@@ -2359,22 +2362,41 @@
 		var dots = [];
 		var desktopOffsets = (stageInfo && stageInfo.desktopOffsets) ? stageInfo.desktopOffsets : [0, 0.20, 0.66, 0.86, 1.0];
 
-		function scrollToSceneIndex(index) {
+		function scrollToSceneIndex(index, onDone) {
+			var safeIdx = Math.max(0, Math.min(scenes.length - 1, index));
+			if (stageInfo) {
+				stageInfo.activeIndex = safeIdx;
+			}
+			setActiveDot(safeIdx);
 			if (stageInfo.masterTrigger) {
 				var st = stageInfo.masterTrigger;
-				var progressTarget = desktopOffsets[index] !== undefined ? desktopOffsets[index] : index / (scenes.length - 1);
-				var targetY = st.start + (st.end - st.start) * progressTarget;
+				var progressTarget = desktopOffsets[safeIdx] !== undefined ? desktopOffsets[safeIdx] : safeIdx / (scenes.length - 1);
+				var targetY = Math.round(st.start + (st.end - st.start) * progressTarget);
 				if (lenis) {
-					lenis.scrollTo(targetY, { duration: 1.25 });
+					if (typeof lenis.stop === 'function') lenis.stop();
+					if (typeof lenis.start === 'function') lenis.start();
+					lenis.scrollTo(targetY, {
+						duration: 0.82,
+						lock: true,
+						force: true,
+						easing: function (t) { return 1 - Math.pow(1 - t, 3); },
+						onComplete: function () {
+							if (typeof onDone === 'function') onDone();
+						}
+					});
 				} else {
 					window.scrollTo({ top: targetY, behavior: 'smooth' });
+					if (typeof onDone === 'function') setTimeout(onDone, 700);
 				}
-			} else if (scenes[index]) {
+			} else if (scenes[safeIdx]) {
 				if (lenis) {
-					lenis.scrollTo(scenes[index], { duration: 1.2 });
+					lenis.scrollTo(scenes[safeIdx], { duration: 0.9, lock: true, force: true, onComplete: onDone });
 				} else {
-					scenes[index].scrollIntoView({ behavior: 'smooth' });
+					scenes[safeIdx].scrollIntoView({ behavior: 'smooth' });
+					if (typeof onDone === 'function') setTimeout(onDone, 700);
 				}
+			} else if (typeof onDone === 'function') {
+				onDone();
 			}
 		}
 
@@ -2406,9 +2428,12 @@
 			dots.forEach(function (d, i) {
 				d.classList.toggle('is-active', i === activeIndex);
 			});
-			if (stageInfo && scenes[activeIndex]) {
-				stageInfo.activeSceneEl = scenes[activeIndex];
-				nav.classList.toggle('is-on-light', isElementOnLightSurface(scenes[activeIndex]));
+			if (stageInfo) {
+				stageInfo.activeIndex = activeIndex;
+				if (scenes[activeIndex]) {
+					stageInfo.activeSceneEl = scenes[activeIndex];
+					nav.classList.toggle('is-on-light', isElementOnLightSurface(scenes[activeIndex]));
+				}
 			}
 			if (typeof syncGlobalChrome === 'function') {
 				syncGlobalChrome();
@@ -2417,11 +2442,115 @@
 
 		if (stageInfo) {
 			stageInfo.activeSceneEl = scenes[0] || null;
+			stageInfo.activeIndex = 0;
 			stageInfo.setDotCallback = setActiveDot;
 			stageInfo.scrollToScene = scrollToSceneIndex;
 		}
 
 		document.body.appendChild(nav);
+	}
+
+	/**
+	 * Garantiza navegación exacta de 1 sección por impulso de rueda, swipe táctil o teclado en escenarios apilados.
+	 */
+	function initStepScrollController(lenis, stageInfo) {
+		if (!stageInfo || !stageInfo.masterTrigger || !stageInfo.scenes || stageInfo.scenes.length < 2) {
+			return;
+		}
+
+		var total = stageInfo.scenes.length;
+		var isStepping = false;
+		var lockUntil = 0;
+		var wheelAccum = 0;
+		var wheelIdleTimer = null;
+		var touchStartY = 0;
+		var touchStartX = 0;
+		var touchTarget = null;
+
+		function hasScrollableAncestor(target, deltaY) {
+			var el = target && target.nodeType === 1 ? target : (target ? target.parentElement : null);
+			while (el && el !== document.body && el !== document.documentElement) {
+				var st = window.getComputedStyle(el);
+				var ovY = st ? st.overflowY : '';
+				if ((ovY === 'auto' || ovY === 'scroll') && el.scrollHeight > el.clientHeight + 3) {
+					if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 2) return true;
+					if (deltaY < 0 && el.scrollTop > 2) return true;
+					if (deltaY === 0) return true;
+				}
+				el = el.parentElement;
+			}
+			return false;
+		}
+
+		function stepBy(dir) {
+			var now = Date.now();
+			if (isStepping || now < lockUntil) {
+				return;
+			}
+			var cur = typeof stageInfo.activeIndex === 'number' ? stageInfo.activeIndex : 0;
+			var next = Math.max(0, Math.min(total - 1, cur + dir));
+			if (next === cur) {
+				return;
+			}
+			isStepping = true;
+			lockUntil = now + 880;
+			wheelAccum = 0;
+			stageInfo.scrollToScene(next, function () {
+				isStepping = false;
+			});
+			setTimeout(function () {
+				isStepping = false;
+			}, 900);
+		}
+
+		window.addEventListener('wheel', function (e) {
+			if (document.body.classList.contains('gw-menu-open')) return;
+			if (hasScrollableAncestor(e.target, e.deltaY)) return;
+			e.preventDefault();
+			var now = Date.now();
+			if (isStepping || now < lockUntil) {
+				wheelAccum = 0;
+				return;
+			}
+			wheelAccum += e.deltaY;
+			clearTimeout(wheelIdleTimer);
+			wheelIdleTimer = setTimeout(function () {
+				wheelAccum = 0;
+			}, 140);
+			if (Math.abs(wheelAccum) >= 14) {
+				stepBy(wheelAccum > 0 ? 1 : -1);
+			}
+		}, { passive: false });
+
+		window.addEventListener('touchstart', function (e) {
+			if (!e.touches || !e.touches.length) return;
+			touchStartY = e.touches[0].clientY;
+			touchStartX = e.touches[0].clientX;
+			touchTarget = e.target;
+		}, { passive: true });
+
+		window.addEventListener('touchend', function (e) {
+			if (document.body.classList.contains('gw-menu-open')) return;
+			if (!e.changedTouches || !e.changedTouches.length) return;
+			var dy = touchStartY - e.changedTouches[0].clientY;
+			var dx = touchStartX - e.changedTouches[0].clientX;
+			if (Math.abs(dy) < 34 || Math.abs(dy) <= Math.abs(dx)) return;
+			if (hasScrollableAncestor(touchTarget, dy)) return;
+			stepBy(dy > 0 ? 1 : -1);
+		}, { passive: true });
+
+		window.addEventListener('keydown', function (e) {
+			if (document.body.classList.contains('gw-menu-open')) return;
+			var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+			if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+			if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+				e.preventDefault();
+				stepBy(1);
+			} else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+				e.preventDefault();
+				stepBy(-1);
+			}
+		});
 	}
 
 	/**
@@ -2529,13 +2658,22 @@
 			}
 		}
 
+		var pendingVideoSlides = ['5c17ec64', '2e3e6bcc', '542b00f6', '5c209cd1', '3fe9efa2'];
+
 		mediaBlocks.forEach(function (blk) {
+			var slide = blk.closest ? blk.closest('[data-id]') : null;
+			var slideId = slide ? slide.getAttribute('data-id') : '';
 			var vid = blk.querySelector('video');
 			if (vid) {
 				prepMobileVideo(vid);
 				vid.preload = 'metadata';
 				vid.removeAttribute('autoplay');
 				vid.pause();
+			}
+
+			if (pendingVideoSlides.indexOf(slideId) !== -1) {
+				// Pausado hasta recibir nuevos .mp4 sin personas / nueva cascada de Mindo
+				return;
 			}
 
 			if (!blk.querySelector('.gw-mainland-hover-badge')) {
@@ -2596,6 +2734,114 @@
 
 		var cardMap = {};
 		var cardList = Array.prototype.slice.call(cardsPanel.querySelectorAll('.gw-island-card, .g-5905f80'));
+
+		// 4 slides ampliables para Isabela, Santa Cruz, San Cristóbal y Floreana (listos para contenido final)
+		var expandableExtras = {
+			isabela: [
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 01', text: 'Explore the volcanic calderas of Sierra Negra and dramatic lava fields shaped by five active shield volcanoes.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 02', text: 'Encounter wild giant tortoises roaming freely across the humid highlands and lush coastal wetlands.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 03', text: 'Snorkel through emerald lava arches at Los Túneles alongside sea turtles, seahorses, and Galápagos penguins.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec1-liveaboard.webp', tag: 'HIGHLIGHT 04', text: 'Unwind on tranquil white-sand beaches in Puerto Villamil with bespoke guided kayaking and sunset sails.' }
+			],
+			'santa-cruz': [
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 01', text: 'Walk through misty highland reserves where ancient giant tortoises graze beneath moss-covered scalesia forests.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 02', text: 'Stroll along Tortuga Bay’s pristine coral sand crescent and kayak its calm mangrove lagoons.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec6-education.webp', tag: 'HIGHLIGHT 03', text: 'Visit the Charles Darwin Research Station to learn firsthand about archipelago conservation and endemic species.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 04', text: 'Launch private day yacht charters from Puerto Ayora toward nearby uninhabited islands.' }
+			],
+			'san-cristobal': [
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/home-sea-lions-thumb.webp', tag: 'HIGHLIGHT 01', text: 'Share sandy coves with playful Galápagos sea lion colonies right along the coastal trails of La Lobería.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp', tag: 'HIGHLIGHT 02', text: 'Dive or snorkel beside Kicker Rock (León Dormido), home to eagle rays, sea turtles, and schooling hammerheads.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 03', text: 'Spot red-footed and Nazca boobies soaring over dramatic cliffs at Punta Pitt on the easternmost tip.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 04', text: 'Discover El Junco crater lagoon and learn island history overlooking Chatham’s turquoise bays.' }
+			],
+			floreana: [
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 01', text: 'Deliver a postcard by hand at historic Post Office Bay, continuing a 200-year whalers’ tradition.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp', tag: 'HIGHLIGHT 02', text: 'Snorkel the flooded volcanic cone of Devil’s Crown amid swirling schools of vibrant reef fish and sea lions.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 03', text: 'Walk Punta Cormorant’s olive-green olivine crystal beach and spot pink flamingos in the saltwater lagoon.' },
+				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 04', text: 'Explore mossy highland caves and serene stone springs steeped in Galápagos pioneer legends.' }
+			]
+		};
+
+		function attachExpandableSlides(card, slug) {
+			var extras = expandableExtras[slug];
+			if (!extras || !extras.length || card.dataset.gwCarouselReady === '1') return;
+			card.dataset.gwCarouselReady = '1';
+
+			var imgEl = card.querySelector('img');
+			var descEl = card.querySelector('p:last-of-type');
+			var badgeEl = card.querySelector('p:first-of-type');
+			if (!imgEl || !descEl) return;
+
+			var baseImgSrc = imgEl.getAttribute('src') || '';
+			var baseImgSrcset = imgEl.getAttribute('srcset') || '';
+			var baseDescHtml = descEl.innerHTML;
+			var baseBadgeHtml = badgeEl && badgeEl !== descEl ? badgeEl.innerHTML : '';
+
+			var slides = [{ img: baseImgSrc, srcset: baseImgSrcset, tag: baseBadgeHtml, text: baseDescHtml }].concat(
+				extras.map(function (ex) {
+					return { img: ex.img, srcset: '', tag: ex.tag, text: ex.text };
+				})
+			);
+
+			var activeSlideIdx = 0;
+			var sliderBox = document.createElement('div');
+			sliderBox.className = 'gw-island-card-slider';
+			sliderBox.innerHTML =
+				'<div class="gw-island-card-controls">' +
+					'<div class="gw-island-slide-dots"></div>' +
+					'<div class="gw-island-slide-nav">' +
+						'<span class="gw-island-slide-count notranslate" translate="no">1 / ' + slides.length + '</span>' +
+						'<button type="button" class="gw-island-arrow-btn gw-island-prev" aria-label="Previous highlight">&#8592;</button>' +
+						'<button type="button" class="gw-island-arrow-btn gw-island-next" aria-label="Next highlight">&#8594;</button>' +
+					'</div>' +
+				'</div>';
+			card.appendChild(sliderBox);
+
+			var dotsWrap = sliderBox.querySelector('.gw-island-slide-dots');
+			var countEl = sliderBox.querySelector('.gw-island-slide-count');
+			var prevBtn = sliderBox.querySelector('.gw-island-prev');
+			var nextBtn = sliderBox.querySelector('.gw-island-next');
+			var sDots = slides.map(function (_, idx) {
+				var d = document.createElement('span');
+				d.className = 'gw-island-slide-dot' + (idx === 0 ? ' is-active' : '');
+				dotsWrap.appendChild(d);
+				return d;
+			});
+
+			function renderSlide(idx) {
+				activeSlideIdx = (idx + slides.length) % slides.length;
+				var item = slides[activeSlideIdx];
+				if (item.srcset) {
+					imgEl.setAttribute('srcset', item.srcset);
+				} else {
+					imgEl.removeAttribute('srcset');
+				}
+				imgEl.setAttribute('src', item.img);
+				descEl.innerHTML = item.text;
+				if (badgeEl && badgeEl !== descEl) {
+					badgeEl.innerHTML = item.tag || baseBadgeHtml;
+				}
+				countEl.textContent = (activeSlideIdx + 1) + ' / ' + slides.length;
+				sDots.forEach(function (dot, di) {
+					dot.classList.toggle('is-active', di === activeSlideIdx);
+				});
+			}
+
+			card.gwResetIslandSlide = function () {
+				renderSlide(0);
+			};
+
+			prevBtn.addEventListener('click', function (e) {
+				e.stopPropagation();
+				renderSlide(activeSlideIdx - 1);
+			});
+			nextBtn.addEventListener('click', function (e) {
+				e.stopPropagation();
+				renderSlide(activeSlideIdx + 1);
+			});
+		}
+
 		cardList.forEach(function (card) {
 			var slug = '';
 			card.classList.forEach(function (cls) {
@@ -2612,6 +2858,7 @@
 			if (slug) {
 				card.dataset.gwIsland = slug;
 				cardMap[slug] = card;
+				attachExpandableSlides(card, slug);
 			}
 		});
 
@@ -2657,7 +2904,12 @@
 			cardList.forEach(function (c) {
 				var match = c.dataset.gwIsland === slug;
 				c.classList.toggle('is-active', match);
-				if (match) activeCard = c;
+				if (match) {
+					activeCard = c;
+					if (typeof c.gwResetIslandSlide === 'function') {
+						c.gwResetIslandSlide();
+					}
+				}
 			});
 			if (activeCard && window.innerWidth <= 1024) {
 				setTimeout(function () {

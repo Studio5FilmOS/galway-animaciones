@@ -2538,8 +2538,9 @@ body.galway-anim-enabled [data-id="50944e60"] [data-id="6cc5fba3"] {
 }
 
 .gw-check input[type="checkbox"]:checked {
-	background-color: #d4b16a;
-	border-color: #d4b16a;
+	background-color: rgba(212, 177, 106, 0.22) !important;
+	border-color: #d4b16a !important;
+	box-shadow: 0 0 0 2px rgba(212, 177, 106, 0.2) !important;
 }
 
 .gw-check input[type="checkbox"]:checked::after {
@@ -2549,8 +2550,9 @@ body.galway-anim-enabled [data-id="50944e60"] [data-id="6cc5fba3"] {
 	top: 1px;
 	width: 4px;
 	height: 8px;
-	border: solid #031d36;
-	border-width: 0 2px 2px 0;
+	box-sizing: content-box !important;
+	border: solid #d4b16a !important;
+	border-width: 0 2.2px 2.2px 0 !important;
 	transform: rotate(45deg);
 }
 
@@ -4565,6 +4567,377 @@ font[style] {
 	.gw-depth-nav {
 		right: 10px !important;
 		gap: 8px !important;
+	}
+}
+
+/* 14. Correcciones Globales & Flujo V2.51.0 */
+
+/* Menu Overlay: apertura por hover, anclado siempre a la derecha */
+@media (min-width: 1025px) {
+	.gw-global-menu .gw-gm-stage,
+	.gw-global-menu.gw-is-template .gw-gm-tpl-stage,
+	.gw-global-menu.gw-is-template [data-id="4280ea8b"] {
+		width: 100% !important;
+		max-width: none !important;
+		margin: 0 !important;
+		padding: 0 clamp(28px, 4.5vw, 64px) !important;
+		display: flex !important;
+		flex-direction: row !important;
+		align-items: center !important;
+		justify-content: flex-end !important;
+		gap: clamp(28px, 4vw, 56px) !important;
+	}
+
+	.gw-global-menu .gw-gm-nav,
+	.gw-global-menu.gw-is-template .gw-tpl-menu-nav,
+	.gw-global-menu.gw-is-template .g-b317ca5 {
+		flex: 0 0 auto !important;
+		width: auto !important;
+		min-width: clamp(240px, 21vw, 310px) !important;
+		min-height: 100vh !important;
+		display: flex !important;
+		flex-direction: column !important;
+		justify-content: center !important;
+		align-items: flex-end !important;
+		text-align: right !important;
+		margin-left: 0 !important;
+		transform: translateX(36px);
+		transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) !important;
+	}
+
+	.gw-global-menu.is-open .gw-gm-nav,
+	.gw-global-menu.is-open .gw-tpl-menu-nav,
+	.gw-global-menu.is-open .g-b317ca5 {
+		transform: translateX(0);
+	}
+}
+
+/* Home Iguana Amarilla estática (sin video ni animación parallax/zoom) */
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1e464eb1"] {
+	position: relative !important;
+	background: #041d34 !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1e464eb1"]::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(90deg, rgba(2, 20, 38, 0.68) 0%, rgba(2, 20, 38, 0.28) 48%, rgba(2, 20, 38, 0.14) 100%);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1e464eb1"]::after,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f548501"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f548501"] img {
+	animation: none !important;
+	transition: none !important;
+	transform: none !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f548501"] {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	z-index: 0 !important;
+	pointer-events: none !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f548501"] img {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover !important;
+	object-position: 62% 36% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1b06af4d"] {
+	position: relative !important;
+	z-index: 3 !important;
+}
+
+/* Journeys: degradado lateral en las 5 nuevas secciones (tiburones intacto) */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-band:not([data-id="25de8ec3"])::after,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f:not([data-id="25de8ec3"])::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(
+		90deg,
+		rgba(3, 28, 52, 0.80) 0%,
+		rgba(3, 28, 52, 0.40) 26%,
+		rgba(3, 28, 52, 0.08) 50%,
+		rgba(3, 28, 52, 0.40) 74%,
+		rgba(3, 28, 52, 0.80) 100%
+	) !important;
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-band:not([data-id="25de8ec3"])::after,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f:not([data-id="25de8ec3"])::after {
+		background: linear-gradient(
+			180deg,
+			rgba(3, 28, 52, 0.46) 0%,
+			rgba(3, 28, 52, 0.16) 44%,
+			rgba(3, 28, 52, 0.78) 100%
+		) !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="42aed402"] .gw-journey-photo img {
+		object-position: 50% 45% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6ec73fbe"] .gw-journey-photo img {
+		object-position: 46% 38% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo img {
+		object-position: 36% 42% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo img {
+		object-position: 50% 45% !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3db8b9f6"] .gw-journey-photo img {
+		object-position: 38% 30% !important;
+	}
+}
+
+/* The Islands: Hero 3-etapas loop continuo (Mar -> Volcán -> Isla) + Bartolomé CTA finale */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene .gw-volcano-layer,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 .g-83b3b9d {
+	transition: opacity 1.15s ease-in-out, transform 6.8s cubic-bezier(0.22, 1, 0.36, 1);
+	will-change: opacity, transform;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene .gw-volcano-layer.is-loop-active,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 .g-83b3b9d.is-loop-active {
+	opacity: 1 !important;
+	transform: scale(1.06) !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene .gw-volcano-step,
+body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 .g-9aa2a44 {
+	transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene .gw-volcano-step,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 .g-9aa2a44 {
+		left: 24px !important;
+		right: 24px !important;
+		width: auto !important;
+		top: auto !important;
+		bottom: 9vh !important;
+		transform: none !important;
+	}
+}
+
+/* Bartolomé Plan Your Trip CTA scene (final de The Islands) */
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="bfb07ade"] {
+	position: relative !important;
+	width: 100% !important;
+	height: 100vh !important;
+	height: 100dvh !important;
+	overflow: hidden !important;
+	background: #031d36 !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="bfb07ade"]::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		rgba(2, 20, 38, 0.22) 0%,
+		rgba(2, 20, 38, 0.08) 42%,
+		rgba(2, 20, 38, 0.78) 100%
+	);
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25970770"] {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	z-index: 0 !important;
+	pointer-events: none !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="25970770"] img {
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover !important;
+	object-position: center center !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5f6f4283"] {
+	position: relative !important;
+	z-index: 3 !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="591d233f"] {
+	border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+	background: rgba(255, 255, 255, 0.06) !important;
+	backdrop-filter: blur(8px) !important;
+	-webkit-backdrop-filter: blur(8px) !important;
+	border-radius: 999px !important;
+	color: #ffffff !important;
+	text-decoration: none !important;
+	transition: background-color 0.28s ease, border-color 0.28s ease, transform 0.28s ease !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="591d233f"]:hover {
+	background: rgba(255, 255, 255, 0.18) !important;
+	border-color: #ffffff !important;
+	transform: translateY(-2px);
+}
+
+/* Galápagos Mapa Interactivo: carrusel de 4 slides extra (flecha siguiente) en 4 islas principales */
+.gw-island-card-slider {
+	margin-top: 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.gw-island-card-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding-top: 8px;
+	border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gw-island-slide-dots {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.gw-island-slide-dot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.28);
+	transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.gw-island-slide-dot.is-active {
+	width: 18px;
+	background: #ffd166;
+}
+
+.gw-island-slide-nav {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.gw-island-slide-count {
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	color: rgba(245, 243, 238, 0.75);
+}
+
+.gw-island-arrow-btn {
+	width: 32px;
+	height: 32px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 209, 102, 0.55);
+	background: rgba(255, 209, 102, 0.12);
+	color: #ffd166;
+	font-size: 15px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition: background-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
+}
+
+.gw-island-arrow-btn:hover {
+	background: #ffd166;
+	color: #031d36;
+	transform: scale(1.06);
+}
+
+.gw-island-slide-badge {
+	display: inline-block;
+	font-size: 0.68rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #ffd166;
+	font-weight: 600;
+}
+
+.gw-island-slide-note {
+	font-size: 0.76rem;
+	font-style: italic;
+	color: rgba(245, 243, 238, 0.66);
+	margin-top: 2px;
+}
+
+/* Plan Your Trip: formulario centrado sin lobo marino y título debajo del formulario */
+body.galway-anim-enabled [data-id="50944e60"] [data-id="6cc5fba3"] {
+	justify-content: center !important;
+}
+
+@media (min-width: 1025px) {
+	body.galway-anim-enabled [data-id="50944e60"] [data-id="12a8952f"] {
+		flex: 0 1 780px !important;
+		max-width: 780px !important;
+		width: 100% !important;
+		margin: 0 auto !important;
+	}
+}
+
+body.galway-anim-enabled [data-id="50944e60"] [data-id="15f47465"] {
+	margin-top: 20px !important;
+	margin-bottom: 0 !important;
+	text-align: center !important;
+	align-self: center !important;
+}
+
+/* About Us: encuadre seguro de rostros en desktop y móvil */
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="d1e32cc"] img {
+	object-position: 50% 42% !important;
+}
+
+/* Footer: íconos sociales movidos a la columna izquierda (entre horario y Privacy Policy) */
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3be91a4e"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5e09fdac"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f4fa423"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5399230c"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5bd2b050"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="54d508d0"] {
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 18px !important;
+	width: auto !important;
+	margin: 10px 0 8px !important;
+	padding: 0 !important;
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="3be91a4e"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5e09fdac"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4f4fa423"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5399230c"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5bd2b050"],
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="54d508d0"] {
+		grid-column: 1 / -1 !important;
+		width: 100% !important;
+		margin: 4px 0 2px !important;
 	}
 }
 
