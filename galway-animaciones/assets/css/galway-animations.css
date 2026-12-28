@@ -3891,11 +3891,25 @@ font[style] {
 		overflow-x: clip !important;
 	}
 
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage {
+		overscroll-behavior-y: none !important;
+	}
+
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .gw-scene,
-	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .g-ede2985,
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .g-ede2985 {
+		overflow-y: hidden !important;
+		overflow-x: hidden !important;
+		touch-action: pan-x !important;
+		overscroll-behavior-y: none !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="29d2969a"],
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .gw-islands-map-scene,
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .gw-footer-curtain {
 		overflow-y: auto !important;
 		overflow-x: hidden !important;
+		touch-action: pan-y !important;
+		overscroll-behavior-y: contain !important;
 		-webkit-overflow-scrolling: touch;
 	}
 
@@ -5097,6 +5111,46 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="4f5
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1b06af4d"] {
 	position: relative !important;
 	z-index: 3 !important;
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 1.5rem !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1c6d4264"],
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="1c6d4264"] {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	opacity: 1 !important;
+	visibility: visible !important;
+	border: 1.5px solid rgba(255, 255, 255, 0.88) !important;
+	background: rgba(3, 29, 54, 0.28) !important;
+	backdrop-filter: blur(8px) !important;
+	-webkit-backdrop-filter: blur(8px) !important;
+	color: #ffffff !important;
+	border-radius: 999px !important;
+	text-decoration: none !important;
+	padding: 14px 32px !important;
+	z-index: 4 !important;
+}
+
+/* Garantizar que todas las cortinas dentro de .gw-stage permanezcan apiladas en position:absolute (0,0) */
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .gw-scene,
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .g-ede2985,
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="37582863"],
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="1e464eb1"],
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="bfb07ade"],
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > [data-id="8c32d07d"],
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-stage > .gw-footer-curtain {
+	position: absolute !important;
+	top: 0 !important;
+	left: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	min-height: 100% !important;
+	max-height: 100% !important;
 }
 
 /* Journeys: degradado lateral en las 5 nuevas secciones (tiburones intacto) */
