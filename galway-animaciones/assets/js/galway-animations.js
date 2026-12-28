@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.61.3';
+		var ver = '2.61.4';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -151,7 +151,28 @@
 		});
 	}
 
+	function syncMobileViewportHeight() {
+		if (window.innerWidth >= 1025) {
+			document.documentElement.style.removeProperty('--gw-mob-hero-h');
+			return;
+		}
+		var h = window.innerHeight || document.documentElement.clientHeight || 0;
+		if (h > 0) {
+			document.documentElement.style.setProperty('--gw-mob-hero-h', h + 'px');
+		}
+	}
+
+	syncMobileViewportHeight();
+	window.addEventListener('resize', syncMobileViewportHeight, { passive: true });
+	window.addEventListener('orientationchange', function () {
+		setTimeout(syncMobileViewportHeight, 120);
+	}, { passive: true });
+	if (window.visualViewport && typeof window.visualViewport.addEventListener === 'function') {
+		window.visualViewport.addEventListener('resize', syncMobileViewportHeight, { passive: true });
+	}
+
 	document.addEventListener('DOMContentLoaded', function () {
+		syncMobileViewportHeight();
 		if (isElementorEditor()) {
 			return;
 		}
