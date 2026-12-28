@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.57.0';
+		var ver = '2.58.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -1780,12 +1780,7 @@
 					scrub: 0.22,
 					anticipatePin: 1,
 					invalidateOnRefresh: true,
-					snap: mTotal > 1 ? {
-						snapTo: mOffsets,
-						duration: { min: 0.22, max: 0.45 },
-						delay: 0.06,
-						ease: 'power2.out'
-					} : false
+					snap: false
 				}
 			});
 
@@ -2030,12 +2025,7 @@
 					pinSpacing: true,
 					scrub: 0.22,
 					anticipatePin: 1,
-					snap: isTotal > 1 ? {
-						snapTo: isOffsets,
-						duration: { min: 0.22, max: 0.45 },
-						delay: 0.06,
-						ease: 'power2.out'
-					} : false
+					snap: false
 				}
 			});
 
@@ -2130,12 +2120,7 @@
 					pinSpacing: true,
 					scrub: 0.22,
 					anticipatePin: 1,
-					snap: totalCurtains > 1 ? {
-						snapTo: genOffsets,
-						duration: { min: 0.22, max: 0.45 },
-						delay: 0.06,
-						ease: 'power2.out'
-					} : false
+					snap: false
 				}
 			});
 
@@ -2221,12 +2206,7 @@
 				pinSpacing: true,
 				scrub: 0.22,
 				anticipatePin: 1,
-				snap: homeCount > 1 ? {
-					snapTo: homeOffsets,
-					duration: { min: 0.22, max: 0.45 },
-					delay: 0.06,
-					ease: 'power2.out'
-				} : false
+				snap: false
 			}
 		});
 
@@ -2583,7 +2563,7 @@
 	}
 
 	/**
-	 * Garantiza navegación exacta de 1 sección por impulso de rueda, swipe táctil o teclado en escenarios apilados.
+	 * Garantiza navegación exacta de 1 sección por gesto de rueda, trackpad de laptop (con filtro de inercia), swipe táctil o teclado.
 	 */
 	function initStepScrollController(lenis, stageInfo) {
 		if (!stageInfo || !stageInfo.masterTrigger || !stageInfo.scenes || stageInfo.scenes.length < 2) {
@@ -2594,10 +2574,15 @@
 		var isStepping = false;
 		var lockUntil = 0;
 		var wheelAccum = 0;
-		var wheelIdleTimer = null;
+		var lastWheelTime = 0;
+		var lastAbsDelta = 0;
+		var peakBurstDelta = 0;
+		var consumedBurst = false;
 		var touchStartY = 0;
 		var touchStartX = 0;
 		var touchTarget = null;
+		var touchTriggered = false;
+		var touchIsScrollable = false;
 
 		function hasScrollableAncestor(target, deltaY) {
 			var el = target && target.nodeType === 1 ? target : (target ? target.parentElement : null);
@@ -2617,59 +2602,118 @@
 		function stepBy(dir) {
 			var now = Date.now();
 			if (isStepping || now < lockUntil) {
-				return;
+				return false;
 			}
 			var cur = typeof stageInfo.activeIndex === 'number' ? stageInfo.activeIndex : 0;
 			var next = Math.max(0, Math.min(total - 1, cur + dir));
 			if (next === cur) {
-				return;
+				return false;
 			}
 			isStepping = true;
-			lockUntil = now + 880;
+			consumedBurst = true;
+			lockUntil = now + 980;
 			wheelAccum = 0;
 			stageInfo.scrollToScene(next, function () {
 				isStepping = false;
 			});
 			setTimeout(function () {
 				isStepping = false;
-			}, 900);
+			}, 1000);
+			return true;
 		}
 
 		window.addEventListener('wheel', function (e) {
 			if (document.body.classList.contains('gw-menu-open')) return;
-			if (hasScrollableAncestor(e.target, e.deltaY)) return;
+			var rawY = e.deltaY || 0;
+			if (e.deltaMode === 1) rawY *= 32;
+			else if (e.deltaMode === 2) rawY *= 400;
+
+			if (hasScrollableAncestor(e.target, rawY)) return;
+
+			// Interceptar en fase capture para evitar que Lenis o el navegador disparen doble scroll con el touchpad
 			e.preventDefault();
+			e.stopImmediatePropagation();
+
+			if (Math.abs(rawY) < 0.5) return;
+
 			var now = Date.now();
+			var absD = Math.abs(rawY);
+			var gap = now - lastWheelTime;
+			lastWheelTime = now;
+
+			// Pausa real entre gestos (>170ms sin eventos): reiniciar ráfaga de trackpad/rueda
+			if (gap > 170) {
+				consumedBurst = false;
+				peakBurstDelta = 0;
+				wheelAccum = 0;
+			}
+
+			if (absD > peakBurstDelta) {
+				peakBurstDelta = absD;
+			}
+
 			if (isStepping || now < lockUntil) {
 				wheelAccum = 0;
+				consumedBurst = true;
+				lastAbsDelta = absD;
 				return;
 			}
-			wheelAccum += e.deltaY;
-			clearTimeout(wheelIdleTimer);
-			wheelIdleTimer = setTimeout(function () {
+
+			// Suprimir cola de inercia del touchpad de laptop tras un deslizamiento previo
+			if (consumedBurst) {
+				var isFreshStrongPush = absD > Math.max(46, lastAbsDelta * 1.65) && absD >= 46;
+				if (!isFreshStrongPush) {
+					lastAbsDelta = absD;
+					wheelAccum = 0;
+					return;
+				}
+				consumedBurst = false;
+				peakBurstDelta = absD;
 				wheelAccum = 0;
-			}, 140);
-			if (Math.abs(wheelAccum) >= 14) {
+			}
+
+			lastAbsDelta = absD;
+			wheelAccum += rawY;
+			if (Math.abs(wheelAccum) >= 48) {
 				stepBy(wheelAccum > 0 ? 1 : -1);
 			}
-		}, { passive: false });
+		}, { passive: false, capture: true });
 
 		window.addEventListener('touchstart', function (e) {
 			if (!e.touches || !e.touches.length) return;
 			touchStartY = e.touches[0].clientY;
 			touchStartX = e.touches[0].clientX;
 			touchTarget = e.target;
-		}, { passive: true });
+			touchTriggered = false;
+			touchIsScrollable = hasScrollableAncestor(touchTarget, 0);
+		}, { passive: true, capture: true });
+
+		window.addEventListener('touchmove', function (e) {
+			if (document.body.classList.contains('gw-menu-open')) return;
+			if (!e.touches || !e.touches.length) return;
+			var dy = touchStartY - e.touches[0].clientY;
+			var dx = touchStartX - e.touches[0].clientX;
+			if (touchIsScrollable || hasScrollableAncestor(touchTarget, dy)) return;
+			if (Math.abs(dy) > Math.abs(dx) + 4 && Math.abs(dy) > 8) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				if (!touchTriggered && Math.abs(dy) >= 44) {
+					touchTriggered = true;
+					stepBy(dy > 0 ? 1 : -1);
+				}
+			}
+		}, { passive: false, capture: true });
 
 		window.addEventListener('touchend', function (e) {
 			if (document.body.classList.contains('gw-menu-open')) return;
-			if (!e.changedTouches || !e.changedTouches.length) return;
+			if (touchTriggered || touchIsScrollable || !e.changedTouches || !e.changedTouches.length) return;
 			var dy = touchStartY - e.changedTouches[0].clientY;
 			var dx = touchStartX - e.changedTouches[0].clientX;
-			if (Math.abs(dy) < 34 || Math.abs(dy) <= Math.abs(dx)) return;
+			if (Math.abs(dy) < 42 || Math.abs(dy) <= Math.abs(dx)) return;
 			if (hasScrollableAncestor(touchTarget, dy)) return;
+			touchTriggered = true;
 			stepBy(dy > 0 ? 1 : -1);
-		}, { passive: true });
+		}, { passive: true, capture: true });
 
 		window.addEventListener('keydown', function (e) {
 			if (document.body.classList.contains('gw-menu-open')) return;
