@@ -5394,10 +5394,12 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="538
 	z-index: 0 !important;
 }
 
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-ken-burns > [data-id="e2857a57"],
+body.galway-anim-enabled:not(.elementor-editor-active) .gw-ken-burns > [data-interaction-id="e2857a57"],
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="e2857a57"],
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="e2857a57"] {
-	z-index: 1 !important;
-	background: linear-gradient(180deg, rgba(2, 18, 34, 0.34) 0%, transparent 30%, transparent 64%, rgba(2, 18, 34, 0.38) 100%) !important;
+	display: none !important;
+	position: absolute !important;
 }
 
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="a503989d"] {
