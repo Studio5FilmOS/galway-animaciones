@@ -2011,8 +2011,8 @@ body.galway-anim-enabled:has(.gw-ocean-scene) .gw-footer-scene {
 	pointer-events: none;
 }
 
-.gw-ken-burns > :not(.gw-parallax-bg):not(.g-f7a815f):not(.elementor-widget-e-self-hosted-video):not(video),
-.g-784c28e > :not(.gw-parallax-bg):not(.g-f7a815f):not(.elementor-widget-e-self-hosted-video):not(video) {
+.gw-ken-burns > :not(.gw-parallax-bg):not(.g-f7a815f):not(.elementor-widget-e-self-hosted-video):not(video):not([data-id="e2857a57"]):not([data-interaction-id="e2857a57"]),
+.g-784c28e > :not(.gw-parallax-bg):not(.g-f7a815f):not(.elementor-widget-e-self-hosted-video):not(video):not([data-id="e2857a57"]):not([data-interaction-id="e2857a57"]) {
 	position: relative !important;
 	z-index: 3 !important;
 }
@@ -4240,6 +4240,14 @@ font[style] {
 		min-width: 0 !important;
 		max-width: 100% !important;
 		width: 100% !important;
+		transform: none !important;
+		opacity: 1 !important;
+	}
+
+	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-content > *:last-child > *,
+	body.galway-anim-enabled:not(.elementor-editor-active) .g-04a6590 > *:last-child > * {
+		transform: none !important;
+		opacity: 1 !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-content h2,
@@ -4294,7 +4302,7 @@ font[style] {
 
 	body.galway-anim-enabled:not(.elementor-editor-active) .gw-journey-content > *:last-child p,
 	body.galway-anim-enabled:not(.elementor-editor-active) .g-04a6590 > *:last-child p {
-		font-size: 0.74rem !important;
+		font-size: 0.78rem !important;
 		line-height: 1.32 !important;
 		text-align: left !important;
 		margin: 0 !important;
@@ -5389,7 +5397,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="538
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="e2857a57"],
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="e2857a57"] {
 	z-index: 1 !important;
-	background: linear-gradient(180deg, rgba(2, 18, 34, 0.54) 0%, rgba(2, 18, 34, 0.08) 32%, rgba(2, 18, 34, 0.06) 64%, rgba(2, 18, 34, 0.58) 100%) !important;
+	background: linear-gradient(180deg, rgba(2, 18, 34, 0.34) 0%, transparent 30%, transparent 64%, rgba(2, 18, 34, 0.38) 100%) !important;
 }
 
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="a503989d"] {

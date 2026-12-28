@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.61.1';
+		var ver = '2.61.2';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -1351,8 +1351,13 @@
 			if (j.bands.length) {
 				gsap.killTweensOf(j.leftCols);
 				gsap.killTweensOf(j.rightItems);
-				if (j.leftCols.length) gsap.set(j.leftCols, { x: -24, opacity: 0 });
-				if (j.rightItems.length) gsap.set(j.rightItems, { x: 24, opacity: 0 });
+				if (window.innerWidth > 1024) {
+					if (j.leftCols.length) gsap.set(j.leftCols, { x: -24, opacity: 0 });
+					if (j.rightItems.length) gsap.set(j.rightItems, { x: 24, opacity: 0 });
+				} else {
+					if (j.leftCols.length) gsap.set(j.leftCols, { clearProps: 'opacity,transform' });
+					if (j.rightItems.length) gsap.set(j.rightItems, { clearProps: 'opacity,transform' });
+				}
 				return;
 			}
 
@@ -1394,6 +1399,11 @@
 						{ scale: 1.08 },
 						{ scale: 1, duration: 1.15, stagger: 0.1, ease: 'power2.out', overwrite: 'auto' }
 					);
+				}
+				if (window.innerWidth <= 1024) {
+					if (j.leftCols.length) gsap.set(j.leftCols, { clearProps: 'opacity,transform' });
+					if (j.rightItems.length) gsap.set(j.rightItems, { clearProps: 'opacity,transform' });
+					return;
 				}
 				if (j.leftCols.length) {
 					gsap.fromTo(
