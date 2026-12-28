@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.60.0';
+		var ver = '2.60.1';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
