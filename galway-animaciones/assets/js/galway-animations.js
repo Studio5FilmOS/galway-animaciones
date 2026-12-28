@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.58.0';
+		var ver = '2.59.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -235,39 +235,58 @@
 		if (typeof syncGlobalChrome === 'function') {
 			syncGlobalChrome();
 		}
+		var handleHashRoute = function (isInitial) {
+			if (!window.location.hash || !stageInfo || typeof stageInfo.scrollToScene !== 'function' || !stageInfo.scenes || !stageInfo.scenes.length) {
+				document.documentElement.classList.remove('gw-hash-pending');
+				return;
+			}
+			var targetIdx = resolveSceneIndexByHash(window.location.hash, stageInfo);
+			if (targetIdx < 0) {
+				document.documentElement.classList.remove('gw-hash-pending');
+				return;
+			}
+			if (isInitial && 'scrollRestoration' in history) {
+				history.scrollRestoration = 'manual';
+			}
+			if (typeof ScrollTrigger !== 'undefined') {
+				ScrollTrigger.refresh(true);
+			}
+			if (lenis && typeof lenis.resize === 'function') {
+				lenis.resize();
+			}
+			stageInfo.scrollToScene(targetIdx, function () {
+				document.documentElement.classList.remove('gw-hash-pending');
+			}, true);
+		};
+
 		if (window.location.hash && stageInfo && typeof stageInfo.scrollToScene === 'function' && stageInfo.scenes && stageInfo.scenes.length) {
-			var initialHashIdx = resolveSceneIndexByHash(window.location.hash, stageInfo);
-			if (initialHashIdx >= 0) {
-				if ('scrollRestoration' in history) {
-					history.scrollRestoration = 'manual';
-				}
-				var applyInitialHashJump = function () {
+			requestAnimationFrame(function () {
+				handleHashRoute(true);
+			});
+			window.addEventListener('load', function () {
+				setTimeout(function () {
+					if (!stageInfo || !stageInfo.masterTrigger) return;
+					var targetIdx = resolveSceneIndexByHash(window.location.hash, stageInfo);
+					if (targetIdx < 0) return;
+					var st = stageInfo.masterTrigger;
 					if (typeof ScrollTrigger !== 'undefined') {
 						ScrollTrigger.refresh(true);
 					}
-					if (lenis && typeof lenis.resize === 'function') {
-						lenis.resize();
+					var offsets = stageInfo.desktopOffsets || [];
+					var pTarget = offsets[targetIdx] !== undefined ? offsets[targetIdx] : targetIdx / Math.max(1, stageInfo.scenes.length - 1);
+					var wantY = Math.round((st.start || 0) + ((st.end || 0) - (st.start || 0)) * pTarget);
+					if (Math.abs((window.scrollY || 0) - wantY) > 6) {
+						stageInfo.scrollToScene(targetIdx, null, true);
 					}
-					stageInfo.scrollToScene(initialHashIdx, function () {
-						document.documentElement.classList.remove('gw-hash-pending');
-					}, true);
-				};
-				requestAnimationFrame(function () {
-					applyInitialHashJump();
-					setTimeout(function () {
-						applyInitialHashJump();
-						document.documentElement.classList.remove('gw-hash-pending');
-					}, 90);
-				});
-				window.addEventListener('load', function () {
-					setTimeout(applyInitialHashJump, 40);
-				}, { once: true });
-			} else {
-				document.documentElement.classList.remove('gw-hash-pending');
-			}
+				}, 50);
+			}, { once: true });
 		} else {
 			document.documentElement.classList.remove('gw-hash-pending');
 		}
+
+		window.addEventListener('hashchange', function () {
+			handleHashRoute(false);
+		});
 
 		// 7. Audio ambiental (Superficie / Submarino) con crossfade suave
 		initAmbientAudio(stageInfo);
@@ -1247,6 +1266,7 @@
 
 		function resetMainlandSlide(slide) {
 			if (!slide) return;
+			slide.dataset.gwRevealed = '0';
 			pauseMainlandVideo(slide);
 			var infoItems = slide.querySelectorAll('.gw-mainland-info > *, .g-6d6b08d > *');
 			var strips = slide.querySelectorAll('.gw-mainland-strip, .g-c22df71');
@@ -1264,6 +1284,8 @@
 
 		function playMainlandSlideReveal(slide) {
 			if (!slide) return;
+			if (slide.dataset.gwRevealed === '1') return;
+			slide.dataset.gwRevealed = '1';
 			var infoItems = slide.querySelectorAll('.gw-mainland-info > *, .g-6d6b08d > *');
 			var strips = slide.querySelectorAll('.gw-mainland-strip, .g-c22df71');
 			if (infoItems.length) {
@@ -1777,7 +1799,7 @@
 					},
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.22,
+					scrub: true,
 					anticipatePin: 1,
 					invalidateOnRefresh: true,
 					snap: false
@@ -2023,7 +2045,7 @@
 					end: '+=' + Math.round((isTotal - 1) * 145) + '%',
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.22,
+					scrub: true,
 					anticipatePin: 1,
 					snap: false
 				}
@@ -2118,7 +2140,7 @@
 					end: '+=' + Math.round((totalCurtains - 1) * 145) + '%',
 					pin: true,
 					pinSpacing: true,
-					scrub: 0.22,
+					scrub: true,
 					anticipatePin: 1,
 					snap: false
 				}
@@ -2204,7 +2226,7 @@
 				end: '+=' + Math.round((homeCount - 1) * 145) + '%',
 				pin: true,
 				pinSpacing: true,
-				scrub: 0.22,
+				scrub: true,
 				anticipatePin: 1,
 				snap: false
 			}
@@ -2470,6 +2492,9 @@
 						if (typeof lenis.resize === 'function') lenis.resize();
 						if (typeof lenis.start === 'function') lenis.start();
 						lenis.scrollTo(targetY, { immediate: true, force: true });
+						if (typeof lenis.raf === 'function') {
+							lenis.raf(performance.now());
+						}
 					}
 					if (typeof ScrollTrigger !== 'undefined') {
 						ScrollTrigger.update();
