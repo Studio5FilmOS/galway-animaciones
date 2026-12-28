@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.60.1';
+		var ver = '2.60.2';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -547,6 +547,7 @@
 			'EDUCATION': 'EDUCACIÓN',
 			'VOLCANIC ORIGIN': 'ORIGEN VOLCÁNICO',
 			'ISLAND EXPLORER': 'EXPLORAR ISLAS',
+			'BENEATH THE OCEAN': 'BAJO EL OCÉANO',
 			'INTERACTIVE MAP': 'MAPA INTERACTIVO',
 			'OUR TEAM': 'NUESTRO EQUIPO',
 			'SINCE 2006': 'DESDE 2006'
@@ -1540,6 +1541,9 @@
 						pinSpacing: true,
 						scrub: isAboutUsSingle ? (singleIsMobile ? 0.25 : 0.45) : 0.9,
 						anticipatePin: 1,
+						onScrubComplete: function () {
+							if (typeof syncGlobalChrome === 'function') syncGlobalChrome();
+						},
 						snap: isAboutUsSingle ? {
 							snapTo: [0, 1],
 							duration: { min: 0.2, max: 0.42 },
@@ -1565,6 +1569,10 @@
 					}
 					if (state.setDotCallback) {
 						state.setDotCallback(activeSingle);
+					}
+					if (typeof syncGlobalChrome === 'function') {
+						syncGlobalChrome();
+						requestAnimationFrame(syncGlobalChrome);
 					}
 				});
 
@@ -1847,6 +1855,9 @@
 
 				if (state.setDotCallback) {
 					state.setDotCallback(activeIdx);
+				}
+				if (typeof syncGlobalChrome === 'function') {
+					requestAnimationFrame(syncGlobalChrome);
 				}
 			});
 
@@ -2174,6 +2185,9 @@
 				if (state.setDotCallback) {
 					state.setDotCallback(activeIdx);
 				}
+				if (typeof syncGlobalChrome === 'function') {
+					requestAnimationFrame(syncGlobalChrome);
+				}
 			});
 
 			state.masterTrigger = genTl.scrollTrigger;
@@ -2278,6 +2292,9 @@
 
 			if (state.setDotCallback) {
 				state.setDotCallback(homeActiveIdx);
+			}
+			if (typeof syncGlobalChrome === 'function') {
+				requestAnimationFrame(syncGlobalChrome);
 			}
 		});
 
