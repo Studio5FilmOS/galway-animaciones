@@ -5118,6 +5118,14 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-id="54d508d0"] {
 	}
 }
 
+html.gw-hash-pending body {
+	opacity: 0 !important;
+}
+
+body.galway-anim-enabled {
+	transition: opacity 0.16s ease;
+}
+
 /* 13. Accesibilidad: respetar preferencia de movimiento reducido */
 @media (prefers-reduced-motion: reduce) {
 	.gw-ocean-scene::before,

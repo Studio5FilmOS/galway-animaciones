@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.53.0';
+		var ver = '2.54.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -237,11 +237,29 @@
 		}
 		if (window.location.hash && stageInfo && typeof stageInfo.scrollToScene === 'function' && stageInfo.scenes && stageInfo.scenes.length) {
 			var initialHashIdx = resolveSceneIndexByHash(window.location.hash, stageInfo);
-			if (initialHashIdx > 0) {
+			if (initialHashIdx >= 0) {
+				if ('scrollRestoration' in history) {
+					history.scrollRestoration = 'manual';
+				}
+				stageInfo.scrollToScene(initialHashIdx, function () {
+					document.documentElement.classList.remove('gw-hash-pending');
+				}, true);
+				window.addEventListener('load', function () {
+					if (typeof ScrollTrigger !== 'undefined') {
+						ScrollTrigger.refresh(true);
+					}
+					stageInfo.scrollToScene(initialHashIdx, function () {
+						document.documentElement.classList.remove('gw-hash-pending');
+					}, true);
+				}, { once: true });
 				setTimeout(function () {
-					stageInfo.scrollToScene(initialHashIdx);
-				}, 280);
+					document.documentElement.classList.remove('gw-hash-pending');
+				}, 180);
+			} else {
+				document.documentElement.classList.remove('gw-hash-pending');
 			}
+		} else {
+			document.documentElement.classList.remove('gw-hash-pending');
 		}
 
 		// 7. Audio ambiental (Superficie / Submarino) con crossfade suave
@@ -1150,15 +1168,15 @@
 					var targetUrl = new URL(href, window.location.origin);
 					var curPath = (window.location.pathname || '/').replace(/\/$/, '') || '/';
 					var tgtPath = (targetUrl.pathname || '/').replace(/\/$/, '') || '/';
-					if (curPath === tgtPath && targetUrl.hash) {
+					if (curPath === tgtPath) {
 						var st = typeof getStageInfo === 'function' ? getStageInfo() : null;
-						var sIdx = resolveSceneIndexByHash(targetUrl.hash, st);
+						var sIdx = targetUrl.hash ? resolveSceneIndexByHash(targetUrl.hash, st) : 0;
 						if (sIdx >= 0 && st && typeof st.scrollToScene === 'function') {
 							e.preventDefault();
 							closeMenu();
 							setTimeout(function () {
-								st.scrollToScene(sIdx);
-							}, 80);
+								st.scrollToScene(sIdx, null, true);
+							}, 40);
 						}
 					}
 				} catch (err) {}
@@ -2362,7 +2380,7 @@
 		var dots = [];
 		var desktopOffsets = (stageInfo && stageInfo.desktopOffsets) ? stageInfo.desktopOffsets : [0, 0.20, 0.66, 0.86, 1.0];
 
-		function scrollToSceneIndex(index, onDone) {
+		function scrollToSceneIndex(index, onDone, immediate) {
 			var safeIdx = Math.max(0, Math.min(scenes.length - 1, index));
 			if (stageInfo) {
 				stageInfo.activeIndex = safeIdx;
@@ -2372,6 +2390,22 @@
 				var st = stageInfo.masterTrigger;
 				var progressTarget = desktopOffsets[safeIdx] !== undefined ? desktopOffsets[safeIdx] : safeIdx / (scenes.length - 1);
 				var targetY = Math.round(st.start + (st.end - st.start) * progressTarget);
+				if (immediate) {
+					if (lenis) {
+						if (typeof lenis.stop === 'function') lenis.stop();
+						if (typeof lenis.start === 'function') lenis.start();
+						lenis.scrollTo(targetY, { immediate: true, force: true });
+					}
+					window.scrollTo(0, targetY);
+					if (st.animation && typeof st.animation.progress === 'function') {
+						st.animation.progress(progressTarget);
+					}
+					if (typeof ScrollTrigger !== 'undefined') {
+						ScrollTrigger.update();
+					}
+					if (typeof onDone === 'function') onDone();
+					return;
+				}
 				if (lenis) {
 					if (typeof lenis.stop === 'function') lenis.stop();
 					if (typeof lenis.start === 'function') lenis.start();
@@ -2389,6 +2423,11 @@
 					if (typeof onDone === 'function') setTimeout(onDone, 700);
 				}
 			} else if (scenes[safeIdx]) {
+				if (immediate) {
+					window.scrollTo(0, scenes[safeIdx].offsetTop || 0);
+					if (typeof onDone === 'function') onDone();
+					return;
+				}
 				if (lenis) {
 					lenis.scrollTo(scenes[safeIdx], { duration: 0.9, lock: true, force: true, onComplete: onDone });
 				} else {
@@ -2658,13 +2697,30 @@
 			}
 		}
 
-		var pendingVideoSlides = ['5c17ec64', '2e3e6bcc', '542b00f6', '5c209cd1', '3fe9efa2'];
+		var pendingVideoSlides = ['5c209cd1'];
+		var updatedVideoSlides = ['5c17ec64', '2e3e6bcc', '542b00f6', '3fe9efa2'];
 
 		mediaBlocks.forEach(function (blk) {
 			var slide = blk.closest ? blk.closest('[data-id]') : null;
 			var slideId = slide ? slide.getAttribute('data-id') : '';
 			var vid = blk.querySelector('video');
 			if (vid) {
+				if (updatedVideoSlides.indexOf(slideId) !== -1) {
+					var rawSrc = vid.getAttribute('src') || '';
+					if (rawSrc && rawSrc.indexOf('ver=2.54.0') === -1) {
+						var cleanSrc = rawSrc.split('?')[0].split('#')[0];
+						vid.setAttribute('src', cleanSrc + '?ver=2.54.0#t=0');
+					}
+					vid.querySelectorAll('source').forEach(function (srcEl) {
+						var sUrl = srcEl.getAttribute('src') || '';
+						if (sUrl && sUrl.indexOf('ver=2.54.0') === -1) {
+							srcEl.setAttribute('src', sUrl.split('?')[0].split('#')[0] + '?ver=2.54.0#t=0');
+						}
+					});
+					if (typeof vid.load === 'function') {
+						vid.load();
+					}
+				}
 				prepMobileVideo(vid);
 				vid.preload = 'metadata';
 				vid.removeAttribute('autoplay');
@@ -2672,7 +2728,7 @@
 			}
 
 			if (pendingVideoSlides.indexOf(slideId) !== -1) {
-				// Pausado hasta recibir nuevos .mp4 sin personas / nueva cascada de Mindo
+				// Mindo pausado hasta recibir nuevo video de cascada natural
 				return;
 			}
 
