@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.56.0';
+		var ver = '2.57.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -961,7 +961,8 @@
 				return i;
 			}
 			for (var t = 0; t < targetIds.length; t++) {
-				if (sc.querySelector('[data-id="' + targetIds[t] + '"], #' + targetIds[t])) {
+				var tid = String(targetIds[t] || '').replace(/"/g, '\\"');
+				if (tid && sc.querySelector('[data-id="' + tid + '"], [data-interaction-id="' + tid + '"], [id="' + tid + '"]')) {
 					return i;
 				}
 			}
