@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.55.0';
+		var ver = '2.56.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -241,20 +241,27 @@
 				if ('scrollRestoration' in history) {
 					history.scrollRestoration = 'manual';
 				}
-				stageInfo.scrollToScene(initialHashIdx, function () {
-					document.documentElement.classList.remove('gw-hash-pending');
-				}, true);
-				window.addEventListener('load', function () {
+				var applyInitialHashJump = function () {
 					if (typeof ScrollTrigger !== 'undefined') {
 						ScrollTrigger.refresh(true);
+					}
+					if (lenis && typeof lenis.resize === 'function') {
+						lenis.resize();
 					}
 					stageInfo.scrollToScene(initialHashIdx, function () {
 						document.documentElement.classList.remove('gw-hash-pending');
 					}, true);
+				};
+				requestAnimationFrame(function () {
+					applyInitialHashJump();
+					setTimeout(function () {
+						applyInitialHashJump();
+						document.documentElement.classList.remove('gw-hash-pending');
+					}, 90);
+				});
+				window.addEventListener('load', function () {
+					setTimeout(applyInitialHashJump, 40);
 				}, { once: true });
-				setTimeout(function () {
-					document.documentElement.classList.remove('gw-hash-pending');
-				}, 180);
 			} else {
 				document.documentElement.classList.remove('gw-hash-pending');
 			}
@@ -1174,6 +1181,11 @@
 						if (sIdx >= 0 && st && typeof st.scrollToScene === 'function') {
 							e.preventDefault();
 							closeMenu();
+							if (targetUrl.hash && window.history && window.history.replaceState) {
+								window.history.replaceState(null, '', targetUrl.hash);
+							} else if (!targetUrl.hash && window.location.hash && window.history && window.history.replaceState) {
+								window.history.replaceState(null, '', window.location.pathname + window.location.search);
+							}
 							setTimeout(function () {
 								st.scrollToScene(sIdx, null, true);
 							}, 40);
@@ -2449,26 +2461,45 @@
 			setActiveDot(safeIdx);
 			if (stageInfo.masterTrigger) {
 				var st = stageInfo.masterTrigger;
-				var progressTarget = desktopOffsets[safeIdx] !== undefined ? desktopOffsets[safeIdx] : safeIdx / (scenes.length - 1);
-				var targetY = Math.round(st.start + (st.end - st.start) * progressTarget);
+				if (lenis && typeof lenis.resize === 'function') {
+					lenis.resize();
+				}
+				var span = (st.end || 0) - (st.start || 0);
+				if (span < 10 && typeof ScrollTrigger !== 'undefined') {
+					ScrollTrigger.refresh(true);
+					span = (st.end || 0) - (st.start || 0);
+				}
+				var progressTarget = desktopOffsets[safeIdx] !== undefined ? desktopOffsets[safeIdx] : safeIdx / Math.max(1, scenes.length - 1);
+				var targetY = Math.round((st.start || 0) + span * progressTarget);
 				if (immediate) {
-					if (lenis) {
-						if (typeof lenis.stop === 'function') lenis.stop();
-						if (typeof lenis.start === 'function') lenis.start();
-						lenis.scrollTo(targetY, { immediate: true, force: true });
+					var prevScrollBeh = document.documentElement.style.scrollBehavior;
+					document.documentElement.style.scrollBehavior = 'auto';
+					if (st.animation) {
+						gsap.killTweensOf(st.animation);
+						if (typeof st.animation.progress === 'function') {
+							st.animation.progress(progressTarget);
+						}
+					}
+					if (typeof st.scroll === 'function') {
+						st.scroll(targetY);
 					}
 					window.scrollTo(0, targetY);
-					if (st.animation && typeof st.animation.progress === 'function') {
-						st.animation.progress(progressTarget);
+					if (lenis) {
+						if (typeof lenis.stop === 'function') lenis.stop();
+						if (typeof lenis.resize === 'function') lenis.resize();
+						if (typeof lenis.start === 'function') lenis.start();
+						lenis.scrollTo(targetY, { immediate: true, force: true });
 					}
 					if (typeof ScrollTrigger !== 'undefined') {
 						ScrollTrigger.update();
 					}
+					document.documentElement.style.scrollBehavior = prevScrollBeh;
 					if (typeof onDone === 'function') onDone();
 					return;
 				}
 				if (lenis) {
 					if (typeof lenis.stop === 'function') lenis.stop();
+					if (typeof lenis.resize === 'function') lenis.resize();
 					if (typeof lenis.start === 'function') lenis.start();
 					lenis.scrollTo(targetY, {
 						duration: 0.82,
