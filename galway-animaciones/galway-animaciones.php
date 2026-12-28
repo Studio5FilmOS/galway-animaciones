@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.60.2
+ * Version: 2.61.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.60.2' );
+define( 'GALWAY_ANIM_VERSION', '2.61.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
@@ -529,22 +529,13 @@ function galway_anim_trip_quiz_shortcode() {
 					</div>
 
 					<div class="gw-quiz-group">
-						<p class="gw-quiz-label">9. What is your estimated total trip budget per person (USD), excluding international flights?</p>
-						<div class="gw-field">
-							<label class="gw-field-label" for="gw_budget_usd">Approximate budget (USD)</label>
-							<input type="number" id="gw_budget_usd" name="budget_usd" class="gw-quiz-input" min="0" step="100" placeholder="e.g. 5000">
-						</div>
-						<label class="gw-check gw-mt-field"><input type="checkbox" name="budget_guidance" value="1" id="gw_budget_guidance"><span>I&#8217;m not sure yet. I&#8217;d appreciate your guidance.</span></label>
-					</div>
-
-					<div class="gw-quiz-group">
-						<label class="gw-quiz-label" for="gw_special_dream">10. What would make this journey truly special for you?</label>
+						<label class="gw-quiz-label" for="gw_special_dream">9. What would make this journey truly special for you?</label>
 						<p class="gw-quiz-helper">Tell us about experiences you&#8217;ve always dreamed of, places you&#8217;d love to visit or anything you&#8217;d like us to consider.</p>
 						<textarea id="gw_special_dream" name="special_dream" class="gw-quiz-textarea" rows="3" placeholder="Share your ideas and wishlist..."></textarea>
 					</div>
 
 					<div class="gw-quiz-group">
-						<label class="gw-quiz-label" for="gw_special_notes">11. Is there anything else we should know about your preferences or requirements?</label>
+						<label class="gw-quiz-label" for="gw_special_notes">10. Is there anything else we should know about your preferences or requirements?</label>
 						<p class="gw-quiz-helper">Special requests, dietary preferences, accessibility needs or other considerations.</p>
 						<textarea id="gw_special_notes" name="special_notes" class="gw-quiz-textarea" rows="3" placeholder="Dietary needs, mobility considerations, rooming preferences..."></textarea>
 					</div>
@@ -560,28 +551,28 @@ function galway_anim_trip_quiz_shortcode() {
 
 					<div class="gw-quiz-row-2">
 						<div class="gw-field">
-							<label class="gw-quiz-label" for="gw_first_name">12. First Name <span class="gw-req">*</span></label>
+							<label class="gw-quiz-label" for="gw_first_name">11. First Name <span class="gw-req">*</span></label>
 							<input type="text" id="gw_first_name" name="first_name" class="gw-quiz-input" autocomplete="given-name" required>
 						</div>
 						<div class="gw-field">
-							<label class="gw-quiz-label" for="gw_last_name">13. Last Name <span class="gw-req">*</span></label>
+							<label class="gw-quiz-label" for="gw_last_name">12. Last Name <span class="gw-req">*</span></label>
 							<input type="text" id="gw_last_name" name="last_name" class="gw-quiz-input" autocomplete="family-name" required>
 						</div>
 					</div>
 
 					<div class="gw-quiz-group">
-						<label class="gw-quiz-label" for="gw_traveler_email">14. Email Address <span class="gw-req">*</span></label>
+						<label class="gw-quiz-label" for="gw_traveler_email">13. Email Address <span class="gw-req">*</span></label>
 						<input type="email" id="gw_traveler_email" name="traveler_email" class="gw-quiz-input" autocomplete="email" placeholder="name@example.com" required>
 					</div>
 
 					<div class="gw-quiz-group">
-						<label class="gw-quiz-label" for="gw_phone_whatsapp">15. Phone / WhatsApp</label>
+						<label class="gw-quiz-label" for="gw_phone_whatsapp">14. Phone / WhatsApp</label>
 						<p class="gw-quiz-helper">Please include your country code.</p>
 						<input type="tel" id="gw_phone_whatsapp" name="phone_whatsapp" class="gw-quiz-input" autocomplete="tel" placeholder="e.g. +1 555 123 4567">
 					</div>
 
 					<div class="gw-quiz-group">
-						<label class="gw-quiz-label" for="gw_country_search">16. Country of Residence <span class="gw-req">*</span></label>
+						<label class="gw-quiz-label" for="gw_country_search">15. Country of Residence <span class="gw-req">*</span></label>
 						<div class="gw-country-picker" data-gw-country-picker>
 							<input type="text" id="gw_country_search" class="gw-quiz-input gw-country-search" placeholder="Search and select your country..." autocomplete="off" aria-autocomplete="list" aria-expanded="false">
 							<select id="gw_country_select" name="country" class="gw-quiz-select gw-country-native" required aria-hidden="true" tabindex="-1">
@@ -595,7 +586,7 @@ function galway_anim_trip_quiz_shortcode() {
 					</div>
 
 					<div class="gw-quiz-group">
-						<p class="gw-quiz-label">17. How would you prefer us to contact you?</p>
+						<p class="gw-quiz-label">16. How would you prefer us to contact you?</p>
 						<div class="gw-quiz-options gw-quiz-options-grid">
 							<label class="gw-radio"><input type="radio" name="contact_preference" value="Email"><span>Email</span></label>
 							<label class="gw-radio"><input type="radio" name="contact_preference" value="WhatsApp"><span>WhatsApp</span></label>
@@ -615,14 +606,16 @@ function galway_anim_trip_quiz_shortcode() {
 			<div class="gw-quiz-msg" aria-live="polite"></div>
 
 			<div class="gw-quiz-nav">
-				<button type="button" class="gw-btn-pill gw-quiz-back" hidden>&larr; Back</button>
-				<div class="gw-quiz-nav-right">
-					<button type="button" class="gw-btn-pill gw-quiz-next">Next Step &rarr;</button>
-					<div class="gw-quiz-submit-wrap" hidden>
-						<button type="submit" class="gw-quiz-submit">SUBMIT ENQUIRY &rarr;</button>
-						<p class="gw-quiz-submit-note">Your journey starts here. Our team will be delighted to help you plan it.</p>
+				<div class="gw-quiz-nav-actions">
+					<button type="button" class="gw-btn-pill gw-quiz-back" hidden>Back</button>
+					<div class="gw-quiz-nav-right">
+						<button type="button" class="gw-btn-pill gw-quiz-next">Next Step</button>
+						<div class="gw-quiz-submit-wrap" hidden>
+							<button type="submit" class="gw-quiz-submit">SUBMIT ENQUIRY</button>
+						</div>
 					</div>
 				</div>
+				<p class="gw-quiz-submit-note" hidden>Your journey starts here. Our team will be delighted to help you plan it.</p>
 			</div>
 		</form>
 
@@ -731,15 +724,14 @@ function galway_anim_handle_quiz_submit() {
 		'6. Adults / Children'          => 'Adults: ' . $fmt( $num_adults ) . ' | Children: ' . ( '' !== $num_children ? $num_children : '0' ) . ( '' !== $children_ages ? ' (Ages: ' . $children_ages . ')' : '' ),
 		'7. Travelling With'            => $fmt( $travel_party ),
 		'8. Preferred Pace'             => $fmt( $travel_pace ),
-		'9. Budget per Person (USD)'    => ( '' !== $budget_usd ? '$' . $budget_usd . ' USD' : '—' ) . ' | Guidance requested: ' . $budget_guidance,
-		'10. Dream Experiences'         => $fmt( $special_dream ),
-		'11. Special Requirements'      => $fmt( $special_notes ),
+		'9. Dream Experiences'          => $fmt( $special_dream ),
+		'10. Special Requirements'      => $fmt( $special_notes ),
 		'STEP 03 — CONTACT INFORMATION' => null,
-		'12-13. Full Name'              => trim( $first_name . ' ' . $last_name ),
-		'14. Email Address'             => $email,
-		'15. Phone / WhatsApp'          => $fmt( $phone ),
-		'16. Country of Residence'      => $country,
-		'17. Preferred Contact Method'  => $fmt( $contact_via ),
+		'11-12. Full Name'              => trim( $first_name . ' ' . $last_name ),
+		'13. Email Address'             => $email,
+		'14. Phone / WhatsApp'          => $fmt( $phone ),
+		'15. Country of Residence'      => $country,
+		'16. Preferred Contact Method'  => $fmt( $contact_via ),
 		'Privacy Policy Accepted'       => 'Yes (accepted on ' . wp_date( 'Y-m-d H:i' ) . ')',
 	);
 

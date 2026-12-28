@@ -5,7 +5,7 @@
 (function () {
 	'use strict';
 
-	var TOP_LIGHT_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], .gw-mainland-light, [data-id="625959c6"]';
+	var TOP_LIGHT_SELECTOR = '[data-id="29d2969a"], [data-id="7ccbb6a0"], .gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], [data-id="f35b2384"], .gw-mainland-light, [data-id="625959c6"]';
 	var LIGHT_SURFACE_SELECTOR = TOP_LIGHT_SELECTOR;
 	var syncGlobalChrome = null;
 
@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.60.2';
+		var ver = '2.61.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -426,25 +426,36 @@
 
 			var scrollTopBtn = document.getElementById('ast-scroll-top') || document.querySelector('.ast-scroll-top-icon');
 			if (scrollTopBtn) {
-				var footerNodes = document.querySelectorAll('.gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="3407f475"]');
+				var footerNodes = document.querySelectorAll('.gw-footer-scene, .g-1a0a9f6, [data-id="28221e0a"], [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="f35b2384"], [data-id="3407f475"]');
 				var showTopBtn = false;
-				for (var j = 0; j < footerNodes.length; j++) {
-					var fRect = footerNodes[j].getBoundingClientRect();
-					if (fRect.height <= 0 || fRect.width <= 0) {
-						continue;
+				var hasCurtainMaster = !!(info && info.masterTrigger && info.scenes && info.scenes.length > 1);
+				if (hasCurtainMaster) {
+					var lastScene = info.scenes[info.scenes.length - 1];
+					if (lastScene && typeof lastScene.getBoundingClientRect === 'function') {
+						var lsRect = lastScene.getBoundingClientRect();
+						if (lsRect.height > 0 && lsRect.top <= vh * 0.55 && lsRect.bottom >= vh * 0.25) {
+							showTopBtn = true;
+						}
 					}
-					if (vw > 0 && (fRect.left > vw * 0.65 || fRect.right < vw * 0.35)) {
-						continue;
+				} else {
+					for (var j = 0; j < footerNodes.length; j++) {
+						var fRect = footerNodes[j].getBoundingClientRect();
+						if (fRect.height <= 0 || fRect.width <= 0) {
+							continue;
+						}
+						if (vw > 0 && (fRect.left > vw * 0.65 || fRect.right < vw * 0.35)) {
+							continue;
+						}
+						if (vh > 0 && fRect.top <= vh * 0.72 && fRect.bottom >= vh * 0.25) {
+							showTopBtn = true;
+							break;
+						}
 					}
-					if (vh > 0 && fRect.top <= vh * 0.72 && fRect.bottom >= vh * 0.25) {
-						showTopBtn = true;
-						break;
-					}
-				}
-				if (!showTopBtn && vh > 0) {
-					var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
-					if (y > 300 && (y + vh) >= (docH - vh * 0.45)) {
-						showTopBtn = true;
+					if (!showTopBtn && vh > 0) {
+						var docH = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+						if (y > 300 && (y + vh) >= (docH - vh * 0.45)) {
+							showTopBtn = true;
+						}
 					}
 				}
 				scrollTopBtn.classList.toggle('gw-scroll-top-visible', showTopBtn);
@@ -455,6 +466,10 @@
 		syncHeaderState();
 		window.addEventListener('scroll', function () {
 			syncHeaderState();
+		}, { passive: true });
+		window.addEventListener('touchend', function () {
+			setTimeout(syncHeaderState, 140);
+			setTimeout(syncHeaderState, 360);
 		}, { passive: true });
 		window.addEventListener('resize', function () {
 			syncHeaderState();
@@ -832,7 +847,7 @@
 	function initInteractiveContacts(lenis) {
 		enforceNewTabLinks(document);
 
-		var footers = document.querySelectorAll('[data-id="28221e0a"], .elementor-element-28221e0a, [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="3407f475"], .gw-footer-scene, .g-1a0a9f6');
+		var footers = document.querySelectorAll('[data-id="28221e0a"], .elementor-element-28221e0a, [data-id="358a160a"], [data-id="19938afc"], [data-id="44f4de14"], [data-id="6b90a410"], [data-id="7386a218"], [data-id="f35b2384"], [data-id="3407f475"], .gw-footer-scene, .g-1a0a9f6');
 		footers.forEach(function (footer) {
 			footer.querySelectorAll('p').forEach(function (p) {
 				if (p.querySelector('a')) {
@@ -1358,7 +1373,7 @@
 				return;
 			}
 
-			var genTargets = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="46c917e3"] > *, [data-id="37923d7e"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *');
+			var genTargets = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="46c917e3"] > *, [data-id="37923d7e"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-id="f6a3acb4"]');
 			if (genTargets && genTargets.length) {
 				gsap.killTweensOf(genTargets);
 				gsap.set(genTargets, { y: 18, opacity: 0 });
@@ -1443,7 +1458,7 @@
 				return;
 			}
 
-			var items = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *');
+			var items = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-id="f6a3acb4"]');
 			if (items && items.length) {
 				gsap.killTweensOf(items);
 				gsap.fromTo(
@@ -1503,11 +1518,8 @@
 				playSceneReveal(allScenes[0]);
 			}
 
-			// Plan Your Trip: sin sección Contact Us ni cortina fija para permitir scroll vertical natural en todo el formulario
+			// Plan Your Trip: scroll vertical natural con el mismo Footer unificado al final
 			if (singleOcean) {
-				if (footerEl) {
-					footerEl.style.display = 'none';
-				}
 				state.scenes = [];
 				state.desktopOffsets = null;
 				state.masterTrigger = null;
@@ -3214,6 +3226,7 @@
 		var backBtn = form.querySelector('.gw-quiz-back');
 		var nextBtn = form.querySelector('.gw-quiz-next');
 		var submitWrap = form.querySelector('.gw-quiz-submit-wrap');
+		var submitNote = form.querySelector('.gw-quiz-submit-note');
 		var submitBtn = form.querySelector('.gw-quiz-submit');
 		var msgEl = form.querySelector('.gw-quiz-msg');
 		var thanksEl = wrap ? wrap.querySelector('.gw-quiz-thanks') : null;
@@ -3256,6 +3269,7 @@
 			if (backBtn) backBtn.hidden = currentStep === 1;
 			if (nextBtn) nextBtn.hidden = currentStep === maxStep;
 			if (submitWrap) submitWrap.hidden = currentStep !== maxStep;
+			if (submitNote) submitNote.hidden = currentStep !== maxStep;
 			if (bodyEl) bodyEl.scrollTop = 0;
 			setMessage('', false);
 		}
