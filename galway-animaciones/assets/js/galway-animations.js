@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.61.0';
+		var ver = '2.61.1';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -1373,7 +1373,7 @@
 				return;
 			}
 
-			var genTargets = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="46c917e3"] > *, [data-id="37923d7e"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-id="f6a3acb4"]');
+			var genTargets = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="46c917e3"] > *, [data-id="37923d7e"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-interaction-id="6dbe6c00"], [data-id="f6a3acb4"], [data-interaction-id="f6a3acb4"]');
 			if (genTargets && genTargets.length) {
 				gsap.killTweensOf(genTargets);
 				gsap.set(genTargets, { y: 18, opacity: 0 });
@@ -1458,7 +1458,7 @@
 				return;
 			}
 
-			var items = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-id="f6a3acb4"]');
+			var items = scene.querySelectorAll('[data-id="1b06af4d"] > *, [data-id="244f8fc0"] > *, [data-id="16d5aeb9"], [data-id="4b57cfd2"], [data-id="16f6b2f9"], [data-id="1fcf7a66"], [data-id="12a8952f"] > *, [data-id="6dbe6c00"], [data-interaction-id="6dbe6c00"], [data-id="f6a3acb4"], [data-interaction-id="f6a3acb4"]');
 			if (items && items.length) {
 				gsap.killTweensOf(items);
 				gsap.fromTo(
