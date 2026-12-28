@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.54.0';
+		var ver = '2.55.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -1864,28 +1864,37 @@
 		}
 		state.scenes = curtains;
 
-		// Caso D: Página THE ISLANDS (Hero 3 etapas en loop -> Mapa Interactivo -> Bartolomé CTA -> Footer)
+		// Caso D: Página THE ISLANDS (Hero Video Volcanes MP4 en loop sincronizado con 3 frases -> Mapa -> Bartolomé CTA -> Footer)
 		var volcanoScene = document.querySelector('.gw-volcano-scene, .g-3273024');
 		if (volcanoScene) {
 			var volcanoLayers = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-layer, .g-83b3b9d'));
 			var volcanoSteps = Array.prototype.slice.call(volcanoScene.querySelectorAll('.gw-volcano-step, .g-9aa2a44'));
 			var currentLoopStage = 0;
 			var loopTimer = null;
+			var volcanoVideoEl = null;
+			var volcanoVideoUrl = (typeof galwayAnimConfig !== 'undefined' && galwayAnimConfig.islandsVolcanesVideo) ? String(galwayAnimConfig.islandsVolcanesVideo) : '';
 
-			function applyVolcanoLoopStage(stageIdx) {
-				currentLoopStage = stageIdx % Math.max(1, volcanoLayers.length);
+			function setVolcanoPhraseStage(stageIdx) {
+				var target = ((stageIdx % Math.max(1, volcanoSteps.length)) + volcanoSteps.length) % Math.max(1, volcanoSteps.length);
+				if (target === currentLoopStage && volcanoScene.dataset.gwStageInit === '1') {
+					return;
+				}
+				volcanoScene.dataset.gwStageInit = '1';
+				currentLoopStage = target;
 				volcanoScene.classList.toggle('is-magma-active', currentLoopStage === 1);
-				volcanoLayers.forEach(function (el, idx) {
-					var isAct = idx === currentLoopStage;
-					el.classList.toggle('is-loop-active', isAct);
-					gsap.to(el, {
-						opacity: isAct ? 1 : 0,
-						scale: isAct ? 1.06 : 1,
-						duration: 1.05,
-						ease: 'power2.inOut',
-						overwrite: 'auto'
+				if (!volcanoVideoEl || !volcanoVideoEl.classList.contains('is-ready')) {
+					volcanoLayers.forEach(function (el, idx) {
+						var isAct = idx === currentLoopStage;
+						el.classList.toggle('is-loop-active', isAct);
+						gsap.to(el, {
+							opacity: isAct ? 1 : 0,
+							scale: isAct ? 1.06 : 1,
+							duration: 1.05,
+							ease: 'power2.inOut',
+							overwrite: 'auto'
+						});
 					});
-				});
+				}
 				volcanoSteps.forEach(function (el, idx) {
 					var isAct = idx === currentLoopStage;
 					gsap.to(el, {
@@ -1904,16 +1913,68 @@
 			volcanoSteps.forEach(function (el, idx) {
 				gsap.set(el, { opacity: idx === 0 ? 1 : 0, y: idx === 0 ? 0 : 18 });
 			});
-			applyVolcanoLoopStage(0);
+			setVolcanoPhraseStage(0);
+
+			if (volcanoVideoUrl) {
+				volcanoVideoEl = document.createElement('video');
+				volcanoVideoEl.className = 'gw-volcano-video';
+				volcanoVideoEl.src = volcanoVideoUrl;
+				volcanoVideoEl.muted = true;
+				volcanoVideoEl.loop = true;
+				volcanoVideoEl.autoplay = true;
+				volcanoVideoEl.playsInline = true;
+				volcanoVideoEl.preload = 'auto';
+				prepMobileVideo(volcanoVideoEl);
+				volcanoScene.insertBefore(volcanoVideoEl, volcanoScene.firstChild);
+
+				volcanoVideoEl.addEventListener('loadeddata', function () {
+					volcanoVideoEl.classList.add('is-ready');
+					if (loopTimer) {
+						clearInterval(loopTimer);
+						loopTimer = null;
+					}
+					var vp = volcanoVideoEl.play();
+					if (vp && typeof vp.catch === 'function') vp.catch(function () {});
+				});
+
+				volcanoVideoEl.addEventListener('timeupdate', function () {
+					var ct = volcanoVideoEl.currentTime || 0;
+					var dur = volcanoVideoEl.duration || 16.9;
+					var nextStage = 0;
+					if (ct >= 3.4 && ct < 9.0) {
+						nextStage = 1;
+					} else if (ct >= 9.0 && ct < Math.max(15.2, dur - 1.5)) {
+						nextStage = 2;
+					} else {
+						nextStage = 0;
+					}
+					setVolcanoPhraseStage(nextStage);
+				});
+
+				var tryPlayVolc = volcanoVideoEl.play();
+				if (tryPlayVolc && typeof tryPlayVolc.catch === 'function') {
+					tryPlayVolc.catch(function () {});
+				}
+			}
 
 			function startVolcanoLoop() {
+				if (volcanoVideoEl && volcanoVideoEl.classList.contains('is-ready')) {
+					if (volcanoVideoEl.paused) {
+						var vp = volcanoVideoEl.play();
+						if (vp && typeof vp.catch === 'function') vp.catch(function () {});
+					}
+					return;
+				}
 				if (loopTimer || volcanoLayers.length < 2) return;
 				loopTimer = setInterval(function () {
-					applyVolcanoLoopStage(currentLoopStage + 1);
+					setVolcanoPhraseStage(currentLoopStage + 1);
 				}, 3800);
 			}
 
 			function stopVolcanoLoop() {
+				if (volcanoVideoEl && !volcanoVideoEl.paused) {
+					volcanoVideoEl.pause();
+				}
 				if (loopTimer) {
 					clearInterval(loopTimer);
 					loopTimer = null;

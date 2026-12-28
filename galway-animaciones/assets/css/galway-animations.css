@@ -4871,7 +4871,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f:not([data-id="
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1855f8f0"] .gw-journey-photo img {
-		object-position: 36% 42% !important;
+		object-position: 34% 38% !important;
 	}
 
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60d0489b"] .gw-journey-photo img {
@@ -4883,7 +4883,25 @@ body.galway-anim-enabled:not(.elementor-editor-active) .g-94d1e9f:not([data-id="
 	}
 }
 
-/* The Islands: Hero 3-etapas loop continuo (Mar -> Volcán -> Isla) + Bartolomé CTA finale */
+/* The Islands: Video MP4 Volcanes en loop continuo + transición 3 etapas */
+.gw-volcano-video {
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	object-fit: cover !important;
+	object-position: center center !important;
+	z-index: 1 !important;
+	pointer-events: none !important;
+	opacity: 0;
+	transition: opacity 0.65s ease;
+}
+
+.gw-volcano-video.is-ready {
+	opacity: 1;
+}
+
 body.galway-anim-enabled:not(.elementor-editor-active) .gw-volcano-scene .gw-volcano-layer,
 body.galway-anim-enabled:not(.elementor-editor-active) .g-3273024 .g-83b3b9d {
 	transition: opacity 1.15s ease-in-out, transform 6.8s cubic-bezier(0.22, 1, 0.36, 1);

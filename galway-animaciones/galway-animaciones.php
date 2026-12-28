@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.54.0
+ * Version: 2.55.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.54.0' );
+define( 'GALWAY_ANIM_VERSION', '2.55.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
@@ -145,9 +145,10 @@ function galway_anim_enqueue_assets() {
 			'audioVolume'     => max( 0, min( 1, intval( get_option( 'galway_audio_volume', 45 ) ) / 100 ) ),
 			'islandsSvgUrl'   => esc_url( GALWAY_ANIM_URL . 'assets/img/galapagos-islands-map.svg?ver=' . GALWAY_ANIM_VERSION ),
 			'islandsMapSvg'   => $islands_map_svg,
-			'wetravelUrl'     => esc_url( get_option( 'galway_wetravel_url', '' ) ),
-			'wetravelEmbed'   => (string) get_option( 'galway_wetravel_embed', '' ),
-			'mobileMediaBase' => esc_url( GALWAY_ANIM_URL . 'assets/mobile/' ),
+			'wetravelUrl'          => esc_url( get_option( 'galway_wetravel_url', '' ) ),
+			'wetravelEmbed'        => (string) get_option( 'galway_wetravel_embed', '' ),
+			'mobileMediaBase'      => esc_url( GALWAY_ANIM_URL . 'assets/mobile/' ),
+			'islandsVolcanesVideo' => esc_url( GALWAY_ANIM_URL . 'assets/video/islands-volcanes.mp4?ver=' . GALWAY_ANIM_VERSION ),
 		)
 	);
 }
