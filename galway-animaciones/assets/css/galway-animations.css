@@ -5671,7 +5671,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="34e
 }
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7bcbd7b"] img,
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="223048ff"] {
-	object-position: 42% 30% !important;
+	object-position: 40% 30% !important;
 }
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="382bef7c"] img,
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="7ec5cb78"] {
@@ -5706,7 +5706,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="3f0
 
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="321f15e5"] img,
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="6c2f753c"] {
-	object-position: 36% 32% !important;
+	object-position: 27% 32% !important;
 }
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="e2df612"] img,
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="296c3d18"] {
@@ -5714,7 +5714,7 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="296
 }
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="295ad730"] img,
 body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="a9ff757"] {
-	object-position: 46% 62% !important;
+	object-position: 42% 62% !important;
 }
 
 body.galway-anim-enabled:not(.elementor-editor-active) [data-id="38b09a62"] img,
@@ -5751,6 +5751,10 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="729
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5ce7df88"] img,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="7dfddfe"] {
 		object-position: 50% 25% !important;
+	}
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="321f15e5"] img,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="6c2f753c"] {
+		object-position: 34% 32% !important;
 	}
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="295ad730"] img,
 	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="a9ff757"] {
