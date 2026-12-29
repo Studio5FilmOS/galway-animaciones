@@ -1454,6 +1454,15 @@ body.galway-anim-enabled .e-31b0c3b0-4996:hover {
 	box-shadow: 0 10px 26px rgba(2, 18, 34, 0.28) !important;
 }
 
+@media (max-width: 1024px) {
+	body.galway-anim-enabled [data-interaction-id="6e6c0cd3"],
+	body.galway-anim-enabled [data-id="6e6c0cd3"],
+	body.galway-anim-enabled .e-31b0c3b0-4996 {
+		inset-inline-start: auto !important;
+		inset-inline-end: 24px !important;
+	}
+}
+
 @media (max-width: 767px) {
 	body.galway-anim-enabled .gw-hero-scene .e-background-video-content,
 	body.galway-anim-enabled .g-8364edf > div,
@@ -1487,7 +1496,8 @@ body.galway-anim-enabled .e-31b0c3b0-4996:hover {
 		width: 44px !important;
 		height: 44px !important;
 		padding: 10px !important;
-		inset-inline-start: 24px !important;
+		inset-inline-start: auto !important;
+		inset-inline-end: 24px !important;
 		top: 50% !important;
 		bottom: auto !important;
 		transform: translate3d(0, -50%, 0) !important;
@@ -5651,6 +5661,104 @@ body.galway-anim-enabled:not(.elementor-editor-active) [data-id="54d508d0"] {
 		justify-content: flex-start !important;
 		align-self: flex-start !important;
 		margin: 4px 0 2px 0 !important;
+	}
+}
+
+/* Mainland Ecuador: encuadre focal exacto de las 18 tiras en web y móvil (mono, aves, llama, cúpulas y paisajes) */
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4461cbdd"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="34e70a87"] {
+	object-position: 45% 55% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7bcbd7b"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="223048ff"] {
+	object-position: 42% 30% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="382bef7c"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="7ec5cb78"] {
+	object-position: 50% 45% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1f0e2911"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="762ad38e"] {
+	object-position: 48% 48% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="1af96f64"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="39322225"] {
+	object-position: 50% 45% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5ce7df88"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="7dfddfe"] {
+	object-position: 50% 35% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="55e62908"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="3dccc448"] {
+	object-position: 55% 45% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="168c41f9"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="29d4033"] {
+	object-position: 50% 55% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6fdc4a85"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="3f076a02"] {
+	object-position: 50% 52% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="321f15e5"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="6c2f753c"] {
+	object-position: 36% 32% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="e2df612"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="296c3d18"] {
+	object-position: 50% 50% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="295ad730"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="a9ff757"] {
+	object-position: 46% 62% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="38b09a62"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="42eaec89"] {
+	object-position: 50% 24% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="4c30fdd"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="322a47a4"] {
+	object-position: 50% 50% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5e02a6b3"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="335e02a5"] {
+	object-position: 46% 52% !important;
+}
+
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="60220373"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="6d778af2"] {
+	object-position: 50% 50% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="6de6b52f"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="22f1cf4e"] {
+	object-position: 48% 48% !important;
+}
+body.galway-anim-enabled:not(.elementor-editor-active) [data-id="197cca4d"] img,
+body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="729caa14"] {
+	object-position: 46% 35% !important;
+}
+
+@media (max-width: 1024px) {
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="7bcbd7b"] img,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="223048ff"] {
+		object-position: 42% 28% !important;
+	}
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="5ce7df88"] img,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="7dfddfe"] {
+		object-position: 50% 25% !important;
+	}
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="295ad730"] img,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="a9ff757"] {
+		object-position: 46% 65% !important;
+	}
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-id="197cca4d"] img,
+	body.galway-anim-enabled:not(.elementor-editor-active) [data-interaction-id="729caa14"] {
+		object-position: 46% 24% !important;
 	}
 }
 
