@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Galway Animaciones Inmersivas
  * Description: Motor ligero de animaciones inmersivas (Lenis Smooth Scroll, GSAP ScrollTrigger, acordeón de pilares, menú overlay y entorno submarino) 100% compatible con Elementor Gratuito y Astra.
- * Version: 2.61.8
+ * Version: 2.62.0
  * Author: Studio 5 - Jesse Añazco
  * License: GPL-2.0+
  * Text Domain: galway-animaciones
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GALWAY_ANIM_VERSION', '2.61.8' );
+define( 'GALWAY_ANIM_VERSION', '2.62.0' );
 define( 'GALWAY_ANIM_URL', plugin_dir_url( __FILE__ ) );
 define( 'GALWAY_ANIM_TPL_HEADER_ID', 782 );
 define( 'GALWAY_ANIM_TPL_MENU_ID', 786 );
@@ -134,6 +134,11 @@ function galway_anim_enqueue_assets() {
 		$islands_map_svg = (string) file_get_contents( $islands_svg_path );
 	}
 
+	$default_wetravel_url   = 'https://www.wetravel.com/users/252452';
+	$default_wetravel_embed = '<div><script src="https://cdn.wetravel.com/widgets/embed_reviews.js" id="wetravel_review_widget" data-env="https://www.wetravel.com" data-version="v0.3" data-userslug="252452" data-uid="252452" data-showstars="true" data-showcount="true" data-name="WeTravel Review Widget"></script></div>';
+	$opt_wetravel_url       = trim( (string) get_option( 'galway_wetravel_url', '' ) );
+	$opt_wetravel_embed     = trim( (string) get_option( 'galway_wetravel_embed', '' ) );
+
 	wp_localize_script(
 		'galway-animations-js',
 		'galwayAnimConfig',
@@ -143,10 +148,13 @@ function galway_anim_enqueue_assets() {
 			'audioSuperficie' => esc_url( get_option( 'galway_audio_superficie', '' ) ),
 			'audioSubmarino'  => esc_url( get_option( 'galway_audio_submarino', '' ) ),
 			'audioVolume'     => max( 0, min( 1, intval( get_option( 'galway_audio_volume', 45 ) ) / 100 ) ),
-			'islandsSvgUrl'   => esc_url( GALWAY_ANIM_URL . 'assets/img/galapagos-islands-map.svg?ver=' . GALWAY_ANIM_VERSION ),
-			'islandsMapSvg'   => $islands_map_svg,
-			'wetravelUrl'          => esc_url( get_option( 'galway_wetravel_url', '' ) ),
-			'wetravelEmbed'        => (string) get_option( 'galway_wetravel_embed', '' ),
+			'islandsSvgUrl'        => esc_url( GALWAY_ANIM_URL . 'assets/img/galapagos-islands-map.svg?ver=' . GALWAY_ANIM_VERSION ),
+			'islandsMapSvg'        => $islands_map_svg,
+			'islandCardsBase'      => esc_url( GALWAY_ANIM_URL . 'assets/img/island-cards/' ),
+			'papallacta2Hd'        => esc_url( GALWAY_ANIM_URL . 'assets/img/mainland-papallacta-2-hd.webp?ver=' . GALWAY_ANIM_VERSION ),
+			'papallacta3Hd'        => esc_url( GALWAY_ANIM_URL . 'assets/img/mainland-papallacta-3-hd.webp?ver=' . GALWAY_ANIM_VERSION ),
+			'wetravelUrl'          => esc_url( $opt_wetravel_url !== '' ? $opt_wetravel_url : $default_wetravel_url ),
+			'wetravelEmbed'        => $opt_wetravel_embed !== '' ? $opt_wetravel_embed : $default_wetravel_embed,
 			'mobileMediaBase'      => esc_url( GALWAY_ANIM_URL . 'assets/mobile/' ),
 			'islandsVolcanesVideo' => esc_url( GALWAY_ANIM_URL . 'assets/video/islands-volcanes.mp4?ver=' . GALWAY_ANIM_VERSION ),
 		)

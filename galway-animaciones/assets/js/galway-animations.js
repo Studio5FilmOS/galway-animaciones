@@ -99,7 +99,7 @@
 			return;
 		}
 		var base = String(galwayAnimConfig.mobileMediaBase).replace(/\/?$/, '/') + '';
-		var ver = '2.61.8';
+		var ver = '2.62.0';
 
 		// Home Hero video vertical (9:16)
 		var homeHeroVid = document.querySelector('[data-id="37582863"] video');
@@ -326,9 +326,10 @@
 			return;
 		}
 
+		var ctaSelector = '[data-id="541962de"], [data-interaction-id="541962de"], a[href*="wetravel"]';
 		var wetravelUrl = (galwayAnimConfig.wetravelUrl || '').trim();
 		if (wetravelUrl) {
-			var readAllWrap = section.querySelector('[data-id="541962de"]');
+			var readAllWrap = section.querySelector(ctaSelector);
 			var readAllAnchor = readAllWrap ? (readAllWrap.tagName === 'A' ? readAllWrap : readAllWrap.querySelector('a')) : null;
 			if (readAllAnchor) {
 				readAllAnchor.setAttribute('href', wetravelUrl);
@@ -364,15 +365,19 @@
 			oldScript.parentNode.replaceChild(newScript, oldScript);
 		});
 
-		var ctaAnchorNode = container.querySelector('[data-id="541962de"]');
+		var ctaAnchorNode = container.querySelector(ctaSelector);
 		if (ctaAnchorNode && ctaAnchorNode.parentNode === container) {
 			container.insertBefore(wrap, ctaAnchorNode);
 		} else {
 			container.appendChild(wrap);
 		}
 
-		// Ocultar tarjetas estáticas de respaldo cuando el cliente haya pegado un widget HTML/JS real
+		// Ocultar el rating estático y las tarjetas mockup cuando el widget real de WeTravel esté montado
 		if (/<(iframe|script|div|blockquote)/i.test(embedHtml)) {
+			var mockRating = section.querySelector('[data-id="5b9916c2"]');
+			if (mockRating) {
+				mockRating.style.display = 'none';
+			}
 			var mockCards = section.querySelector('[data-id="1828abff"]');
 			if (mockCards) {
 				mockCards.style.display = 'none';
@@ -647,6 +652,10 @@
 					tabBtn.textContent = navDict[tabKey][keyLang];
 				}
 			});
+
+			if (typeof window.gwSyncIslandCardLang === 'function') {
+				window.gwSyncIslandCardLang(keyLang);
+			}
 		}
 
 		protectMenuDom();
@@ -2992,7 +3001,29 @@
 		}
 
 		var pendingVideoSlides = ['5c209cd1'];
-		var updatedVideoSlides = ['5c17ec64', '2e3e6bcc', '542b00f6', '3fe9efa2'];
+		var updatedVideoSlides = ['5c17ec64', '7ced049d', '2e3e6bcc', '542b00f6', '3fe9efa2'];
+
+		// Actualizar imágenes de Papallacta Strip 2 y Strip 3 a alta resolución
+		if (typeof galwayAnimConfig !== 'undefined') {
+			if (galwayAnimConfig.papallacta2Hd) {
+				document.querySelectorAll('[data-id="168c41f9"] img, [data-interaction-id="29d4033"]').forEach(function (img) {
+					var target = img.tagName === 'IMG' ? img : img.querySelector('img');
+					if (target) {
+						target.removeAttribute('srcset');
+						target.setAttribute('src', galwayAnimConfig.papallacta2Hd);
+					}
+				});
+			}
+			if (galwayAnimConfig.papallacta3Hd) {
+				document.querySelectorAll('[data-id="6fdc4a85"] img, [data-interaction-id="3f076a02"]').forEach(function (img) {
+					var target = img.tagName === 'IMG' ? img : img.querySelector('img');
+					if (target) {
+						target.removeAttribute('srcset');
+						target.setAttribute('src', galwayAnimConfig.papallacta3Hd);
+					}
+				});
+			}
+		}
 
 		mediaBlocks.forEach(function (blk) {
 			var slide = blk.closest ? blk.closest('[data-id]') : null;
@@ -3001,14 +3032,14 @@
 			if (vid) {
 				if (updatedVideoSlides.indexOf(slideId) !== -1) {
 					var rawSrc = vid.getAttribute('src') || '';
-					if (rawSrc && rawSrc.indexOf('ver=2.54.0') === -1) {
+					if (rawSrc && rawSrc.indexOf('ver=2.62.0') === -1) {
 						var cleanSrc = rawSrc.split('?')[0].split('#')[0];
-						vid.setAttribute('src', cleanSrc + '?ver=2.54.0#t=0');
+						vid.setAttribute('src', cleanSrc + '?ver=2.62.0#t=0');
 					}
 					vid.querySelectorAll('source').forEach(function (srcEl) {
 						var sUrl = srcEl.getAttribute('src') || '';
-						if (sUrl && sUrl.indexOf('ver=2.54.0') === -1) {
-							srcEl.setAttribute('src', sUrl.split('?')[0].split('#')[0] + '?ver=2.54.0#t=0');
+						if (sUrl && sUrl.indexOf('ver=2.62.0') === -1) {
+							srcEl.setAttribute('src', sUrl.split('?')[0].split('#')[0] + '?ver=2.62.0#t=0');
 						}
 					});
 					if (typeof vid.load === 'function') {
@@ -3085,59 +3116,306 @@
 		var cardMap = {};
 		var cardList = Array.prototype.slice.call(cardsPanel.querySelectorAll('.gw-island-card, .g-5905f80'));
 
-		// 4 slides ampliables para Isabela, Santa Cruz, San Cristóbal y Floreana (listos para contenido final)
-		var expandableExtras = {
+		function escHtml(s) {
+			return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+		}
+
+		function detectIslandLang() {
+			try {
+				if (window.localStorage.getItem('gw_lang') === 'es') return 'es';
+			} catch (e) { }
+			if (/(?:^|;\s*)googtrans=\/en\/es\b/.test(document.cookie || '') || document.documentElement.classList.contains('translated-ltr')) {
+				return 'es';
+			}
+			return 'en';
+		}
+
+		var cardMediaBase = (typeof galwayAnimConfig !== 'undefined' && galwayAnimConfig.islandCardsBase)
+			? String(galwayAnimConfig.islandCardsBase).replace(/\/?$/, '/')
+			: '/wp-content/plugins/galway-animaciones/assets/img/island-cards/';
+
+		var islandDisplayNames = {
+			isabela: 'ISABELA',
+			floreana: 'FLOREANA',
+			'san-cristobal': 'SAN CRISTÓBAL',
+			'santa-cruz': 'SANTA CRUZ'
+		};
+
+		var expandableDecks = {
 			isabela: [
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 01', text: 'Explore the volcanic calderas of Sierra Negra and dramatic lava fields shaped by five active shield volcanoes.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 02', text: 'Encounter wild giant tortoises roaming freely across the humid highlands and lush coastal wetlands.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 03', text: 'Snorkel through emerald lava arches at Los Túneles alongside sea turtles, seahorses, and Galápagos penguins.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec1-liveaboard.webp', tag: 'HIGHLIGHT 04', text: 'Unwind on tranquil white-sand beaches in Puerto Villamil with bespoke guided kayaking and sunset sails.' }
-			],
-			'santa-cruz': [
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 01', text: 'Walk through misty highland reserves where ancient giant tortoises graze beneath moss-covered scalesia forests.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 02', text: 'Stroll along Tortuga Bay’s pristine coral sand crescent and kayak its calm mangrove lagoons.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec6-education.webp', tag: 'HIGHLIGHT 03', text: 'Visit the Charles Darwin Research Station to learn firsthand about archipelago conservation and endemic species.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 04', text: 'Launch private day yacht charters from Puerto Ayora toward nearby uninhabited islands.' }
-			],
-			'san-cristobal': [
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/home-sea-lions-thumb.webp', tag: 'HIGHLIGHT 01', text: 'Share sandy coves with playful Galápagos sea lion colonies right along the coastal trails of La Lobería.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp', tag: 'HIGHLIGHT 02', text: 'Dive or snorkel beside Kicker Rock (León Dormido), home to eagle rays, sea turtles, and schooling hammerheads.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 03', text: 'Spot red-footed and Nazca boobies soaring over dramatic cliffs at Punta Pitt on the easternmost tip.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 04', text: 'Discover El Junco crater lagoon and learn island history overlooking Chatham’s turquoise bays.' }
+				{
+					num: '1.1',
+					imgs: ['1.1_isabela_foto_01_pinguino.webp'],
+					en: { title: 'Isabela', body: 'Snorkel in the lava channels of Los Túneles, watch for penguins along the coast or hike to the rim of Sierra Negra.' },
+					es: { title: 'Isabela', body: 'Explora los canales de lava de Los Túneles, busca pingüinos en la costa o sube a pie al borde de la caldera de Sierra Negra.' }
+				},
+				{
+					num: '1.2',
+					imgs: ['1.2_las_tintoreras_foto_01_atardecer.webp', '1.2_las_tintoreras_foto_02_lobo_marino.webp'],
+					en: { title: 'White Tip Shark Islet', body: 'At Las Tintoreras, look for whitetip reef sharks and sea turtles in the water. On the lava trail, watch for marine iguanas, penguins and seabirds.', activity: 'Hiking and snorkeling' },
+					es: { title: 'Islote Las Tintoreras', body: 'Busca tiburones de punta blanca y tortugas marinas en el agua. Desde el sendero de lava puedes ver iguanas marinas, pingüinos y aves costeras.', activity: 'Caminata y esnórquel' }
+				},
+				{
+					num: '1.3',
+					imgs: ['1.3_los_tuneles_foto_01_ave_marina.webp'],
+					en: { title: 'Los Túneles', body: 'Follow the lava arches on foot and look for seabirds on the rocks. In the channels below, you may spot sea turtles, sharks and reef fish.', activity: 'Hiking and snorkeling' },
+					es: { title: 'Los Túneles', body: 'Recorre a pie los arcos de lava y busca aves marinas entre las rocas. Bajo el agua puedes encontrar tortugas marinas, tiburones y peces de arrecife.', activity: 'Caminata y esnórquel' }
+				},
+				{
+					num: '1.4',
+					imgs: ['1.4_muro_de_las_lagrimas_foto_01_sendero.webp'],
+					en: { title: 'Wall of Tears', body: 'The trail leads past mangroves to a stone wall built by prisoners. Watch for giant tortoises along the way and stop at the beach for a snorkel.', activity: 'Hiking or cycling, snorkeling and beach time' },
+					es: { title: 'Muro de las Lágrimas', body: 'El sendero pasa junto a los manglares y llega al muro que levantaron los presos. Busca tortugas gigantes en el camino y haz una parada en la playa.', activity: 'Caminata o bicicleta, esnórquel y playa' }
+				},
+				{
+					num: '1.5',
+					imgs: ['1.5_sierra_negra_foto_01_caminata.webp', '1.5_sierra_negra_foto_02_caldera.webp'],
+					en: { title: 'Sierra Negra Volcano', body: 'Hike to the rim of Sierra Negra for a view across the caldera. Look for birds along the trail and trace the paths of old lava flows.', activity: 'Hiking, birdwatching and geology' },
+					es: { title: 'Volcán Sierra Negra', body: 'Sube a pie hasta el borde de la caldera. En el sendero podrás observar aves y distinguir el recorrido de las antiguas coladas de lava.', activity: 'Caminata, observación de aves y geología' }
+				}
 			],
 			floreana: [
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec5-combo.webp', tag: 'HIGHLIGHT 01', text: 'Deliver a postcard by hand at historic Post Office Bay, continuing a 200-year whalers’ tradition.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/11/card-diving.webp', tag: 'HIGHLIGHT 02', text: 'Snorkel the flooded volcanic cone of Devil’s Crown amid swirling schools of vibrant reef fish and sea lions.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec2-island-hopping.webp', tag: 'HIGHLIGHT 03', text: 'Walk Punta Cormorant’s olive-green olivine crystal beach and spot pink flamingos in the saltwater lagoon.' },
-				{ img: 'https://www.galway.com.ec/wp-content/uploads/2026/12/journey-sec4-land-based.webp', tag: 'HIGHLIGHT 04', text: 'Explore mossy highland caves and serene stone springs steeped in Galápagos pioneer legends.' }
+				{
+					num: '2.1',
+					imgs: ['2.1_floreana_foto_01_post_office_bay.webp'],
+					en: { title: 'Floreana', body: 'Look for flamingos by the lagoon or visit the pirate caves in the highlands. At sea, choose between snorkeling and sport fishing.' },
+					es: { title: 'Floreana', body: 'Busca flamencos en la laguna o visita las cuevas de los piratas en la parte alta. En el mar puedes practicar esnórquel o pesca deportiva.' }
+				},
+				{
+					num: '2.2',
+					imgs: ['2.2_flamencos_foto_01_punta_cormorant.webp', '2.2_flamencos_foto_02_flamenco.webp'],
+					en: { title: 'Flamingos', body: 'At Punta Cormorant, watch for pink flamingos wading through the lagoon. They dip their curved bills into the mud to find tiny shrimp.' },
+					es: { title: 'Flamencos', body: 'En la laguna de Punta Cormorant, observa cómo los flamencos rosados avanzan por el agua y hunden el pico curvo en el lodo para buscar pequeños camarones.' }
+				},
+				{
+					num: '2.3',
+					imgs: ['2.3_lobos_marinos_foto_01_playa.webp'],
+					en: { title: 'Galápagos sea lions', body: 'On the beach, sea lions nap shoulder to shoulder. Watch from a distance as they wake, shuffle across the sand and slip into the waves.' },
+					es: { title: 'Lobos marinos', body: 'Fíjate en los grupos de lobos marinos que descansan juntos en la orilla. Desde lejos, observa cómo pasan de la arena al oleaje.' }
+				},
+				{
+					num: '2.4',
+					imgs: ['2.4_tiburones_y_rayas_foto_01_raya.webp'],
+					en: { title: 'Sharks and rays', body: 'As you snorkel, scan the sandy bottom for the outline of a ray. Look up into the open water for passing sharks.', activity: 'Snorkeling and sport fishing' },
+					es: { title: 'Tiburones y rayas', body: 'Mientras haces esnórquel, busca la silueta de las rayas en el fondo arenoso. Levanta la vista hacia aguas abiertas para ver si pasa algún tiburón.', activity: 'Esnórquel y pesca deportiva' }
+				},
+				{
+					num: '2.5',
+					imgs: ['2.5_cuevas_de_piratas_foto_01_floreana.webp'],
+					en: { title: 'Pirate caves', body: 'In Floreana’s highlands, a freshwater spring drew sailors to the island. Nearby, the caves at Asilo de la Paz once gave pirates a place to hide.' },
+					es: { title: 'Cuevas de los piratas', body: 'En la parte alta de Floreana, una fuente de agua dulce atraía a los navegantes. Cerca de ella, los piratas se escondían en las cuevas de Asilo de la Paz.' }
+				}
+			],
+			'san-cristobal': [
+				{
+					num: '3.1',
+					imgs: ['3.1_san_cristobal_foto_01_leon_dormido.webp'],
+					en: { title: 'San Cristóbal', body: 'Kicker Rock rises from the sea in two sheer towers. Snorkel between them on the 360° tour or follow the coastal trails near Puerto Baquerizo Moreno.' },
+					es: { title: 'San Cristóbal', body: 'Dos grandes rocas emergen del mar en León Dormido. Haz esnórquel entre ellas en el tour 360° o recorre los senderos cercanos a Puerto Baquerizo Moreno.' }
+				},
+				{
+					num: '3.2',
+					imgs: ['3.2_tour_360_foto_01_cerro_brujo.webp'],
+					en: {
+						title: '360° tour',
+						label: 'Naturalist',
+						rows: [
+							['Kicker Rock', 'Snorkel with a chance to see sharks, sea turtles and reef fish.'],
+							['Brujo Hill', 'See the rock formations from a boat.'],
+							['Sardina Bay', 'Hike and snorkel. Look for sea lions, seabirds and marine iguanas.'],
+							['Pitt Point', 'Watch for red-footed boobies and other seabirds on a boat trip with sport fishing.'],
+							['Rosa Blanca Bay', 'Hike and snorkel. Look for whitetip sharks, sea lions and marine iguanas.']
+						]
+					},
+					es: {
+						title: 'Tour 360°',
+						label: 'Naturalista',
+						rows: [
+							['León Dormido', 'Haz esnórquel y busca tiburones, tortugas marinas y peces de arrecife.'],
+							['Cerro Brujo', 'Observa las formaciones rocosas desde la embarcación.'],
+							['Bahía Sardina', 'Caminata y esnórquel para ver lobos marinos, aves e iguanas marinas.'],
+							['Punta Pitt', 'Paseo en bote y pesca deportiva. Busca piqueros de patas rojas y otras aves marinas.'],
+							['Bahía Rosa Blanca', 'Caminata y esnórquel para ver tiburones de punta blanca, lobos e iguanas marinas.']
+						]
+					}
+				},
+				{
+					num: '3.3',
+					imgs: ['3.3_excursiones_naturalistas_foto_01_punta_pitt.webp', '3.3_excursiones_naturalistas_foto_02_espanola.webp'],
+					en: {
+						title: 'Naturalist excursions',
+						rows: [
+							['Punta Pitt', 'Watch for seabirds and marine iguanas along the trail.'],
+							['Española', 'Look for Galápagos albatrosses, sea lions and marine iguanas.']
+						],
+						activity: 'Hiking and snorkeling at both sites'
+					},
+					es: {
+						title: 'Excursiones naturalistas',
+						rows: [
+							['Punta Pitt', 'Busca aves marinas e iguanas marinas en el sendero.'],
+							['Española', 'Observa albatros de Galápagos, lobos marinos e iguanas marinas.']
+						],
+						activity: 'Caminata y esnórquel en ambos destinos'
+					}
+				},
+				{
+					num: '3.4',
+					imgs: ['3.4_puerto_baquerizo_moreno_foto_01_la_loberia.webp'],
+					en: {
+						title: 'Puerto Baquerizo Moreno',
+						label: 'Nearby',
+						rows: [
+							['La Lobería', 'Look for sea lions and sea turtles. Hike, snorkel, surf or spend time on the beach.'],
+							['Frigate Bird Hill & Punta Carola Beach', 'Hike through the palo santo forest, snorkel or surf. Watch for sea lions and reef fish.']
+						]
+					},
+					es: {
+						title: 'Puerto Baquerizo Moreno',
+						label: 'Alrededores',
+						rows: [
+							['La Lobería', 'Busca lobos marinos y tortugas marinas. Camina, haz esnórquel, surfea o descansa en la playa.'],
+							['Cerro Tijeretas y playa Punta Carola', 'Camina por el bosque de palo santo, haz esnórquel o surfea. Busca lobos marinos y peces de arrecife.']
+						]
+					}
+				},
+				{
+					num: '3.5',
+					imgs: ['3.5_buceo_san_cristobal_foto_01_leon_dormido.webp', '3.5_buceo_san_cristobal_foto_02_tiburon.webp'],
+					en: {
+						title: 'Scuba diving',
+						body: 'A narrow channel separates the two walls of Kicker Rock. For another dive trip from San Cristóbal, explore the waters off Española.',
+						sites: ['Kicker Rock', 'Española', 'Tijeretas', 'Karahua']
+					},
+					es: {
+						title: 'Buceo',
+						body: 'Un canal estrecho separa las dos paredes de León Dormido. Otra opción de buceo desde San Cristóbal es explorar las aguas de Española.',
+						sites: ['León Dormido', 'Española', 'Tijeretas', 'Karahua']
+					}
+				},
+				{
+					num: '3.6',
+					imgs: ['3.6_punta_pucuna_foto_01_playa_y_lava.webp', '3.6_punta_pucuna_foto_02_pelicano.webp'],
+					en: {
+						title: 'Punta Pucuna',
+						body: 'Hike among formations shaped by two types of lava. Watch for seabirds along the shore, then spend the rest of the day on the beach.',
+						activity: 'Hiking, birdwatching and beach time'
+					},
+					es: {
+						title: 'Punta Pucuna',
+						body: 'Camina entre formaciones de dos tipos de lava, observa las aves de la costa y disfruta de un día de playa.',
+						activity: 'Caminata, avistamiento de aves y playa'
+					}
+				}
+			],
+			'santa-cruz': [
+				{
+					num: '4.1',
+					imgs: ['4.1_santa_cruz_foto_01_tortuga_gigante.webp'],
+					en: { title: 'Santa Cruz', body: 'Watch giant tortoises in the highlands, walk through lava tubes or paddle across Tortuga Bay. Puerto Ayora is also a base for trips to nearby islands.' },
+					es: { title: 'Santa Cruz', body: 'Observa las tortugas gigantes en la parte alta, recorre túneles de lava o navega en kayak por Tortuga Bay. Desde Puerto Ayora también puedes visitar otras islas.' }
+				},
+				{
+					num: '4.2',
+					imgs: ['4.2_excursiones_naturalistas_foto_01_bartolome.webp', '4.2_excursiones_naturalistas_foto_02_plaza_sur.webp'],
+					en: {
+						title: 'Naturalist day trips',
+						rows: [
+							['Bartolomé & Sullivan Bay, Santiago', 'Explore volcanic formations and look for penguins.'],
+							['North Seymour & Las Bachas, Santa Cruz', 'Watch seabirds and spend time on the beach.'],
+							['Santa Fe', 'Look for land iguanas and sea lions.'],
+							['South Plaza & Punta Carrión', 'Watch for seabirds, land iguanas and sea lions.']
+						],
+						activity: 'Hiking and snorkeling on all four trips'
+					},
+					es: {
+						title: 'Excursiones naturalistas',
+						rows: [
+							['Bartolomé y bahía Sullivan, Santiago', 'Explora las formaciones volcánicas y busca pingüinos.'],
+							['Seymour Norte y Las Bachas, Santa Cruz', 'Observa aves marinas y disfruta de la playa.'],
+							['Santa Fe', 'Busca iguanas terrestres y lobos marinos.'],
+							['Plaza Sur y Punta Carrión', 'Observa aves marinas, iguanas terrestres y lobos marinos.']
+						],
+						activity: 'Caminata y esnórquel en las cuatro excursiones'
+					}
+				},
+				{
+					num: '4.3',
+					imgs: ['4.3_safari_marino_foto_01_santa_fe.webp'],
+					en: {
+						title: 'Sea safari',
+						rows: [
+							['Pinzón & La Fe', 'Watch for marine iguanas, sea lions, reef sharks and dolphins.'],
+							['Santa Fe & Playa Escondida', 'Look for reef fish, sea lions and sharks, then spend time on the beach.']
+						],
+						activity: 'Snorkeling and sport fishing on both trips'
+					},
+					es: {
+						title: 'Safari marino',
+						rows: [
+							['Pinzón y La Fe', 'Busca iguanas marinas, lobos marinos, tiburones de arrecife y delfines.'],
+							['Santa Fe y Playa Escondida', 'Observa peces de arrecife, lobos marinos y tiburones. Disfruta también de la playa.']
+						],
+						activity: 'Esnórquel y pesca deportiva en ambas salidas'
+					}
+				},
+				{
+					num: '4.4',
+					imgs: ['4.4_buceo_santa_cruz_foto_01_daphne_mayor.webp'],
+					en: {
+						title: 'Scuba diving',
+						body: 'Choose a dive site for a trip from Santa Cruz.',
+						sites: ['North Seymour', 'Mosquera', 'Daphne', 'Plazas', 'Gordon Rocks', 'Bartolomé', 'Floreana']
+					},
+					es: {
+						title: 'Buceo',
+						body: 'Elige un sitio de buceo para tu salida desde Santa Cruz.',
+						sites: ['Seymour Norte', 'Mosquera', 'Daphne', 'Plazas', 'Gordon Rocks', 'Bartolomé', 'Floreana']
+					}
+				},
+				{
+					num: '4.5',
+					imgs: ['4.5_puerto_ayora_foto_01_tortuga_bay.webp'],
+					en: {
+						title: 'Puerto Ayora',
+						label: 'Nearby',
+						rows: [
+							['Santa Cruz Highlands', 'Hike to see giant tortoises and explore lava tubes.'],
+							['Tortuga Bay Beach', 'Hike, kayak or relax on the beach. Look for sea turtles, rays and marine iguanas.'],
+							['El Garrapatero Beach', 'Watch seabirds from a kayak or relax on the beach.']
+						]
+					},
+					es: {
+						title: 'Puerto Ayora',
+						label: 'Alrededores',
+						rows: [
+							['Parte alta de Santa Cruz', 'Recorre los senderos para observar tortugas gigantes y explorar túneles de lava.'],
+							['Playa Tortuga Bay', 'Camina, pasea en kayak y disfruta de la playa. Busca tortugas marinas, rayas e iguanas marinas.'],
+							['Playa El Garrapatero', 'Observa aves marinas desde el kayak o descansa en la playa.']
+						]
+					}
+				}
 			]
 		};
 
+		var deckSyncCallbacks = [];
+		window.gwSyncIslandCardLang = function (nextLang) {
+			deckSyncCallbacks.forEach(function (fn) { fn(nextLang); });
+		};
+
 		function attachExpandableSlides(card, slug) {
-			var extras = expandableExtras[slug];
-			if (!extras || !extras.length || card.dataset.gwCarouselReady === '1') return;
+			var slides = expandableDecks[slug];
+			if (!slides || !slides.length || card.dataset.gwCarouselReady === '1') return;
 			card.dataset.gwCarouselReady = '1';
+			card.classList.add('gw-island-deck-card', 'notranslate');
+			card.setAttribute('translate', 'no');
 
-			var imgEl = card.querySelector('img');
-			var descEl = card.querySelector('p:last-of-type');
-			var badgeEl = card.querySelector('p:first-of-type');
-			if (!imgEl || !descEl) return;
-
-			var baseImgSrc = imgEl.getAttribute('src') || '';
-			var baseImgSrcset = imgEl.getAttribute('srcset') || '';
-			var baseDescHtml = descEl.innerHTML;
-			var baseBadgeHtml = badgeEl && badgeEl !== descEl ? badgeEl.innerHTML : '';
-
-			var slides = [{ img: baseImgSrc, srcset: baseImgSrcset, tag: baseBadgeHtml, text: baseDescHtml }].concat(
-				extras.map(function (ex) {
-					return { img: ex.img, srcset: '', tag: ex.tag, text: ex.text };
-				})
-			);
-
-			var activeSlideIdx = 0;
-			var sliderBox = document.createElement('div');
-			sliderBox.className = 'gw-island-card-slider';
-			sliderBox.innerHTML =
+			card.innerHTML =
+				'<div class="gw-island-media-slot"></div>' +
+				'<p class="gw-island-kicker"></p>' +
+				'<h3 class="gw-island-deck-title"></h3>' +
+				'<div class="gw-island-rich-body"></div>' +
+				'<div class="gw-island-card-slider">' +
 				'<div class="gw-island-card-controls">' +
 				'<div class="gw-island-slide-dots"></div>' +
 				'<div class="gw-island-slide-nav">' +
@@ -3145,13 +3423,20 @@
 				'<button type="button" class="gw-island-arrow-btn gw-island-prev" aria-label="Previous highlight">&#8592;</button>' +
 				'<button type="button" class="gw-island-arrow-btn gw-island-next" aria-label="Next highlight">&#8594;</button>' +
 				'</div>' +
+				'</div>' +
 				'</div>';
-			card.appendChild(sliderBox);
 
-			var dotsWrap = sliderBox.querySelector('.gw-island-slide-dots');
-			var countEl = sliderBox.querySelector('.gw-island-slide-count');
-			var prevBtn = sliderBox.querySelector('.gw-island-prev');
-			var nextBtn = sliderBox.querySelector('.gw-island-next');
+			var mediaSlot = card.querySelector('.gw-island-media-slot');
+			var kickerEl = card.querySelector('.gw-island-kicker');
+			var titleEl = card.querySelector('.gw-island-deck-title');
+			var richBody = card.querySelector('.gw-island-rich-body');
+			var dotsWrap = card.querySelector('.gw-island-slide-dots');
+			var countEl = card.querySelector('.gw-island-slide-count');
+			var prevBtn = card.querySelector('.gw-island-prev');
+			var nextBtn = card.querySelector('.gw-island-next');
+
+			var activeSlideIdx = 0;
+			var currentLang = detectIslandLang();
 			var sDots = slides.map(function (_, idx) {
 				var d = document.createElement('span');
 				d.className = 'gw-island-slide-dot' + (idx === 0 ? ' is-active' : '');
@@ -3159,19 +3444,51 @@
 				return d;
 			});
 
-			function renderSlide(idx) {
+			function renderSlide(idx, langOverride) {
 				activeSlideIdx = (idx + slides.length) % slides.length;
-				var item = slides[activeSlideIdx];
-				if (item.srcset) {
-					imgEl.setAttribute('srcset', item.srcset);
+				if (langOverride === 'en' || langOverride === 'es') {
+					currentLang = langOverride;
 				} else {
-					imgEl.removeAttribute('srcset');
+					currentLang = detectIslandLang();
 				}
-				imgEl.setAttribute('src', item.img);
-				descEl.innerHTML = item.text;
-				if (badgeEl && badgeEl !== descEl) {
-					badgeEl.innerHTML = item.tag || baseBadgeHtml;
+				var item = slides[activeSlideIdx];
+				var copy = item[currentLang] || item.en;
+				var islandLabel = islandDisplayNames[slug] || slug.toUpperCase();
+
+				mediaSlot.classList.toggle('gw-is-duo', item.imgs.length > 1);
+				mediaSlot.innerHTML = item.imgs.map(function (fname) {
+					return '<img src="' + escHtml(cardMediaBase + fname + '?ver=2.62.0') + '" alt="' + escHtml(copy.title) + '" loading="lazy">';
+				}).join('');
+
+				if (activeSlideIdx === 0) {
+					kickerEl.textContent = item.num + '  |  GALÁPAGOS';
+				} else {
+					var prefix = currentLang === 'es' ? 'DESTACADO ' : 'HIGHLIGHT ';
+					kickerEl.textContent = prefix + item.num + '  |  ' + islandLabel + (copy.label ? '  ·  ' + copy.label.toUpperCase() : '');
 				}
+				titleEl.textContent = copy.title || '';
+
+				var bodyParts = [];
+				if (copy.body) {
+					bodyParts.push('<p class="gw-island-body-copy">' + escHtml(copy.body) + '</p>');
+				}
+				if (copy.rows && copy.rows.length) {
+					bodyParts.push('<div class="gw-island-rows">' + copy.rows.map(function (row, ri) {
+						var numStr = ri < 9 ? '0' + (ri + 1) : String(ri + 1);
+						return '<div class="gw-island-row"><span class="gw-row-num">' + numStr + '</span><div class="gw-row-text"><strong>' + escHtml(row[0]) + '</strong><span>' + escHtml(row[1]) + '</span></div></div>';
+					}).join('') + '</div>');
+				}
+				if (copy.sites && copy.sites.length) {
+					bodyParts.push('<div class="gw-island-sites">' + copy.sites.map(function (site) {
+						return '<span class="gw-island-site">' + escHtml(site) + '</span>';
+					}).join('') + '</div>');
+				}
+				if (copy.activity) {
+					bodyParts.push('<p class="gw-island-activity">&#8212; ' + escHtml(copy.activity) + '</p>');
+				}
+				richBody.innerHTML = bodyParts.join('');
+				richBody.scrollTop = 0;
+
 				countEl.textContent = (activeSlideIdx + 1) + ' / ' + slides.length;
 				sDots.forEach(function (dot, di) {
 					dot.classList.toggle('is-active', di === activeSlideIdx);
@@ -3182,6 +3499,10 @@
 				renderSlide(0);
 			};
 
+			deckSyncCallbacks.push(function (nextLang) {
+				renderSlide(activeSlideIdx, nextLang);
+			});
+
 			prevBtn.addEventListener('click', function (e) {
 				e.stopPropagation();
 				renderSlide(activeSlideIdx - 1);
@@ -3190,6 +3511,7 @@
 				e.stopPropagation();
 				renderSlide(activeSlideIdx + 1);
 			});
+			renderSlide(0);
 		}
 
 		cardList.forEach(function (card) {
